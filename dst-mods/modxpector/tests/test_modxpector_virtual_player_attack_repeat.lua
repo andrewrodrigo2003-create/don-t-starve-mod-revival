@@ -43,6 +43,7 @@ local function run_attack(initial_health, max_repeats, repeat_timeout, hold_buff
         prefab = "wilson",
         IsValid = function() return true end,
         ListenForEvent = function() end,
+        RemoveEventCallback = function() end, -- paired with the no-op test listener above
         Transform = { GetWorldPosition = function() return 0, 0, 0 end },
         components = {
             playercontroller = {
