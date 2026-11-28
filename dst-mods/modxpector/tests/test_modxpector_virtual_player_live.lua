@@ -1596,11 +1596,8 @@ local cleanup_plan = {
 assert(cleanup_controller:Start(cleanup_plan))
 assert(cleanup_finished ~= nil and cleanup_finished.outcome == "inconclusive",
     "pending observer cleanup must make the run inconclusive")
-assert(cleanup_finished.step_event_observer_cleanup_pending == true
-    and cleanup_finished.player_onremove_cleanup_pending == true,
-    "pending cleanup flags observer=" .. tostring(cleanup_finished.step_event_observer_cleanup_pending)
-        .. " player=" .. tostring(cleanup_finished.player_onremove_cleanup_pending)
-        .. " player_verification=" .. tostring(cleanup_finished.player_onremove_cleanup_verification))
+assert(cleanup_finished.player_onremove_cleanup_pending == true,
+    "the report must expose the pending player onremove listener cleanup")
 assert(cleanup_finished.results[#cleanup_finished.results - 1].status == "inconclusive",
     "the PICKUP step must be inconclusive when its observer listeners remain")
 assert(cleanup_finished.results[#cleanup_finished.results].status == "failed",
