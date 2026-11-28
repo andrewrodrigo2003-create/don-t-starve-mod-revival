@@ -1,4 +1,6 @@
-local G = GLOBAL or _G
+-- modmain.lua explicitly exposes the DST global table as env._G.
+-- Do not read GLOBAL here: strict.lua environments (e.g. Gem Core) may reject it.
+local G = _G
 local Config = require("mam/config")
 local M = {}
 
