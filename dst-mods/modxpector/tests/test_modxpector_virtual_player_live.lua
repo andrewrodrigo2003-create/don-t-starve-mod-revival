@@ -1061,6 +1061,8 @@ local cancel_player = {
     prefab = "wilson",
     components = { locomotor = cancel_locomotor, playercontroller = { DoAction = function() end } },
     IsValid = function() return true end,
+    ListenForEvent = function() end,
+    RemoveEventCallback = function() end, -- paired no-op event test double
     GetBufferedAction = function() return cancel_locomotor.bufferedaction end,
     DoTaskInTime = function() end, -- retain the scheduled tick; this test stops before it runs
 }
@@ -1094,6 +1096,8 @@ local noop_player = {
     prefab = "wilson",
     components = { locomotor = noop_locomotor, playercontroller = { DoAction = function() end } },
     IsValid = function() return true end,
+    ListenForEvent = function() end,
+    RemoveEventCallback = function() end, -- paired no-op event test double
     GetBufferedAction = function() return noop_locomotor.bufferedaction end,
     DoTaskInTime = function() end,
 }
@@ -1124,6 +1128,8 @@ local entity_player = {
         },
         playercontroller = { DoAction = function() end },    },
     IsValid = function() return true end,
+    ListenForEvent = function() end,
+    RemoveEventCallback = function() end, -- paired no-op event test double
     GetBufferedAction = function(self) return self.bufferedaction end,
     ClearBufferedAction = function(self)
         cancel_counts.entity_clear = cancel_counts.entity_clear + 1
@@ -1159,6 +1165,8 @@ local unrelated_player = {
         playercontroller = { DoAction = function() end },
     },
     IsValid = function() return true end,
+    ListenForEvent = function() end,
+    RemoveEventCallback = function() end, -- paired no-op event test double
     GetBufferedAction = function(self) return self.bufferedaction end,
     ClearBufferedAction = function(self)
         cancel_counts.entity_clear = cancel_counts.entity_clear + 1
@@ -1220,6 +1228,8 @@ local path_player = {
     },
     Transform = { GetWorldPosition = function() return path_player_position, 0, 0 end },
     IsValid = function() return true end,
+    ListenForEvent = function() end,
+    RemoveEventCallback = function() end, -- paired no-op event test double
     GetBufferedAction = function() return path_locomotor.bufferedaction end,
     DoTaskInTime = function(_, delay, fn)
         path_tasks[#path_tasks + 1] = { due = current_time + delay, fn = fn }
@@ -1445,6 +1455,8 @@ for _, blocked_action in ipairs({ "TAKEITEM", "TAKESINGLEITEM" }) do
     local blocked_player = {
         prefab = "wilson",
         IsValid = function() return true end,
+    ListenForEvent = function() end,
+    RemoveEventCallback = function() end, -- paired no-op event test double
         components = {
             playercontroller = {
                 DoAction = function() submitted_actions = submitted_actions + 1 end,
@@ -1477,6 +1489,8 @@ local store_report
 local store_player = {
     prefab = "wilson",
     IsValid = function() return true end,
+    ListenForEvent = function() end,
+    RemoveEventCallback = function() end, -- paired no-op event test double
     components = {
         playercontroller = {
             DoAction = function() store_submissions = store_submissions + 1 end,
