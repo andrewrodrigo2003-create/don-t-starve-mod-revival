@@ -459,7 +459,7 @@ local ASSERTION_ALLOWLIST = {
     player_health_gte = true, player_hunger_gte = true, player_sanity_gte = true,
     player_has_item = true, player_has_item_count_gte = true, player_inventory_has_item = true, container_has_item = true, player_equipped = true,
     player_inventory_item_count_increased = true, player_inventory_item_count_decreased = true,
-    container_item_count_increased = true,
+    container_item_count_increased = true, pickup_target_collected = true,
     player_near_target = true, player_knows_recipe = true,
     target_exists = true, target_health_lte = true, target_dead = true, target_has_tag = true,
 }
@@ -467,7 +467,7 @@ local TARGET_ASSERTION_ALLOWLIST = {
     player_near_target = true, target_exists = true, target_health_lte = true,
     target_dead = true, target_has_tag = true, container_has_item = true,
     player_inventory_item_count_increased = true, player_inventory_item_count_decreased = true,
-    container_item_count_increased = true,
+    container_item_count_increased = true, pickup_target_collected = true,
 }
 local SIDE_EFFECT_STEP_ALLOWLIST = {
     action = true, craft = true, craft_at_point = true,
@@ -579,7 +579,8 @@ local function validate_plan_assertion(plan, index, step)
         or assertion.kind == "player_equipped"
         or assertion.kind == "player_inventory_item_count_increased"
         or assertion.kind == "player_inventory_item_count_decreased"
-        or assertion.kind == "container_item_count_increased" then
+        or assertion.kind == "container_item_count_increased"
+        or assertion.kind == "pickup_target_collected" then
         if not prefab_is_allowed(assertion.prefab, plan) then
             return false, "assertion prefab is not in the plan allowlist"
         end
@@ -639,6 +640,25 @@ local function validate_plan_assertion(plan, index, step)
         end
         if not matches_verified_step then
             return false, "transfer assertion target_step must match a verified action step"
+        end
+    elseif assertion.kind == "pickup_target_collected" then
+        if assertion.expected ~= nil and assertion.expected ~= true then
+            return false, "pickup identity assertion requires expected=true"
+        end
+        local target_step = tonumber(assertion.target_step)
+        if not integer_in_range(target_step, 1, index - 1)
+            or plan.steps[target_step] == nil or plan.steps[target_step].kind ~= "action"
+            or plan.steps[target_step].action ~= "PICKUP" then
+            return false, "pickup identity assertion must reference a prior PICKUP action"
+        end
+        local matches_verified_step = step.verifies_step == target_step
+        if type(step.verifies_steps) == "table" then
+            for _, reference in ipairs(step.verifies_steps) do
+                if reference == target_step then matches_verified_step = true; break end
+            end
+        end
+        if not matches_verified_step then
+            return false, "pickup identity target_step must match a verified action step"
         end
     end
 
@@ -759,20 +779,20 @@ local function validate_transfer_action_postconditions(plan)
                 return false, "inventory transfer actions are disabled until exact item identity and container transition are verified"
             end
             if action.action == "PICKUP" then
-                local inventory_delta
+                local pickup_identity
                 for _, candidate in ipairs(plan.steps) do
                     if assertion_verifies_action(candidate, action_index) then
                         local assertion = candidate.assertion
                         if type(assertion) == "table"
-                            and assertion.kind == "player_inventory_item_count_increased"
+                            and assertion.kind == "pickup_target_collected"
                             and assertion.target_step == action_index then
-                            inventory_delta = assertion
+                            pickup_identity = assertion
                         end
                     end
                 end
                 if action.target_required ~= true or type(action.target) ~= "table"
-                    or inventory_delta == nil or inventory_delta.prefab ~= action.target.prefab then
-                    return false, "PICKUP requires a matching player inventory increase postcondition for its target prefab"
+                    or pickup_identity == nil or pickup_identity.prefab ~= action.target.prefab then
+                    return false, "PICKUP requires a matching pickup_target_collected identity postcondition"
                 end
             end
         end
