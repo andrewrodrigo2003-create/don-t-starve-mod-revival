@@ -1656,7 +1656,10 @@ end)()
     local observer_cleanup_controller = VirtualPlayer.new(player, {
         on_finished = function(report) observer_cleanup_finished = report end,
     })
-    observer_cleanup_controller.queue = { { kind = "action", action = "PICKUP" } }
+    observer_cleanup_controller.queue = {
+        { kind = "action", action = "PICKUP" },
+        { kind = "wait", seconds = 0 },
+    }
     observer_cleanup_controller.index = 1
     observer_cleanup_controller.step_event_observer_results = {}
     observer_cleanup_controller.step_targets = {}
@@ -1683,6 +1686,9 @@ end)()
         "the report must isolate the pending observer listener")
     assert(observer_cleanup_controller.active_step_event_observer ~= nil,
         "the observer handle must remain available for recovery")
+    assert(observer_cleanup_controller.index == 1
+        and observer_cleanup_controller.results[2] == nil,
+        "pending observer cleanup must abort later plan steps")
     assert(not pcall(function()
         observer_cleanup_controller:Start({
             schema = "modxpector/test-plan/v1", enabled = true, steps = {},
