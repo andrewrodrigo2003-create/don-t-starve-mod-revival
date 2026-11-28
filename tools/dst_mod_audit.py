@@ -26,7 +26,8 @@ MAX_ZIP_COMPRESSION_RATIO = 200
 PATTERNS = {
     "spell_api": re.compile(r"\b(?:SetSpellFn|aoespell|spellcaster)\b", re.I),
     "prefab_component_hooks": re.compile(
-        r"\b(?:AddPrefabPostInit(?:Any)?|AddComponentPostInit|AddPlayerPostInit|AddSimPostInit)\b"
+        r"\b(?:AddPrefabPostInit(?:Any)?|AddComponentPostInit|AddPlayerPostInit|AddSimPostInit|"
+        r"AddClassPostConstruct|AddStategraphPostInit)\b"
     ),
     "weapon_projectile_hooks": re.compile(
         r"\b(?:SetAltAttack|SetProjectile|CanRangedAttack|projectile)\b", re.I
@@ -35,10 +36,13 @@ PATTERNS = {
         r"\b(?:KnownModIndex|IsModEnabled|GetModConfigData|AddRecipe2?|AddCharacterRecipe)\b"
     ),
     "global_mutation": re.compile(
-        r"\b(?:rawset\s*\(\s*_G|setmetatable\s*\(\s*_G|GLOBAL\s*\.[A-Za-z_]\w*\s*=)"
+        r"\b(?:rawset\s*\(\s*_G|setmetatable\s*\(\s*_G|GLOBAL\s*\.[A-Za-z_]\w*\s*=|"
+        r"_G\s*\.[A-Za-z_]\w*\s*=)"
     ),
     "dynamic_code_or_debug": re.compile(
-        r"\b(?:loadstring|loadfile|debug\.getregistry|debug\.setmetatable|getfenv|setfenv|string\.dump)\b"
+        r"\b(?:loadstring|loadfile|dofile|debug\.getregistry|debug\.getupvalue|"
+        r"debug\.setupvalue|debug\.getinfo|debug\.upvaluejoin|debug\.upvalueid|"
+        r"debug\.setmetatable|getfenv|setfenv|string\.dump)\b"
     ),
     "filesystem_or_process": re.compile(
         r"\b(?:io\.open|io\.popen|os\.execute|os\.remove|os\.rename)\b"
@@ -50,6 +54,15 @@ PATTERNS = {
     "encoding_or_crypto_indicators": re.compile(
         r"\b(?:base64|decrypt|decryptstring|encrypt|compressstring|decompressstring|cipher|openssl)\b",
         re.I,
+    ),
+    "task_lifecycle": re.compile(r"\b(?:DoTaskInTime|DoPeriodicTask|Cancel)\b"),
+    "listener_lifecycle": re.compile(r"\b(?:ListenForEvent|RemoveEventCallback)\b"),
+    "pathfinding_structure": re.compile(
+        r"\b(?:open_list|closed_list|openlist|closedlist|FindPath|Pathfinder|AStar)\b", re.I
+    ),
+    "stategraph_and_authority": re.compile(
+        r"\b(?:AddStategraphPostInit|AddStategraphState|AddStategraphActionHandler|"
+        r"StateGraph|ismastersim|SetPristine)\b|TheWorld\s*\.\s*ismastersim"
     ),
 }
 
@@ -242,27 +255,65 @@ def mask_lua_noncode(source: str) -> str:
     return "".join(out)
 
 
-def finding_metadata(rule: str, evidence: str) -> dict:
-    """Return conservative metadata for a static indicator, not a defect verdict."""
+def finding_metadata(rule: str, evidence: str, evidence_type: str = "textual_indicator") -> dict:
+    """Attach conservative, backward-compatible context to static findings."""
+    explanations = {
+        "dynamic_code_or_debug": (
+            "A debug, upvalue, introspection or dynamic-code API appears in executable source. "
+            "Such use can be legitimate and is not itself proof of unsafe behavior."
+        ),
+        "task_lifecycle": (
+            "A task scheduling or cancellation API appears in executable source. "
+            "This scanner does not correlate task handles or prove cleanup completeness."
+        ),
+        "listener_lifecycle": (
+            "An event-listener registration or removal API appears in executable source. "
+            "Presence alone does not establish balanced registration and cleanup."
+        ),
+        "pathfinding_structure": (
+            "A pathfinding-related name appears in executable source. "
+            "Names such as open_list or closed_list do not establish an A* or routing defect."
+        ),
+        "stategraph_and_authority": (
+            "A StateGraph or Master/Client authority symbol appears in executable source. "
+            "Presence alone does not prove correct authority gating."
+        ),
+    }
+    suggested_fixes = {
+        "dynamic_code_or_debug": "Review closure access and dynamic loading boundaries; do not execute arbitrary scanned code.",
+        "task_lifecycle": "Review task ownership, stored handles, cancellation and entity-removal paths manually.",
+        "listener_lifecycle": "Pair each listener registration with its intended owner, source and cleanup path.",
+        "pathfinding_structure": "Inspect algorithm flow with a reproducible case; do not infer a defect from identifiers alone.",
+        "stategraph_and_authority": "Verify Master/Client authority and replica boundaries against the relevant DST API contract.",
+    }
+    limitations = [
+        "Pattern matching is not full Lua control-flow or data-flow analysis.",
+        "No scanned mod code was executed.",
+        "Runtime impact, call order and DST server authority are not established.",
+    ]
+    if rule == "task_lifecycle":
+        limitations.append("Task handles are not correlated across functions or files; missing Cancel is not inferred.")
+    elif rule == "listener_lifecycle":
+        limitations.append("Listener registrations are not matched to removals by callback, owner or source.")
+    elif rule == "pathfinding_structure":
+        limitations.append("Pathfinding names are lexical indicators only; no route or A* correctness analysis was performed.")
+    elif rule == "stategraph_and_authority":
+        limitations.append("Master/Client symbols are not validated against runtime execution or multiplayer behavior.")
     return {
         "rule": rule,
         "evidence": evidence.strip()[:240],
-        "evidence_type": "textual_indicator",
+        "evidence_type": evidence_type,
         "confidence": "low",
         "estimated_severity": "context_dependent",
-        "explanation": (
-            "A static pattern matched executable source. This is a review lead, "
-            "not proof of a defect, exploit or runtime behavior."
+        "explanation": explanations.get(
+            rule,
+            "A static text pattern matched executable source. This is a review lead, not a demonstrated defect or proof of runtime behavior.",
         ),
-        "suggested_fix": (
-            "Review the surrounding code, API contract, ownership and lifecycle; "
-            "do not apply an automatic change from this match alone."
+        "suggested_fix": suggested_fixes.get(
+            rule,
+            "Inspect the surrounding code, API contract, ownership and lifecycle. Do not apply an automatic change based only on this match.",
         ),
-        "limitations": [
-            "Pattern matching is not full Lua control-flow or data-flow analysis.",
-            "The scanned mod code was not executed.",
-            "Runtime impact and DST server authority are not established.",
-        ],
+        "limitations": limitations,
     }
 
 
