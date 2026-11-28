@@ -28,6 +28,8 @@ local unpack = GLOBAL.unpack or unpack
 -- Mod environments expose a restricted global set; GLOBAL is the engine's
 -- full Lua environment and owns the standard select helper.
 local select = GLOBAL.select
+-- The mod environment may omit tonumber; use the engine's full Lua global table.
+local tonumber = GLOBAL.tonumber
 
 local function pack(...)
     return { n = select("#", ...), ... }
