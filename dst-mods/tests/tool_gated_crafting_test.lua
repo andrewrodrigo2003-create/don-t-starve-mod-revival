@@ -9,10 +9,14 @@ for _, name in ipairs({ "boards", "woodie_boards", "boards_bunch", "cutstone", "
 end
 local options = { mam_axe_crafting = true, mam_chisel_crafting = true }
 local globals = { ACTIONS = { CHOP = { id = "CHOP" } }, GetValidRecipe = function(name) return recipes[name] end }
-local env = setmetatable({ GLOBAL = globals, require = function(name)
+local env = { _G = globals, require = function(name)
     assert(name == "mam/config")
     return { on = function(key) return options[key] == true end }
-end }, { __index = _G })
+end }
+setmetatable(env, { __index = function(_, key)
+    if key == "GLOBAL" then error("variable 'GLOBAL' is not declared") end
+    return _G[key]
+end })
 local gate = setfenv(assert(loadfile(root .. "scripts/mam/tool_crafting.lua")), env)()
 local native, native_replica, native_inventory_replica, native_tool, native_uses, native_hud
 local current
