@@ -34,6 +34,7 @@ end
 local crafted_calls, placed_calls = 0, 0
 local player_event_listeners = {}
 local pickup_target
+local player_inventory_items = {}
 local open_container = {
     prefab = "treasurechest",
     IsValid = function() return true end,
@@ -58,6 +59,7 @@ player = {
         if action.action == ACTIONS.PICKUP then
             player.last_pickup_action = action
             player.picked_up = true
+            player_inventory_items[1] = pickup_target
             player:PushEvent("itemget", {
                 item = pickup_target,
                 slot = 1,
@@ -67,6 +69,9 @@ player = {
     end } },
     replica = {
         inventory = {
+            GetItems = function() return player_inventory_items end,
+            GetEquips = function() return {} end,
+            GetActiveItem = function() return nil end,
             FindItem = function(_, fn)
                 local items = { { prefab = "cutgrass" } }
                 if player ~= nil and player.crafted_recipe == "axe" then
@@ -265,7 +270,7 @@ local plan = {
         { kind = "assert", assertion = { kind = "target_dead", target = { prefab = "tree" }, expected = false } },
         { kind = "assert", assertion = { kind = "target_has_tag", target = { prefab = "tree" }, tag = "workable" } },
         { kind = "action", action = "PICKUP", target = { prefab = "cutgrass" }, target_required = true },
-        { kind = "assert", assertion = { kind = "player_item_count_increased", prefab = "cutgrass", target_step = 24, count = 1 }, verifies_step = 24 },
+        { kind = "assert", assertion = { kind = "pickup_target_collected", prefab = "cutgrass", target_step = 24 }, verifies_step = 24 },
     },
 }
 assert(controller:Start(plan))
@@ -830,34 +835,75 @@ assert(baseline_guard:Start({
         }, verifies_step = 1 },
     },
 }))
-assert(baseline_guard_report ~= nil and baseline_guard_report.outcome == "failed",
-    "an unchanged pre-existing inventory count must not verify a pickup")
-assert(string.find(baseline_guard_report.failure, "assertion failed", 1, true))
+assert(baseline_guard_report ~= nil and baseline_guard_report.outcome == "inconclusive",
+    "PICKUP without an exact identity postcondition must not submit or pass")
+assert(baseline_guard_report.failure ~= nil and not player.picked_up,
+    "a missing exact pickup oracle must stop before submitting the action")
 
 
 
--- PICKUP uses an isolated before/after inventory delta, not the container-transfer oracle.
+-- PICKUP identity oracle: exact GUID/reference passes; aggregate counts and ambiguous events do not.
 local previous_pickup_state = player.picked_up
+local previous_pickup_items = player_inventory_items
 player.picked_up = false
+player_inventory_items = {}
 local pickup_controller = VirtualPlayer.new(player, { allowed_prefabs = { "cutgrass" } })
 pickup_controller.queue = {
     { kind = "action", action = "PICKUP", target_required = true },
     { kind = "assert", assertion = {
-        kind = "player_inventory_item_count_increased",
-        prefab = "cutgrass", target_step = 1, count = 1,
+        kind = "pickup_target_collected", prefab = "cutgrass", target_step = 1,
     }, verifies_step = 1 },
 }
 pickup_controller.index = 1
-pickup_controller:_capture_step_transfer_baseline(1, target)
-player.picked_up = true
+local pickup_before = pickup_controller:_capture_step_pickup_baseline(1, pickup_target)
+assert(pickup_before.complete == true, "exact pickup baseline must be complete before the action")
+pickup_controller.step_event_observer_results = {
+    [1] = { complete = true, cleanup_complete = true, target_item_event_count = 1,
+        same_prefab_other_guid_event_count = 0 },
+}
+player_inventory_items[1] = pickup_target
 pickup_controller.index = 2
-local pickup_delta = pickup_controller:_evaluate_assertion({
-    kind = "player_inventory_item_count_increased",
-    prefab = "cutgrass", target_step = 1, count = 1,
+local exact_pickup_result = pickup_controller:_evaluate_assertion({
+    kind = "pickup_target_collected", prefab = "cutgrass", target_step = 1,
 })
-assert(pickup_delta.passed == true,
-    "PICKUP should pass only after the carried item count increases from its captured baseline")
+assert(exact_pickup_result.passed == true and exact_pickup_result.evidence == "client_replica_snapshot_only"
+    and exact_pickup_result.causality == "unproven"
+    and exact_pickup_result.server_authority == "unverified",
+    "PICKUP should match the exact entity identity without claiming server authority")
+
+local other_cutgrass = { GUID = 502, prefab = "cutgrass", IsValid = function() return true end }
+player_inventory_items = { [1] = other_cutgrass }
+local other_item_result = pickup_controller:_evaluate_assertion({
+    kind = "pickup_target_collected", prefab = "cutgrass", target_step = 1,
+})
+assert(other_item_result.inconclusive == true,
+    "another item with the same prefab but a different GUID must remain inconclusive")
+
+player_inventory_items = { [1] = pickup_target }
+pickup_controller.step_event_observer_results[1].target_item_event_count = 2
+local duplicate_event_result = pickup_controller:_evaluate_assertion({
+    kind = "pickup_target_collected", prefab = "cutgrass", target_step = 1,
+})
+assert(duplicate_event_result.inconclusive == true,
+    "duplicate itemget events must make the pickup observation inconclusive")
+
+pickup_controller.step_event_observer_results[1].target_item_event_count = 1
+pickup_controller.step_event_observer_results[1].same_prefab_other_guid_event_count = 1
+local competing_event_result = pickup_controller:_evaluate_assertion({
+    kind = "pickup_target_collected", prefab = "cutgrass", target_step = 1,
+})
+assert(competing_event_result.inconclusive == true,
+    "a same-prefab event for a different GUID must not be attributed to the selected target")
+
+pickup_controller.step_event_observer_results[1].same_prefab_other_guid_event_count = 0
+player_inventory_items = {}
+local no_transfer_result = pickup_controller:_evaluate_assertion({
+    kind = "pickup_target_collected", prefab = "cutgrass", target_step = 1,
+})
+assert(no_transfer_result.inconclusive == true,
+    "an itemget event without an exact inventory transfer must remain inconclusive")
 player.picked_up = previous_pickup_state
+player_inventory_items = previous_pickup_items
 
 print("MODXPECTOR_VIRTUAL_PLAYER_BUFFER_REPLACEMENT_CONTRACT_OK")
 
