@@ -377,4 +377,100 @@ function M.CompareExactMove(before, after, selected_guid, protected_call)
     }
 end
 
+
+
+local PICKUP_CAPTURE_SCHEMA = "modxpector/pickup-identity-capture/v1"
+
+local function capture_pickup_target(item, protected_call)
+    local snapshot = new_snapshot("pickup_target")
+    append_item(snapshot, item, "pickup_target", nil, protected_call)
+    return snapshot
+end
+
+function M.CapturePickupBefore(inventory, player, target_item, protected_call)
+    local result = {
+        schema = PICKUP_CAPTURE_SCHEMA,
+        complete = false,
+        player = capture_inventory(inventory, protected_call),
+        target = capture_pickup_target(target_item, protected_call),
+    }
+    result.complete = result.player.complete and result.target.complete
+    return result
+end
+
+function M.CapturePickupAfter(inventory, protected_call)
+    local player_snapshot = capture_inventory(inventory, protected_call)
+    return {
+        schema = PICKUP_CAPTURE_SCHEMA,
+        complete = player_snapshot.complete,
+        player = player_snapshot,
+        target = nil,
+    }
+end
+
+function M.CompareExactPickup(before, after, selected_guid, selected_entity, protected_call)
+    if type(before) ~= "table" or before.schema ~= PICKUP_CAPTURE_SCHEMA
+        or type(after) ~= "table" or after.schema ~= PICKUP_CAPTURE_SCHEMA then
+        return inconclusive("pickup snapshot schema is unavailable or unsupported")
+    end
+    if before.complete ~= true or after.complete ~= true
+        or type(before.player) ~= "table" or before.player.complete ~= true
+        or type(after.player) ~= "table" or after.player.complete ~= true
+        or type(before.target) ~= "table" or before.target.complete ~= true
+        or type(before.player.by_guid) ~= "table" or type(after.player.by_guid) ~= "table"
+        or type(before.target.by_guid) ~= "table" then
+        return inconclusive("one or more pickup identity snapshots are incomplete or malformed")
+    end
+    if not finite_number(selected_guid) or selected_guid < 1
+        or selected_guid ~= math.floor(selected_guid) then
+        return inconclusive("selected pickup GUID is invalid")
+    end
+
+    local target_item = before.target.by_guid[selected_guid]
+    if target_item == nil or target_item.source ~= "pickup_target" then
+        return inconclusive("selected item was not captured as the pickup target before the action")
+    end
+    if selected_entity == nil or target_item.entity ~= selected_entity then
+        return inconclusive("selected pickup entity reference changed before comparison")
+    end
+    if before.player.by_guid[selected_guid] ~= nil then
+        return inconclusive("selected item was already present in the player inventory baseline")
+    end
+
+    local received_item = after.player.by_guid[selected_guid]
+    if received_item == nil then
+        return inconclusive("the exact selected GUID was not observed in the player inventory after the action")
+    end
+    if received_item.source ~= "inventory_slot" and received_item.source ~= "overflow_slot" then
+        return inconclusive("the selected item was not observed in a supported player inventory location")
+    end
+    if received_item.entity ~= target_item.entity or received_item.entity ~= selected_entity then
+        return inconclusive("GUID matched but the local item entity reference changed")
+    end
+    local item_valid = valid_entity(received_item.entity, protected_call)
+    if item_valid ~= true then
+        return inconclusive("the selected item entity is no longer valid after pickup")
+    end
+    if received_item.prefab ~= target_item.prefab then
+        return inconclusive("selected item prefab changed during the pickup observation")
+    end
+    if received_item.stack_size ~= target_item.stack_size
+        or received_item.stack_size_source ~= target_item.stack_size_source then
+        return inconclusive("stack quantity evidence changed or is not comparable")
+    end
+
+    return {
+        outcome = "observed_pickup_candidate",
+        reason = "same entity reference and GUID appeared in the player inventory after being absent from its baseline",
+        guid = selected_guid,
+        prefab = target_item.prefab,
+        stack_size = target_item.stack_size,
+        after_source = received_item.source,
+        after_slot = received_item.slot,
+        evidence = "client_replica_snapshot_only",
+        causality = "unproven",
+        server_authority = "unverified",
+    }
+end
+
 return M
