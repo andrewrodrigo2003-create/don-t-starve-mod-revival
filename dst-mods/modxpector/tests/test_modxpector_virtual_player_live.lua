@@ -845,6 +845,7 @@ player.picked_up = baseline_guard_previous_pickup
 
 
 
+local function run_pickup_identity_tests()
 -- PICKUP identity oracle: exact GUID/reference passes; aggregate counts and ambiguous events do not.
 local previous_pickup_state = player.picked_up
 local previous_pickup_items = player_inventory_items
@@ -905,6 +906,10 @@ local no_transfer_result = pickup_controller:_evaluate_assertion({
 })
 assert(no_transfer_result.inconclusive == true,
     "an itemget event without an exact inventory transfer must remain inconclusive")
+
+end
+run_pickup_identity_tests()
+
 player.picked_up = previous_pickup_state
 player_inventory_items = previous_pickup_items
 
@@ -1645,6 +1650,7 @@ assert(cleanup_controller.target_listener_cleanup_pending == false
     and pickup_target:ListenerCount("death") == 0,
     "recovered target listener cleanup must remove the listener")
 
+local function run_target_noop_cleanup_tests()
 -- A successful RemoveEventCallback return without an observable listener-count change is not proof.
 local target_noop_finished
 local target_noop_controller = VirtualPlayer.new(player, {
@@ -1683,6 +1689,11 @@ end), "Start must resume after target cleanup recovery")
 
 
 
+
+end
+run_target_noop_cleanup_tests()
+
+local function run_player_cleanup_tests()
 -- Isolated player onremove cleanup failure: no PICKUP and no step observer.
 local player_cleanup_finished
 local player_cleanup_original_remove_event_callback = player.RemoveEventCallback
@@ -1768,5 +1779,9 @@ assert(pcall(function()
 end), "Start must become available again after cleanup recovery")
 assert(player:ListenerCount("onremove") == 0,
     "the empty recovery run must also clean its own onremove listener")
+
+
+end
+run_player_cleanup_tests()
 
 print("MODXPECTOR_VIRTUAL_PLAYER_STORE_FAIL_CLOSED_CONTRACT_OK")
