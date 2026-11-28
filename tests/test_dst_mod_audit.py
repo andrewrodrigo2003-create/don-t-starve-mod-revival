@@ -312,7 +312,7 @@ class DstModAuditTests(unittest.TestCase):
         matches = [item for item in report["signals"] if item["category"] == "task_lifecycle"]
         self.assertEqual(len(matches), 1)
         self.assertEqual(matches[0]["estimated_severity"], "context_dependent")
-        self.assertIn("missing Cancel is not inferred", matches[0]["limitations"])
+        self.assertIn("missing Cancel is not inferred", matches[0]["limitations"][-1])
 
     def test_pathfinding_names_are_low_confidence_lexical_indicators(self):
         source = (
