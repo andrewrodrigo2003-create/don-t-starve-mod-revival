@@ -1580,4 +1580,63 @@ assert(cleanup_controller.target_listener_cleanup_pending == false
     and pickup_target:ListenerCount("death") == 0,
     "recovered target listener cleanup must remove the listener")
 
+
+-- Isolated player onremove cleanup failure: no PICKUP and no step observer.
+local player_cleanup_finished
+local player_cleanup_original_remove_event_callback = player.RemoveEventCallback
+local player_cleanup_controller = VirtualPlayer.new(player, {
+    on_finished = function(report) player_cleanup_finished = report end,
+})
+player_cleanup_controller.queue = {}
+player_cleanup_controller.index = 0
+player_cleanup_controller.step_targets = {}
+player_cleanup_controller.target_death_callbacks = {}
+player_cleanup_controller.step_event_observer_results = {}
+assert(player_cleanup_controller:_bind_events() == true,
+    "the isolated cleanup test must register only the player onremove listener")
+assert(player:ListenerCount("onremove") == 1,
+    "the isolated cleanup test must start with exactly one onremove listener")
+player.RemoveEventCallback = function(self, event, callback, source)
+    if event == "onremove" then
+        error("synthetic isolated player onremove cleanup failure")
+    end
+    return player_cleanup_original_remove_event_callback(self, event, callback, source)
+end
+player_cleanup_controller:_finish(true, "synthetic isolated player cleanup")
+assert(player_cleanup_finished ~= nil and player_cleanup_finished.outcome == "inconclusive",
+    "an isolated player onremove cleanup failure must make the run inconclusive")
+assert(player_cleanup_finished.player_onremove_cleanup_pending == true,
+    "the report must expose the pending player onremove listener")
+assert(player_cleanup_finished.player_onremove_cleanup_verification == "removal_call_failed",
+    "the report must distinguish a failed removal call")
+assert(player_cleanup_controller.player_onremove_callback ~= nil
+    and player:ListenerCount("onremove") == 1,
+    "the callback handle must remain recoverable after cleanup failure")
+assert(player_cleanup_controller.active_step_event_observer == nil,
+    "the isolated test must not create a PICKUP event observer")
+assert(not pcall(function()
+    player_cleanup_controller:Start({
+        schema = "modxpector/test-plan/v1",
+        enabled = true,
+        steps = {},
+    })
+end), "a new Start must be blocked while player listener cleanup is pending")
+player.RemoveEventCallback = player_cleanup_original_remove_event_callback
+assert(player_cleanup_controller:_cleanup_player_listener() == true,
+    "player onremove cleanup must recover after restoring the removal API")
+assert(player_cleanup_controller.player_onremove_callback == nil
+    and player:ListenerCount("onremove") == 0,
+    "recovered player cleanup must observably remove the listener")
+assert(player_cleanup_controller.player_onremove_cleanup_verification == "verified_removed",
+    "the test adapter must verify the listener removal when observable")
+assert(pcall(function()
+    player_cleanup_controller:Start({
+        schema = "modxpector/test-plan/v1",
+        enabled = true,
+        steps = {},
+    })
+end), "Start must become available again after cleanup recovery")
+assert(player:ListenerCount("onremove") == 0,
+    "the empty recovery run must also clean its own onremove listener")
+
 print("MODXPECTOR_VIRTUAL_PLAYER_STORE_FAIL_CLOSED_CONTRACT_OK")
