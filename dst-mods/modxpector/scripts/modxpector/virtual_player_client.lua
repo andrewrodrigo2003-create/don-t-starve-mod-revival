@@ -493,6 +493,8 @@ function VirtualPlayer:Start(plan)
     self.unverified_steps = {}
     self.step_targets = {}
     self.step_inventory_baselines = {}
+    self.step_pickup_baselines = {}
+    self.pickup_observation_results = {}
     self.step_transfer_baselines = {}
     self.target_death_events = {}
     self.target_death_callbacks = {}
@@ -583,6 +585,7 @@ function VirtualPlayer:_start_step_event_observer(step, target)
         index = self.index,
         session = session,
         target_guid = target_guid,
+        target_prefab = target ~= nil and target.prefab or nil,
     }
     return true
 end
@@ -613,18 +616,22 @@ function VirtualPlayer:_stop_step_event_observer(index)
         }
     end
 
-    local target_observed = false
-    if active.target_guid ~= nil then
-        for _, event in ipairs(snapshot.events or {}) do
-            if event.event == "itemget"
-                and event.classification == "network_shape_candidate"
-                and event.item_guid == active.target_guid then
-                target_observed = true
-                break
+    local target_event_count = 0
+    local same_prefab_other_guid_event_count = 0
+    for _, event in ipairs(snapshot.events or {}) do
+        if event.event == "itemget" and event.classification == "network_shape_candidate" then
+            if active.target_guid ~= nil and event.item_guid == active.target_guid then
+                target_event_count = target_event_count + 1
+            elseif active.target_prefab ~= nil and event.item_prefab == active.target_prefab then
+                same_prefab_other_guid_event_count = same_prefab_other_guid_event_count + 1
             end
         end
     end
+    local target_observed = target_event_count > 0
     snapshot.target_item_guid = active.target_guid
+    snapshot.target_item_event_count = target_event_count
+    snapshot.target_item_duplicate_events = target_event_count > 1
+    snapshot.same_prefab_other_guid_event_count = same_prefab_other_guid_event_count
     snapshot.target_item_observed = target_observed
     snapshot.target_item_observation = target_observed
         and "matching_client_replica_itemget_event"
@@ -805,10 +812,46 @@ function VirtualPlayer:_capture_step_inventory_baseline(step_index)
     end
 end
 
+
+function VirtualPlayer:_has_pickup_identity_postcondition(step_index, prefab)
+    for future_index = step_index + 1, #self.queue do
+        local candidate = self.queue[future_index]
+        local assertion = type(candidate) == "table" and candidate.kind == "assert"
+            and candidate.assertion or nil
+        if type(assertion) == "table" and assertion.kind == "pickup_target_collected"
+            and tonumber(assertion.target_step) == step_index and assertion.prefab == prefab then
+            local references = candidate.verifies_steps ~= nil
+                and candidate.verifies_steps or candidate.verifies_step
+            local matches = references == step_index
+            if type(references) == "table" then
+                for _, reference in ipairs(references) do
+                    if tonumber(reference) == step_index then matches = true; break end
+                end
+            end
+            if matches then return true end
+        end
+    end
+    return false
+end
+
+function VirtualPlayer:_capture_step_pickup_baseline(step_index, target)
+    local inventory = self.player ~= nil and self.player.replica ~= nil
+        and self.player.replica.inventory or nil
+    local snapshot = ItemIdentity.CapturePickupBefore(inventory, self.player, target, pcall)
+    self.step_pickup_baselines = self.step_pickup_baselines or {}
+    self.step_pickup_baselines[step_index] = {
+        snapshot = snapshot,
+        target = target,
+        guid = target ~= nil and target.GUID or nil,
+    }
+    return snapshot
+end
+
 function VirtualPlayer:_evaluate_assertion(assertion)
     assert(type(assertion) == "table", "assertion must be an object")
     local kind = assertion.kind
     local actual, expected
+    local pickup_comparison
     if kind == "player_has_item" then
         local inventory = self.player.replica ~= nil and self.player.replica.inventory or nil
         assert(inventory ~= nil, "inventory replica unavailable")
@@ -832,6 +875,65 @@ function VirtualPlayer:_evaluate_assertion(assertion)
         assert(replica ~= nil and type(replica.GetCurrent) == "function", replica_name .. " replica unavailable")
         actual, expected = replica:GetCurrent(), tonumber(assertion.value)
         assert(expected ~= nil, replica_name .. " assertion value required")
+    elseif kind == "pickup_target_collected" then
+        local step_index = tonumber(assertion.target_step)
+        local baseline = self.step_pickup_baselines ~= nil
+            and self.step_pickup_baselines[step_index] or nil
+        if not is_finite_number(step_index) or step_index ~= math.floor(step_index)
+            or step_index < 1 or step_index >= self.index or baseline == nil then
+            pickup_comparison = {
+                outcome = "inconclusive",
+                reason = "exact pickup baseline is unavailable for the referenced action",
+            }
+        else
+            local inventory = self.player.replica ~= nil and self.player.replica.inventory or nil
+            local after = ItemIdentity.CapturePickupAfter(inventory, pcall)
+            pickup_comparison = ItemIdentity.CompareExactPickup(
+                baseline.snapshot, after, baseline.guid, baseline.target, pcall)
+            local before_item = baseline.snapshot ~= nil and baseline.snapshot.target ~= nil
+                and baseline.snapshot.target.by_guid ~= nil
+                and baseline.snapshot.target.by_guid[baseline.guid] or nil
+            if pickup_comparison.outcome == "observed_pickup_candidate"
+                and (before_item == nil or before_item.prefab ~= assertion.prefab) then
+                pickup_comparison = {
+                    outcome = "inconclusive",
+                    reason = "assertion prefab does not match the captured pickup target",
+                }
+            end
+            local observer = self.step_event_observer_results ~= nil
+                and self.step_event_observer_results[step_index] or nil
+            if pickup_comparison.outcome == "observed_pickup_candidate" and observer ~= nil then
+                if observer.complete ~= true or observer.cleanup_complete ~= true then
+                    pickup_comparison = {
+                        outcome = "inconclusive",
+                        reason = "pickup event observer snapshot or cleanup is incomplete",
+                    }
+                elseif (observer.target_item_event_count or 0) > 1 then
+                    pickup_comparison = {
+                        outcome = "inconclusive",
+                        reason = "duplicate target itemget events make the pickup observation ambiguous",
+                    }
+                elseif (observer.same_prefab_other_guid_event_count or 0) > 0 then
+                    pickup_comparison = {
+                        outcome = "inconclusive",
+                        reason = "a different GUID with the same prefab generated an itemget event",
+                    }
+                end
+            end
+        end
+        actual = pickup_comparison.outcome == "observed_pickup_candidate"
+        expected = true
+        self.pickup_observation_results = self.pickup_observation_results or {}
+        self.pickup_observation_results[step_index or -1] = {
+            outcome = pickup_comparison.outcome,
+            reason = pickup_comparison.reason,
+            guid = pickup_comparison.guid,
+            prefab = pickup_comparison.prefab,
+            stack_size = pickup_comparison.stack_size,
+            evidence = pickup_comparison.evidence,
+            causality = pickup_comparison.causality,
+            server_authority = pickup_comparison.server_authority,
+        }
     elseif kind == "player_item_count_increased" then
         local inventory = self.player.replica ~= nil and self.player.replica.inventory or nil
         assert(inventory ~= nil, "inventory replica unavailable")
@@ -984,8 +1086,10 @@ function VirtualPlayer:_evaluate_assertion(assertion)
     else
         error("unsupported virtual-player assertion: " .. tostring(kind))
     end
-    local inconclusive = (kind == "target_dead" or kind == "player_near_target"
-        or kind == "target_has_tag") and actual == nil
+    local inconclusive = ((kind == "target_dead" or kind == "player_near_target"
+        or kind == "target_has_tag") and actual == nil)
+        or (kind == "pickup_target_collected" and pickup_comparison ~= nil
+            and pickup_comparison.outcome == "inconclusive")
     local passed
     if inconclusive then
         passed = false
@@ -996,7 +1100,16 @@ function VirtualPlayer:_evaluate_assertion(assertion)
     else
         passed = actual == expected
     end
-    return { kind = kind, actual = actual, expected = expected, passed = passed, inconclusive = inconclusive }
+    local result = { kind = kind, actual = actual, expected = expected, passed = passed, inconclusive = inconclusive }
+    if pickup_comparison ~= nil then
+        result.reason = pickup_comparison.reason
+        result.evidence = pickup_comparison.evidence
+        result.causality = pickup_comparison.causality
+        result.server_authority = pickup_comparison.server_authority
+        result.guid = pickup_comparison.guid
+        result.prefab = pickup_comparison.prefab
+    end
+    return result
 end
 
 function VirtualPlayer:_submit_craft(step)
@@ -1132,6 +1245,27 @@ function VirtualPlayer:_next_impl()
         if not ok then self:_record(step, "failed", tostring(action_or_error)); self:_finish(false, tostring(action_or_error)); return end
         local target_entity = action_or_error.target
         if target_entity ~= nil then self:_capture_step_target(self.index, target_entity) end
+        if step.action == "PICKUP" then
+            if target_entity == nil or type(target_entity.prefab) ~= "string"
+                or not self:_has_pickup_identity_postcondition(self.index, target_entity.prefab) then
+                self.run_inconclusive = true
+                self:_record(step, "inconclusive",
+                    "PICKUP requires a matching pickup_target_collected identity postcondition")
+                self:_finish(false, "PICKUP exact identity postcondition is missing")
+                return
+            end
+            local pickup_baseline_ok, pickup_baseline = pcall(function()
+                return self:_capture_step_pickup_baseline(self.index, target_entity)
+            end)
+            if not pickup_baseline_ok or type(pickup_baseline) ~= "table"
+                or pickup_baseline.complete ~= true then
+                self.run_inconclusive = true
+                self:_record(step, "inconclusive",
+                    "exact pickup baseline is incomplete: " .. tostring(pickup_baseline_ok and "snapshot_incomplete" or pickup_baseline))
+                self:_finish(false, "PICKUP exact identity baseline is incomplete")
+                return
+            end
+        end
         local baseline_ok, baseline_error = pcall(function()
             self:_capture_step_transfer_baseline(self.index, target_entity)
         end)
@@ -1239,8 +1373,9 @@ function VirtualPlayer:_next_impl()
             self:_next()
         elseif ok and result.inconclusive then
             self.run_inconclusive = true
-            self:_record(step, "inconclusive", "assertion could not be evaluated: " .. tostring(result.kind))
-            self:_finish(false, "assertion inconclusive: " .. tostring(result.kind))
+            local reason = tostring(result.reason or ("assertion could not be evaluated: " .. tostring(result.kind)))
+            self:_record(step, "inconclusive", reason)
+            self:_finish(false, "assertion inconclusive: " .. tostring(result.kind) .. ": " .. reason)
             return
         else
             self:_record(step, "failed", ok and ("assertion failed: " .. tostring(result.kind)) or tostring(result))
@@ -1530,6 +1665,7 @@ function VirtualPlayer:GetReport()
         on_finished_error = self.on_finished_error,
         results = self.results,
         step_event_observer_results = self.step_event_observer_results or {},
+        pickup_observation_results = self.pickup_observation_results or {},
         step_event_observer_cleanup_pending = self.active_step_event_observer ~= nil,
         player_onremove_cleanup_pending = self.player_onremove_callback ~= nil,
         player_onremove_cleanup_verification = self.player_onremove_cleanup_verification,
