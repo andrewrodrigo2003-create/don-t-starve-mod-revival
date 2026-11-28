@@ -54,29 +54,36 @@ local function cleanup(session)
     local remaining = {}
     for index = #session.listeners, 1, -1 do
         local listener = session.listeners[index]
-        local before_count
-        local event_source = listener.entity or listener.owner
-        if type(event_source.ListenerCount) == "function" then
+        local function read_count(entity)
+            if entity == nil or type(entity.ListenerCount) ~= "function" then return nil end
             local count_ok, count = safe_call(session.pcall,
-                event_source.ListenerCount, event_source, listener.event_name)
-            if count_ok and finite_number(count) and count >= 0 then before_count = count end
+                entity.ListenerCount, entity, listener.event_name)
+            if count_ok and finite_number(count) and count >= 0 then return count end
+            return nil
         end
+        local owner_before = read_count(listener.owner)
+        local source_before = listener.entity ~= listener.owner and read_count(listener.entity) or nil
 
         local ok = safe_call(session.pcall, listener.owner.RemoveEventCallback,
             listener.owner, listener.event_name, listener.callback, listener.entity)
         local verification
-        if ok and before_count ~= nil then
-            local event_source = listener.entity or listener.owner
-            local count_ok, after_count = safe_call(session.pcall,
-                event_source.ListenerCount, event_source, listener.event_name)
-            if count_ok and finite_number(after_count) and after_count < before_count then
+        if ok then
+            local owner_after = owner_before ~= nil and read_count(listener.owner) or nil
+            local source_after = source_before ~= nil and read_count(listener.entity) or nil
+            local owner_removed = owner_before ~= nil and owner_after ~= nil and owner_after < owner_before
+            local source_removed = source_before ~= nil and source_after ~= nil and source_after < source_before
+            local both_observable_absent = owner_before == 0 and owner_after == 0
+                and (listener.entity == listener.owner or (source_before == 0 and source_after == 0))
+            local any_observable_listener = (owner_before ~= nil and owner_before > 0)
+                or (source_before ~= nil and source_before > 0)
+            if owner_removed or source_removed or both_observable_absent then
                 verification = "verified_removed"
-            else
+            elseif any_observable_listener then
                 ok = false
                 verification = "listener_still_observable"
+            else
+                verification = "removal_call_succeeded_unverified"
             end
-        elseif ok then
-            verification = "removal_call_succeeded_unverified"
         else
             verification = "removal_call_failed"
         end
