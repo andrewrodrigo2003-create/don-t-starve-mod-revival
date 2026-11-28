@@ -466,7 +466,7 @@ for _, dedicated in ipairs({ false, true }) do
                     if key == "mam_third_party_recipe_integration" then return 0 end
                 end)
                 local module = setfenv(assert(loadfile(root .. "scripts/mam/tool_crafting.lua")),
-                    setmetatable({ GLOBAL = globals, require = function() return cfg end }, { __index = _G }))()
+                    setmetatable({ _G = globals, require = function() return cfg end }, { __index = _G }))()
                 local live = {
                     boards = { name = "boards", product = "boards", numtogive = 1,
                         ingredients = { { type = "log", amount = 4 } } },
