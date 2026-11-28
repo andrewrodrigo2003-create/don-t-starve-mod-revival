@@ -269,6 +269,7 @@ def finding_metadata(rule: str, evidence: str) -> dict:
 def extract_registration_candidates(path: str, content: str) -> list[dict]:
     """Extract high-value DST registration/override signals; not a full Lua parser."""
     code = strip_lua_comments(content)
+    executable_code = mask_lua_noncode(content)
     patterns = [
         ("component_postinit", r"\bAddComponentPostInit\s*\(\s*['\"]([^'\"\r\n]+)['\"]", "additive", "informational"),
         ("prefab_postinit", r"\bAddPrefabPostInit(?:Any)?\s*\(\s*['\"]([^'\"\r\n]+)['\"]", "additive", "informational"),
@@ -284,6 +285,10 @@ def extract_registration_candidates(path: str, content: str) -> list[dict]:
     found = []
     for kind, pattern, operation, severity in patterns:
         for match in re.finditer(pattern, code):
+            # The regex needs literal arguments to identify registration targets, but
+            # its call token must still originate in executable code, not a short string.
+            if match.start() >= len(executable_code) or executable_code[match.start()].isspace():
+                continue
             line = code.count("\n", 0, match.start()) + 1
             groups = [value for value in match.groups() if value is not None]
             target = "::".join(groups) if groups else kind
