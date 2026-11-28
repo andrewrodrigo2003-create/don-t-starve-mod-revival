@@ -185,6 +185,87 @@ def strip_lua_comments(source: str) -> str:
     return "".join(out)
 
 
+def mask_lua_noncode(source: str) -> str:
+    """Mask Lua comments and string literals while preserving offsets and newlines."""
+    out = list(source)
+    i, n = 0, len(source)
+
+    def mask(start: int, end: int) -> None:
+        for pos in range(start, end):
+            if out[pos] not in "\\r\\n":
+                out[pos] = " "
+
+    while i < n:
+        if source.startswith("--", i):
+            long_comment = re.match(r"--\\[(=*)\\[", source[i:])
+            if long_comment:
+                close = "]" + long_comment.group(1) + "]"
+                body_start = i + long_comment.end()
+                end_at = source.find(close, body_start)
+                end = n if end_at < 0 else end_at + len(close)
+            else:
+                end = source.find("\\n", i)
+                if end < 0:
+                    end = n
+            mask(i, end)
+            i = end
+            continue
+
+        ch = source[i]
+        if ch in ("'", '\"'):
+            start = i
+            quote = ch
+            i += 1
+            while i < n:
+                if source[i] == "\\\\":
+                    i += 2
+                    continue
+                if source[i] == quote:
+                    i += 1
+                    break
+                i += 1
+            mask(start, min(i, n))
+            continue
+
+        if ch == "[":
+            long_string = re.match(r"\\[(=*)\\[", source[i:])
+            if long_string:
+                close = "]" + long_string.group(1) + "]"
+                body_start = i + long_string.end()
+                end_at = source.find(close, body_start)
+                end = n if end_at < 0 else end_at + len(close)
+                mask(i, end)
+                i = end
+                continue
+        i += 1
+
+    return "".join(out)
+
+
+def finding_metadata(rule: str, evidence: str) -> dict:
+    """Return conservative metadata for a static indicator, not a defect verdict."""
+    return {
+        "rule": rule,
+        "evidence": evidence.strip()[:240],
+        "evidence_type": "textual_indicator",
+        "confidence": "low",
+        "estimated_severity": "context_dependent",
+        "explanation": (
+            "A static pattern matched executable source. This is a review lead, "
+            "not proof of a defect, exploit or runtime behavior."
+        ),
+        "suggested_fix": (
+            "Review the surrounding code, API contract, ownership and lifecycle; "
+            "do not apply an automatic change from this match alone."
+        ),
+        "limitations": [
+            "Pattern matching is not full Lua control-flow or data-flow analysis.",
+            "The scanned mod code was not executed.",
+            "Runtime impact and DST server authority are not established.",
+        ],
+    }
+
+
 def extract_registration_candidates(path: str, content: str) -> list[dict]:
     """Extract high-value DST registration/override signals; not a full Lua parser."""
     code = strip_lua_comments(content)
@@ -317,15 +398,20 @@ def audit(target: Path, run_luac: bool = False) -> dict:
         content = decode_text(data)
         if content is None:
             continue
-        for line_no, line in enumerate(content.splitlines(), 1):
+        original_lines = content.splitlines()
+        analysis_text = mask_lua_noncode(content) if Path(name).suffix.lower() == ".lua" else content
+        for line_no, line in enumerate(analysis_text.splitlines(), 1):
             for category, pattern in PATTERNS.items():
                 if pattern.search(line):
-                    signals.append({
+                    evidence = original_lines[line_no - 1] if line_no <= len(original_lines) else ""
+                    finding = {
                         "path": name,
                         "line": line_no,
                         "category": category,
-                        "snippet": line.strip()[:240],
-                    })
+                        "snippet": evidence.strip()[:240],
+                    }
+                    finding.update(finding_metadata(category, evidence))
+                    signals.append(finding)
 
     lua_check = {"requested": run_luac, "available": False, "checked": 0, "failures": []}
     if run_luac:
