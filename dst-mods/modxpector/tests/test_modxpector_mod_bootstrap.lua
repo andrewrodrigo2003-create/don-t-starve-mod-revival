@@ -714,8 +714,33 @@ decoded_plan = {
 }
 rpc_server.set_test_plan(reconnected_player, "suite_pickup_aggregate_fallback", "{}")
 assert(responses[#responses].success == false
+    and string.find(responses[#responses].message, "community_plan_differs_from_registered_declaration", 1, true),
+    "Master must reject a community PICKUP plan that replaces the registered identity oracle")
+
+
+
+-- A non-suite PICKUP plan is also rejected when it tries the former aggregate-count oracle.
+now = now + 1
+decoded_plan = {
+    schema = "modxpector/test-plan/v1",
+    enabled = true,
+    run_id = "legacy_aggregate_pickup_rejected",
+    allowed_prefabs = { "cutgrass" },
+    allowed_recipes = {},
+    allowed_actions = { "PICKUP" },
+    steps = {
+        { kind = "action", action = "PICKUP",
+            target = { prefab = "cutgrass", radius = 12 }, target_required = true },
+        { kind = "assert", assertion = {
+            kind = "player_inventory_item_count_increased",
+            target_step = 1, prefab = "cutgrass", count = 1,
+        }, verifies_step = 1 },
+    },
+}
+rpc_server.set_test_plan(reconnected_player, "legacy_aggregate_pickup_rejected", "{}")
+assert(responses[#responses].success == false
     and string.find(responses[#responses].message, "pickup_target_collected", 1, true),
-    "Master must reject aggregate prefab-count fallback for PICKUP")
+    "Master must reject aggregate prefab-count fallback for an ordinary PICKUP plan")
 
 now = now + 1
 decoded_plan = {
