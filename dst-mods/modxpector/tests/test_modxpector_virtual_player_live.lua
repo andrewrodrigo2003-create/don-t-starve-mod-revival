@@ -1645,6 +1645,43 @@ assert(cleanup_controller.target_listener_cleanup_pending == false
     and pickup_target:ListenerCount("death") == 0,
     "recovered target listener cleanup must remove the listener")
 
+-- A successful RemoveEventCallback return without an observable listener-count change is not proof.
+local target_noop_finished
+local target_noop_controller = VirtualPlayer.new(player, {
+    on_finished = function(report) target_noop_finished = report end,
+})
+local target_noop_callback = function() end
+pickup_target:ListenForEvent("death", target_noop_callback)
+target_noop_controller.queue = {}
+target_noop_controller.index = 0
+target_noop_controller.step_targets = { [1] = pickup_target }
+target_noop_controller.target_death_callbacks = { [1] = target_noop_callback }
+target_noop_controller.step_event_observer_results = {}
+local target_noop_original_remove = pickup_target.RemoveEventCallback
+pickup_target.RemoveEventCallback = function() return true end
+target_noop_controller:_finish(true, "synthetic target removal no-op")
+assert(target_noop_finished ~= nil and target_noop_finished.outcome == "inconclusive",
+    "a no-op target removal call must make the run inconclusive")
+assert(target_noop_finished.target_listener_cleanup_pending == true
+    and target_noop_finished.target_listener_cleanup_verification[1] == "listener_still_observable",
+    "observable target listener persistence must be reported as pending")
+assert(target_noop_controller.target_death_callbacks[1] == target_noop_callback
+    and pickup_target:ListenerCount("death") == 1,
+    "the target callback handle must be retained after a no-op removal")
+assert(not pcall(function()
+    target_noop_controller:Start({ schema = "modxpector/test-plan/v1", enabled = true, steps = {} })
+end), "Start must be blocked while target listener removal remains observable")
+pickup_target.RemoveEventCallback = target_noop_original_remove
+assert(target_noop_controller:_cleanup_target_listeners() == true
+    and pickup_target:ListenerCount("death") == 0,
+    "target cleanup must recover after restoring the removal API")
+assert(target_noop_controller.target_listener_cleanup_verification[1] == "verified_removed",
+    "target cleanup recovery must record observable removal")
+assert(pcall(function()
+    target_noop_controller:Start({ schema = "modxpector/test-plan/v1", enabled = true, steps = {} })
+end), "Start must resume after target cleanup recovery")
+
+
 
 -- Isolated player onremove cleanup failure: no PICKUP and no step observer.
 local player_cleanup_finished
@@ -1694,6 +1731,34 @@ assert(player_cleanup_controller.player_onremove_callback == nil
     "recovered player cleanup must observably remove the listener")
 assert(player_cleanup_controller.player_onremove_cleanup_verification == "verified_removed",
     "the test adapter must verify the listener removal when observable")
+
+-- A no-op player removal call must not be mistaken for successful cleanup.
+local player_noop_finished
+local player_noop_controller = VirtualPlayer.new(player, {
+    on_finished = function(report) player_noop_finished = report end,
+})
+player_noop_controller.queue = {}
+player_noop_controller.index = 0
+player_noop_controller.step_targets = {}
+player_noop_controller.target_death_callbacks = {}
+player_noop_controller.step_event_observer_results = {}
+assert(player_noop_controller:_bind_events() == true)
+player.RemoveEventCallback = function() return true end
+player_noop_controller:_finish(true, "synthetic player removal no-op")
+assert(player_noop_finished ~= nil and player_noop_finished.outcome == "inconclusive"
+    and player_noop_finished.player_onremove_cleanup_pending == true,
+    "a no-op player removal call must make the run inconclusive")
+assert(player_noop_finished.player_onremove_cleanup_verification == "listener_still_observable"
+    and player:ListenerCount("onremove") == 1,
+    "observable player listener persistence must be reported")
+assert(not pcall(function()
+    player_noop_controller:Start({ schema = "modxpector/test-plan/v1", enabled = true, steps = {} })
+end), "Start must be blocked while player listener removal remains observable")
+player.RemoveEventCallback = player_cleanup_original_remove_event_callback
+assert(player_noop_controller:_cleanup_player_listener() == true
+    and player:ListenerCount("onremove") == 0,
+    "player cleanup must recover after restoring the removal API")
+
 assert(pcall(function()
     player_cleanup_controller:Start({
         schema = "modxpector/test-plan/v1",
