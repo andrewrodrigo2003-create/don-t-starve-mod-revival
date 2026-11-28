@@ -1697,6 +1697,53 @@ end), "Start must resume after target cleanup recovery")
 end
 run_target_noop_cleanup_tests()
 
+local function run_observer_cleanup_tests()
+    local observer_cleanup_finished
+    local observer_cleanup_controller = VirtualPlayer.new(player, {
+        on_finished = function(report) observer_cleanup_finished = report end,
+    })
+    observer_cleanup_controller.queue = { { kind = "action", action = "PICKUP" } }
+    observer_cleanup_controller.index = 1
+    observer_cleanup_controller.step_event_observer_results = {}
+    observer_cleanup_controller.step_targets = {}
+    observer_cleanup_controller.target_death_callbacks = {}
+    assert(observer_cleanup_controller:_start_step_event_observer(
+        { kind = "action", action = "PICKUP" }, pickup_target) == true,
+        "the isolated observer cleanup test must start a step observer")
+
+    local observer_original_remove = player.RemoveEventCallback
+    player.RemoveEventCallback = function(self, event, callback, source)
+        if event == "itemget" then return true end
+        return observer_original_remove(self, event, callback, source)
+    end
+    observer_cleanup_controller:_finish(true, "synthetic observer removal no-op")
+    assert(observer_cleanup_finished ~= nil and observer_cleanup_finished.outcome == "inconclusive",
+        "an isolated observer cleanup failure must make the run inconclusive")
+    assert(observer_cleanup_finished.step_event_observer_cleanup_pending == true
+        and observer_cleanup_finished.player_onremove_cleanup_pending == false
+        and observer_cleanup_finished.target_listener_cleanup_pending == false,
+        "the report must isolate the pending observer listener")
+    assert(observer_cleanup_controller.active_step_event_observer ~= nil,
+        "the observer handle must remain available for recovery")
+    assert(not pcall(function()
+        observer_cleanup_controller:Start({
+            schema = "modxpector/test-plan/v1", enabled = true, steps = {},
+        })
+    end), "Start must be blocked while observer cleanup is pending")
+
+    player.RemoveEventCallback = observer_original_remove
+    local recovered = observer_cleanup_controller:_stop_step_event_observer()
+    assert(recovered ~= nil and recovered.cleanup_complete == true
+        and observer_cleanup_controller.active_step_event_observer == nil,
+        "observer cleanup must recover after restoring the removal API")
+    assert(pcall(function()
+        observer_cleanup_controller:Start({
+            schema = "modxpector/test-plan/v1", enabled = true, steps = {},
+        })
+    end), "Start must resume after observer cleanup recovery")
+end
+run_observer_cleanup_tests()
+
 local function run_player_cleanup_tests()
 -- Isolated player onremove cleanup failure: no PICKUP and no step observer.
 local player_cleanup_finished
