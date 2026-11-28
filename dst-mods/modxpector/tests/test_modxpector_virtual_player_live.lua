@@ -934,6 +934,7 @@ equipment_player = {
     prefab = "wilson",
     IsValid = function() return true end,
     ListenForEvent = function() end,
+    RemoveEventCallback = function() end, -- paired with the no-op test listener above
     DoTaskInTime = function(_, delay, callback)
         current_time = current_time + (delay or 0)
         callback()
@@ -1000,6 +1001,7 @@ local walk_player = {
     prefab = "wilson",
     IsValid = function() return true end,
     ListenForEvent = function() end,
+    RemoveEventCallback = function() end, -- paired with the no-op test listener above
     Transform = { GetWorldPosition = function() return walk_x, 0, walk_z end },
     GetBufferedAction = function() return nil end,
     DoTaskInTime = function(_, delay, callback)
