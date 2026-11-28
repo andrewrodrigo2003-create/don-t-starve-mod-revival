@@ -254,5 +254,18 @@ class DstModAuditTests(unittest.TestCase):
             self.assertEqual(report["schema"], "dst-mod-audit/v1")
 
 
+    def test_short_strings_do_not_create_registration_candidates(self):
+        source = (
+            'local documentation = "AddAction(\\'fake_action\\')"\\n'
+            'local another = "AddComponentPostInit(\\'fake_component\\', fn)"\\n'
+            "AddAction('real_action')\\n"
+        )
+        found = MODULE.extract_registration_candidates("modmain.lua", source)
+        self.assertEqual(
+            [(item["kind"], item["target"]) for item in found],
+            [("action_definition", "real_action")],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
