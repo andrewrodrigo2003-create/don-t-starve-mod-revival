@@ -123,6 +123,9 @@ class LocalizationContractTests(unittest.TestCase):
             "Preserva custo, estação e requisito de habilidade",
         ):
             self.assertIn(text, modinfo)
+        for line_number, line in enumerate(modinfo.splitlines(), start=1):
+            if line.lstrip().startswith(("label =", "hover =")):
+                self.assertIn(" / ", line, msg=f"modinfo line {line_number} is not bilingual: {line.strip()}")
 
     def test_book_preserves_common_and_woodie_board_recipe_costs(self):
         screen = (MOD / "scripts" / "screens" / "metallurgybookscreen.lua").read_text(encoding="utf-8")
