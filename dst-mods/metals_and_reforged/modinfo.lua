@@ -762,7 +762,7 @@ configuration_options = {
 	{
         name = "mam_extra_drops",
         label = "Drops extras de minério / Extra ore drops",
-		hover = "Master switch for every extra material source this mod adds to the world: gold and moon boulders, cave stalagmites, ruins clockworks and chess junk, fire and ice hounds, natural marble trees and shrubs, sharks, wild Rocky, Slurtles, Snurtles, mined cave rubble and ancient Ruins statues. Turning it off leaves the world's loot exactly as the game and your other mods define it. The mod's own copper and iron rocks are not affected - they are new content, not an override.",
+		hover = "Controle mestre de todas as fontes extras de materiais adicionadas ao mundo: pedregulhos de ouro e lunares, estalagmites das cavernas, mecanismos e sucata de xadrez das Ruínas, cães de fogo e gelo, árvores e arbustos naturais de mármore, tubarões, Rockys selvagens, Slurtles, Snurtles, escombros mineráveis das cavernas e estátuas antigas das Ruínas. Ao desativar, os drops do mundo permanecem exatamente como definidos pelo jogo e pelos outros mods. As rochas próprias de cobre e ferro do MAM não são afetadas: são conteúdo novo, não uma substituição. / Master switch for every extra material source this mod adds to the world: gold and moon boulders, cave stalagmites, ruins clockworks and chess junk, fire and ice hounds, natural marble trees and shrubs, sharks, wild Rocky, Slurtles, Snurtles, mined cave rubble and ancient Ruins statues. Turning it off leaves the world's loot exactly as the game and your other mods define it. The mod's own copper and iron rocks are not affected - they are new content, not an override.",
         options =
         {
 			{description = "Desligado - sem minério extra / Off - no extra ore anywhere", data = 0},
