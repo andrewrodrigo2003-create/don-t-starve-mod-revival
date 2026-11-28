@@ -849,7 +849,7 @@ player.picked_up = true
 
 
 
-(function()
+;(function()
 -- PICKUP identity oracle: exact GUID/reference passes; aggregate counts and ambiguous events do not.
 local previous_pickup_state = player.picked_up
 local previous_pickup_items = player_inventory_items
@@ -1652,7 +1652,7 @@ assert(cleanup_controller.target_listener_cleanup_pending == false
     and pickup_target:ListenerCount("death") == 0,
     "recovered target listener cleanup must remove the listener")
 
-(function()
+;(function()
 -- A successful RemoveEventCallback return without an observable listener-count change is not proof.
 local target_noop_finished
 local target_noop_controller = VirtualPlayer.new(player, {
@@ -1694,7 +1694,7 @@ end), "Start must resume after target cleanup recovery")
 
 end)()
 
-(function()
+;(function()
     local observer_cleanup_finished
     local observer_cleanup_controller = VirtualPlayer.new(player, {
         on_finished = function(report) observer_cleanup_finished = report end,
@@ -1744,7 +1744,7 @@ end)()
     end), "Start must resume after observer cleanup recovery")
 end)()
 
-(function()
+;(function()
 -- Isolated player onremove cleanup failure: no PICKUP and no step observer.
 local player_cleanup_finished
 local player_cleanup_original_remove_event_callback = player.RemoveEventCallback
