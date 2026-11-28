@@ -190,6 +190,7 @@ TheSim.FindEntities = function()
     return found
 end
 local VirtualPlayer = require("modxpector/virtual_player_client")
+local StepEventObserver = require("modxpector/step_event_observer")
 local finished
 local controller
 controller = VirtualPlayer.new(player, {
@@ -1707,9 +1708,13 @@ local function run_observer_cleanup_tests()
     observer_cleanup_controller.step_event_observer_results = {}
     observer_cleanup_controller.step_targets = {}
     observer_cleanup_controller.target_death_callbacks = {}
-    assert(observer_cleanup_controller:_start_step_event_observer(
-        { kind = "action", action = "PICKUP" }, pickup_target) == true,
-        "the isolated observer cleanup test must start a step observer")
+    local observer_session = assert(StepEventObserver.Start({
+        { owner = player, entity = player, label = "isolated_player", events = { "itemget" } },
+    }, pcall))
+    observer_cleanup_controller.active_step_event_observer = {
+        index = 1, session = observer_session,
+        target_guid = pickup_target.GUID, target_prefab = pickup_target.prefab,
+    }
 
     local observer_original_remove = player.RemoveEventCallback
     player.RemoveEventCallback = function(self, event, callback, source)
