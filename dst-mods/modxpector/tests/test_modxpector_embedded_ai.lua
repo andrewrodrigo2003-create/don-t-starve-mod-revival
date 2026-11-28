@@ -604,8 +604,8 @@ local pickup_aggregate_fallback = {
             { kind = "action", action = "PICKUP",
                 target = { prefab = "my_test_item" }, target_required = true },
             { kind = "assert", assertion = {
-                kind = "pickup_target_collected",
-                target_step = 1, prefab = "my_test_item",
+                kind = "player_inventory_item_count_increased",
+                target_step = 1, prefab = "my_test_item", count = 1,
             }, verifies_step = 1 },
         } },
     },
@@ -627,8 +627,8 @@ local pickup_wrong_action_reference = {
             { kind = "action", action = "WALKTO",
                 target = { prefab = "my_test_item" }, target_required = true },
             { kind = "assert", assertion = {
-                kind = "player_inventory_item_count_increased",
-                target_step = 1, prefab = "my_test_item", count = 1,
+                kind = "pickup_target_collected",
+                target_step = 1, prefab = "my_test_item",
             }, verifies_step = 1 },
         } },
     },
