@@ -344,7 +344,10 @@ local no_op_sources = {
 }
 local no_op_session = assert(Observer.Start(no_op_sources, pcall))
 local original_player_remove = no_op_player.RemoveEventCallback
-no_op_player.RemoveEventCallback = function() return true end
+no_op_player.RemoveEventCallback = function(self, event, callback, source)
+    if event == "itemget" then return true end
+    return original_player_remove(self, event, callback, source)
+end
 local pending_snapshot = assert(Observer.Stop(no_op_session))
 assert(pending_snapshot.cleanup_complete == false and pending_snapshot.pending_cleanup_count == 1,
     "a no-op RemoveEventCallback must not be treated as completed cleanup")
