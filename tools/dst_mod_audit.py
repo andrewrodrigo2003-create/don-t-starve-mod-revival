@@ -354,6 +354,55 @@ def extract_registration_candidates(path: str, content: str) -> list[dict]:
     return found
 
 
+def find_duplicate_listener_registration_candidates(path: str, content: str) -> list[dict]:
+    """Find repeated event/callback signatures without claiming a runtime duplicate."""
+    executable = mask_lua_noncode(content)
+    original_lines = content.splitlines()
+    pattern = re.compile(
+        r"""\bListenForEvent\s*\(\s*(?P<quote>['"])(?P<event>[^'"]+)(?P=quote)\s*,\s*(?P<callback>[A-Za-z_][A-Za-z0-9_:.]*)"""
+    )
+    grouped: dict[tuple[str, str], list[tuple[int, str]]] = {}
+    for match in pattern.finditer(content):
+        token_end = match.start() + len("ListenForEvent")
+        if executable[match.start():token_end].strip() != "ListenForEvent":
+            continue
+        line = content.count("\n", 0, match.start()) + 1
+        evidence = original_lines[line - 1].strip() if line <= len(original_lines) else ""
+        key = (match.group("event"), match.group("callback"))
+        grouped.setdefault(key, []).append((line, evidence))
+
+    findings = []
+    for (event, callback), occurrences in grouped.items():
+        if len(occurrences) < 2:
+            continue
+        findings.append({
+            "path": path,
+            "kind": "possible_duplicate_listener_registration",
+            "event": event,
+            "callback": callback,
+            "lines": [line for line, _ in occurrences],
+            "evidence": [evidence for _, evidence in occurrences],
+            "rule": "duplicate_listener_registration_candidate",
+            "evidence_type": "repeated_registration_signature",
+            "confidence": "low",
+            "estimated_severity": "context_dependent",
+            "explanation": (
+                "The same event and callback signature appears more than once in one file. "
+                "This may be intentional for different entities, sources or lifecycle phases."
+            ),
+            "suggested_fix": (
+                "Check the owner, event source, call path and cleanup for each registration; "
+                "do not remove a call solely because its signature repeats."
+            ),
+            "limitations": [
+                "The scanner cannot identify runtime entity/source identity or repeated invocation paths.",
+                "This is not proof of duplicate live listeners or a memory leak.",
+                "No Lua code was executed and no control-flow analysis was performed.",
+            ],
+        })
+    return findings
+
+
 
 def is_single_mod_root(target: Path) -> bool:
     if target.is_dir():
@@ -432,6 +481,7 @@ def find_cross_mod_conflicts(candidates: list[dict], target: Path, metadata_by_m
 
 def audit(target: Path, run_luac: bool = False) -> dict:
     files, signals, errors, lua_paths, registrations = [], [], [], [], []
+    duplicate_listener_registrations = []
     mod_metadata = {}
     single_mod_root = is_single_mod_root(target)
     for name, data, error in source_entries(target):
@@ -446,6 +496,9 @@ def audit(target: Path, run_luac: bool = False) -> dict:
             decoded_lua = decode_text(data)
             if decoded_lua is not None:
                 registrations.extend(extract_registration_candidates(name, decoded_lua))
+                duplicate_listener_registrations.extend(
+                    find_duplicate_listener_registration_candidates(name, decoded_lua)
+                )
                 if PurePosixPath(name).name.lower() == "modinfo.lua":
                     mod_id = resolve_mod_id(name, target, single_mod_root)
                     mod_metadata[mod_id] = extract_modinfo_metadata(name, decoded_lua, mod_id)
@@ -501,6 +554,7 @@ def audit(target: Path, run_luac: bool = False) -> dict:
         "files": files,
         "signals": signals,
         "registration_candidates": registrations,
+        "potential_duplicate_listener_registrations": duplicate_listener_registrations,
         "mod_metadata": [mod_metadata[key] for key in sorted(mod_metadata)],
         "potential_cross_mod_conflicts": find_cross_mod_conflicts(registrations, target, mod_metadata),
         "read_errors": errors,
