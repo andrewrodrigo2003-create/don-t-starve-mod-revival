@@ -190,7 +190,6 @@ TheSim.FindEntities = function()
     return found
 end
 local VirtualPlayer = require("modxpector/virtual_player_client")
-local StepEventObserver = require("modxpector/step_event_observer")
 local finished
 local controller
 controller = VirtualPlayer.new(player, {
@@ -827,7 +826,6 @@ assert(string.find(invalid_inventory_count_report.failure, "integer between 1 an
 
 -- A pre-existing item must not falsely verify a pickup that changed nothing.
 local baseline_guard_report
-local baseline_guard_previous_pickup = player.picked_up
 player.picked_up = false
 local baseline_guard = VirtualPlayer.new(player, {
     allowed_prefabs = { "cutgrass" },
@@ -847,11 +845,11 @@ assert(baseline_guard_report ~= nil and baseline_guard_report.outcome == "inconc
     "PICKUP without an exact identity postcondition must not submit or pass")
 assert(baseline_guard_report.failure ~= nil and not player.picked_up,
     "a missing exact pickup oracle must stop before submitting the action")
-player.picked_up = baseline_guard_previous_pickup
+player.picked_up = true
 
 
 
-local function run_pickup_identity_tests()
+(function()
 -- PICKUP identity oracle: exact GUID/reference passes; aggregate counts and ambiguous events do not.
 local previous_pickup_state = player.picked_up
 local previous_pickup_items = player_inventory_items
@@ -913,8 +911,7 @@ local no_transfer_result = pickup_controller:_evaluate_assertion({
 assert(no_transfer_result.inconclusive == true,
     "an itemget event without an exact inventory transfer must remain inconclusive")
 
-end
-run_pickup_identity_tests()
+end)()
 
 player.picked_up = previous_pickup_state
 player_inventory_items = previous_pickup_items
@@ -1655,7 +1652,7 @@ assert(cleanup_controller.target_listener_cleanup_pending == false
     and pickup_target:ListenerCount("death") == 0,
     "recovered target listener cleanup must remove the listener")
 
-local function run_target_noop_cleanup_tests()
+(function()
 -- A successful RemoveEventCallback return without an observable listener-count change is not proof.
 local target_noop_finished
 local target_noop_controller = VirtualPlayer.new(player, {
@@ -1695,10 +1692,9 @@ end), "Start must resume after target cleanup recovery")
 
 
 
-end
-run_target_noop_cleanup_tests()
+end)()
 
-local function run_observer_cleanup_tests()
+(function()
     local observer_cleanup_finished
     local observer_cleanup_controller = VirtualPlayer.new(player, {
         on_finished = function(report) observer_cleanup_finished = report end,
@@ -1708,7 +1704,7 @@ local function run_observer_cleanup_tests()
     observer_cleanup_controller.step_event_observer_results = {}
     observer_cleanup_controller.step_targets = {}
     observer_cleanup_controller.target_death_callbacks = {}
-    local observer_session = assert(StepEventObserver.Start({
+    local observer_session = assert(require("modxpector/step_event_observer").Start({
         { owner = player, entity = player, label = "isolated_player", events = { "itemget" } },
     }, pcall))
     observer_cleanup_controller.active_step_event_observer = {
@@ -1746,10 +1742,9 @@ local function run_observer_cleanup_tests()
             schema = "modxpector/test-plan/v1", enabled = true, steps = {},
         })
     end), "Start must resume after observer cleanup recovery")
-end
-run_observer_cleanup_tests()
+end)()
 
-local function run_player_cleanup_tests()
+(function()
 -- Isolated player onremove cleanup failure: no PICKUP and no step observer.
 local player_cleanup_finished
 local player_cleanup_original_remove_event_callback = player.RemoveEventCallback
@@ -1837,7 +1832,6 @@ assert(player:ListenerCount("onremove") == 0,
     "the empty recovery run must also clean its own onremove listener")
 
 
-end
-run_player_cleanup_tests()
+end)()
 
 print("MODXPECTOR_VIRTUAL_PLAYER_STORE_FAIL_CLOSED_CONTRACT_OK")
