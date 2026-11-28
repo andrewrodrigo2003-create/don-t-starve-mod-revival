@@ -470,6 +470,7 @@ function VirtualPlayer:Start(plan)
     assert(self.active_step_event_observer == nil,
         "previous step observer still has pending listener cleanup")
     self.step_event_observer_results = {}
+    self.target_listener_cleanup_verification = {}
     assert(self:_bind_events(), "player onremove listener could not be registered")
     for _, candidate in ipairs(plan.steps) do
         if type(candidate) == "table" and candidate.kind == "assert" then
@@ -519,19 +520,41 @@ end
 
 function VirtualPlayer:_cleanup_target_listeners()
     local pending = {}
+    local verification = {}
     for index, callback in pairs(self.target_death_callbacks or {}) do
         local target = self.step_targets ~= nil and self.step_targets[index] or nil
         local removed = false
+        local status = "removal_api_unavailable"
         if target ~= nil and type(target.RemoveEventCallback) == "function" then
+            local before_count
+            if type(target.ListenerCount) == "function" then
+                local count_ok, count = pcall(target.ListenerCount, target, "death")
+                if count_ok and is_finite_number(count) and count >= 0 then before_count = count end
+            end
             local ok = pcall(target.RemoveEventCallback, target, "death", callback)
             if not ok then
                 ok = pcall(target.RemoveEventCallback, target, "death", callback)
             end
-            removed = ok
+            if ok and before_count ~= nil then
+                local count_ok, after_count = pcall(target.ListenerCount, target, "death")
+                if count_ok and is_finite_number(after_count) and after_count < before_count then
+                    removed = true
+                    status = "verified_removed"
+                else
+                    status = "listener_still_observable"
+                end
+            elseif ok then
+                removed = true
+                status = "removal_call_succeeded_unverified"
+            else
+                status = "removal_call_failed"
+            end
         end
+        verification[index] = status
         if not removed then pending[index] = callback end
     end
     self.target_death_callbacks = pending
+    self.target_listener_cleanup_verification = verification
     self.target_listener_cleanup_pending = next(pending) ~= nil
     return not self.target_listener_cleanup_pending
 end
@@ -1670,6 +1693,7 @@ function VirtualPlayer:GetReport()
         player_onremove_cleanup_pending = self.player_onremove_callback ~= nil,
         player_onremove_cleanup_verification = self.player_onremove_cleanup_verification,
         target_listener_cleanup_pending = self.target_listener_cleanup_pending == true,
+        target_listener_cleanup_verification = self.target_listener_cleanup_verification or {},
     }
 end
 
