@@ -192,19 +192,19 @@ def mask_lua_noncode(source: str) -> str:
 
     def mask(start: int, end: int) -> None:
         for pos in range(start, end):
-            if out[pos] not in "\\r\\n":
+            if out[pos] not in "\r\n":
                 out[pos] = " "
 
     while i < n:
         if source.startswith("--", i):
-            long_comment = re.match(r"--\\[(=*)\\[", source[i:])
+            long_comment = re.match(r"--\[(=*)\[", source[i:])
             if long_comment:
                 close = "]" + long_comment.group(1) + "]"
                 body_start = i + long_comment.end()
                 end_at = source.find(close, body_start)
                 end = n if end_at < 0 else end_at + len(close)
             else:
-                end = source.find("\\n", i)
+                end = source.find("\n", i)
                 if end < 0:
                     end = n
             mask(i, end)
@@ -212,12 +212,12 @@ def mask_lua_noncode(source: str) -> str:
             continue
 
         ch = source[i]
-        if ch in ("'", '\"'):
+        if ch in ("'", '"'):
             start = i
             quote = ch
             i += 1
             while i < n:
-                if source[i] == "\\\\":
+                if source[i] == "\\":
                     i += 2
                     continue
                 if source[i] == quote:
@@ -228,7 +228,7 @@ def mask_lua_noncode(source: str) -> str:
             continue
 
         if ch == "[":
-            long_string = re.match(r"\\[(=*)\\[", source[i:])
+            long_string = re.match(r"\[(=*)\[", source[i:])
             if long_string:
                 close = "]" + long_string.group(1) + "]"
                 body_start = i + long_string.end()
