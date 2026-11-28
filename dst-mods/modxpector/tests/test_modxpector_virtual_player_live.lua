@@ -821,6 +821,8 @@ assert(string.find(invalid_inventory_count_report.failure, "integer between 1 an
 
 -- A pre-existing item must not falsely verify a pickup that changed nothing.
 local baseline_guard_report
+local baseline_guard_previous_pickup = player.picked_up
+player.picked_up = false
 local baseline_guard = VirtualPlayer.new(player, {
     allowed_prefabs = { "cutgrass" },
     on_finished = function(report) baseline_guard_report = report end,
@@ -839,6 +841,7 @@ assert(baseline_guard_report ~= nil and baseline_guard_report.outcome == "inconc
     "PICKUP without an exact identity postcondition must not submit or pass")
 assert(baseline_guard_report.failure ~= nil and not player.picked_up,
     "a missing exact pickup oracle must stop before submitting the action")
+player.picked_up = baseline_guard_previous_pickup
 
 
 
