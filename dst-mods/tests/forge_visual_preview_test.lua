@@ -154,7 +154,21 @@ function ContainerWidget:OnItemLose()
 end
 
 local source = "dst-mods/metals_and_reforged/initialise/modded_ui_forecast.lua"
-dofile(source)
+local source_chunk = assert(loadfile(source))
+local restricted_env = {
+    GLOBAL = GLOBAL,
+    AddClassPostConstruct = AddClassPostConstruct,
+}
+setmetatable(restricted_env, {
+    __index = function(_, key)
+        if key == "tonumber" then
+            error("variable 'tonumber' is not declared")
+        end
+        return _G[key]
+    end,
+})
+setfenv(source_chunk, restricted_env)
+source_chunk()
 assert(type(class_post_init) == "function", "container widget post-init was not registered")
 class_post_init(ContainerWidget)
 
