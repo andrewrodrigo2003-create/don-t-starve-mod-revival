@@ -365,4 +365,86 @@ local busy_target_result = ItemIdentity.Capture(inventory, player, busy_target, 
 assert(busy_target_result.complete == false and busy_target_result.target.complete == false,
     "busy target container must be rejected before reading predicted items")
 
+
+-- Exact PICKUP oracle: the same GUID and entity reference must move from the world target
+-- into a supported player inventory location. Prefab counts are deliberately irrelevant.
+local pickup_stack_size = 1
+local pickup_target = entity(701, "cutgrass")
+pickup_target.replica = {
+    stackable = { StackSize = function() return pickup_stack_size end },
+}
+local pickup_items = {}
+local pickup_inventory = {
+    classified = { IsBusy = function() return false end },
+    GetItems = function() return pickup_items end,
+    GetEquips = function() return {} end,
+    GetActiveItem = function() return nil end,
+    GetOverflowContainer = function() return nil end,
+}
+local pickup_before = ItemIdentity.CapturePickupBefore(pickup_inventory, player, pickup_target, pcall)
+assert(pickup_before.complete == true,
+    "PICKUP baseline must capture complete player and target identity snapshots")
+pickup_items[1] = pickup_target
+local pickup_after = ItemIdentity.CapturePickupAfter(pickup_inventory, pcall)
+local exact_pickup = ItemIdentity.CompareExactPickup(pickup_before, pickup_after, 701, pickup_target, pcall)
+assert(exact_pickup.outcome == "observed_pickup_candidate",
+    "the exact same GUID and entity reference in inventory should match")
+assert(exact_pickup.evidence == "client_replica_snapshot_only"
+    and exact_pickup.causality == "unproven"
+    and exact_pickup.server_authority == "unverified",
+    "an exact client snapshot match must not claim action causality or server authority")
+
+-- A different item with the same prefab, or a prefab count increase alone, is not the target.
+pickup_items = { [1] = entity(702, "cutgrass") }
+local other_same_prefab_after = ItemIdentity.CapturePickupAfter(pickup_inventory, pcall)
+local other_same_prefab = ItemIdentity.CompareExactPickup(
+    pickup_before, other_same_prefab_after, 701, pickup_target, pcall)
+assert(other_same_prefab.outcome == "inconclusive",
+    "a different GUID with the same prefab must not confirm the selected pickup")
+
+-- Stack fusion or a changed GUID must remain inconclusive.
+pickup_items = { [1] = entity(703, "cutgrass", 2) }
+local fused_after = ItemIdentity.CapturePickupAfter(pickup_inventory, pcall)
+local fused_pickup = ItemIdentity.CompareExactPickup(pickup_before, fused_after, 701, pickup_target, pcall)
+assert(fused_pickup.outcome == "inconclusive",
+    "a merged stack with a new GUID must not confirm the original pickup")
+
+-- Same GUID with a different entity reference is not the same item.
+pickup_items = { [1] = entity(701, "cutgrass") }
+local replaced_after = ItemIdentity.CapturePickupAfter(pickup_inventory, pcall)
+local replaced_pickup = ItemIdentity.CompareExactPickup(pickup_before, replaced_after, 701, pickup_target, pcall)
+assert(replaced_pickup.outcome == "inconclusive",
+    "matching GUID with a replaced entity reference must fail closed")
+
+-- An unchanged or pre-existing item is not a new pickup.
+pickup_items = {}
+local no_transfer_after = ItemIdentity.CapturePickupAfter(pickup_inventory, pcall)
+local no_transfer = ItemIdentity.CompareExactPickup(pickup_before, no_transfer_after, 701, pickup_target, pcall)
+assert(no_transfer.outcome == "inconclusive",
+    "an event without a corresponding inventory transfer must remain inconclusive")
+pickup_items = { [1] = pickup_target }
+local preexisting_before = ItemIdentity.CapturePickupBefore(pickup_inventory, player, pickup_target, pcall)
+local preexisting_after = ItemIdentity.CapturePickupAfter(pickup_inventory, pcall)
+local preexisting_pickup = ItemIdentity.CompareExactPickup(
+    preexisting_before, preexisting_after, 701, pickup_target, pcall)
+assert(preexisting_pickup.outcome == "inconclusive",
+    "an item already present in the player baseline must not be treated as collected")
+
+-- Incomplete snapshots and changed stack quantities must never produce a positive match.
+pickup_items = {}
+local incomplete_before = ItemIdentity.CapturePickupBefore(busy_inventory, player, pickup_target, pcall)
+local incomplete_after = ItemIdentity.CapturePickupAfter(busy_inventory, pcall)
+assert(ItemIdentity.CompareExactPickup(incomplete_before, pickup_after, 701, pickup_target, pcall).outcome
+    == "inconclusive", "an incomplete pre-action inventory snapshot must fail closed")
+assert(ItemIdentity.CompareExactPickup(pickup_before, incomplete_after, 701, pickup_target, pcall).outcome
+    == "inconclusive", "an incomplete post-action inventory snapshot must fail closed")
+pickup_items[1] = pickup_target
+pickup_stack_size = 2
+local changed_stack_after = ItemIdentity.CapturePickupAfter(pickup_inventory, pcall)
+local changed_stack = ItemIdentity.CompareExactPickup(
+    pickup_before, changed_stack_after, 701, pickup_target, pcall)
+assert(changed_stack.outcome == "inconclusive",
+    "a changed stack quantity must not confirm an exact pickup")
+pickup_stack_size = 1
+
 print("ModXpector item identity snapshot tests passed")
