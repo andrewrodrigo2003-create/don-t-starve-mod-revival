@@ -334,4 +334,34 @@ local stale_source_session, stale_source_reason = Observer.Start({
 }, pcall)
 assert(stale_source_session == nil and stale_source_reason == "invalid_event_source")
 
+
+-- A successful removal call that leaves the listener observable must remain pending.
+local no_op_player = entity(1400, "wilson")
+local no_op_item = entity(1401, "cutgrass")
+local no_op_sources = {
+    { owner = no_op_player, entity = no_op_player, label = "player_inventory", events = { "itemget" } },
+    { owner = no_op_player, entity = no_op_item, label = "tracked_item", events = { "stacksizechange" } },
+}
+local no_op_session = assert(Observer.Start(no_op_sources, pcall))
+local original_player_remove = no_op_player.RemoveEventCallback
+no_op_player.RemoveEventCallback = function() return true end
+local pending_snapshot = assert(Observer.Stop(no_op_session))
+assert(pending_snapshot.cleanup_complete == false and pending_snapshot.pending_cleanup_count == 1,
+    "a no-op RemoveEventCallback must not be treated as completed cleanup")
+assert(no_op_player:ListenerCount("itemget") == 1,
+    "the no-op player listener must remain observable")
+local saw_observable_pending = false
+for _, item_result in ipairs(pending_snapshot.cleanup_verification or {}) do
+    if item_result.event == "itemget" and item_result.status == "listener_still_observable" then
+        saw_observable_pending = true
+    end
+end
+assert(saw_observable_pending, "observer snapshot must report the still-observable listener")
+no_op_player.RemoveEventCallback = original_player_remove
+local recovered_snapshot = assert(Observer.Stop(no_op_session))
+assert(recovered_snapshot.cleanup_complete == true and recovered_snapshot.pending_cleanup_count == 0,
+    "observer cleanup must recover after restoring the removal API")
+assert(no_op_player:ListenerCount("itemget") == 0,
+    "recovered observer cleanup must remove the listener observably")
+
 print("ModXpector step event observer tests passed")
