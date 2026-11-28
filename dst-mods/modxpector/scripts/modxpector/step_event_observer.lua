@@ -55,9 +55,10 @@ local function cleanup(session)
     for index = #session.listeners, 1, -1 do
         local listener = session.listeners[index]
         local before_count
-        if type(listener.owner.ListenerCount) == "function" then
+        local event_source = listener.entity or listener.owner
+        if type(event_source.ListenerCount) == "function" then
             local count_ok, count = safe_call(session.pcall,
-                listener.owner.ListenerCount, listener.owner, listener.event_name)
+                event_source.ListenerCount, event_source, listener.event_name)
             if count_ok and finite_number(count) and count >= 0 then before_count = count end
         end
 
@@ -65,8 +66,9 @@ local function cleanup(session)
             listener.owner, listener.event_name, listener.callback, listener.entity)
         local verification
         if ok and before_count ~= nil then
+            local event_source = listener.entity or listener.owner
             local count_ok, after_count = safe_call(session.pcall,
-                listener.owner.ListenerCount, listener.owner, listener.event_name)
+                event_source.ListenerCount, event_source, listener.event_name)
             if count_ok and finite_number(after_count) and after_count < before_count then
                 verification = "verified_removed"
             else
