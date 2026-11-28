@@ -266,5 +266,115 @@ class DstModAuditTests(unittest.TestCase):
             [("action_definition", "real_action")],
         )
 
+
+    def test_upvalue_debug_patterns_ignore_comments_and_strings(self):
+        source = (
+            "-- debug.getupvalue(fn, 1)\n"
+            "local short = 'debug.setupvalue(fn, 1, value)'\n"
+            "local long = [=[debug.getinfo(fn)]=]\n"
+            "debug.getupvalue(fn, 1)\n"
+            "debug.setupvalue(fn, 1, value)\n"
+            "debug.getinfo(fn)\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "modmain.lua").write_text(source, encoding="utf-8")
+            report = MODULE.audit(root)
+        matches = [item for item in report["signals"] if item["category"] == "dynamic_code_or_debug"]
+        self.assertEqual([item["line"] for item in matches], [4, 5, 6])
+        self.assertTrue(all(item["confidence"] == "low" for item in matches))
+        self.assertTrue(all(item["evidence_type"] == "textual_indicator" for item in matches))
+
+    def test_task_and_listener_lifecycle_are_api_indicators_not_cleanup_proof(self):
+        source = (
+            "local task = inst:DoPeriodicTask(1, OnTick)\n"
+            "task:Cancel()\n"
+            "inst:ListenForEvent('death', OnDeath)\n"
+            "inst:RemoveEventCallback('death', OnDeath)\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "modmain.lua").write_text(source, encoding="utf-8")
+            report = MODULE.audit(root)
+        tasks = [item for item in report["signals"] if item["category"] == "task_lifecycle"]
+        listeners = [item for item in report["signals"] if item["category"] == "listener_lifecycle"]
+        self.assertEqual(len(tasks), 2)
+        self.assertEqual(len(listeners), 2)
+        self.assertTrue(all(item["confidence"] == "low" for item in tasks + listeners))
+        self.assertIn("Task handles are not correlated", tasks[0]["limitations"][-1])
+        self.assertIn("not matched to removals", listeners[0]["limitations"][-1])
+
+    def test_periodic_task_without_cancel_is_not_labeled_as_confirmed_leak(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "modmain.lua").write_text("inst:DoPeriodicTask(1, OnTick)\n", encoding="utf-8")
+            report = MODULE.audit(root)
+        matches = [item for item in report["signals"] if item["category"] == "task_lifecycle"]
+        self.assertEqual(len(matches), 1)
+        self.assertEqual(matches[0]["estimated_severity"], "context_dependent")
+        self.assertIn("missing Cancel is not inferred", matches[0]["limitations"])
+
+    def test_pathfinding_names_are_low_confidence_lexical_indicators(self):
+        source = (
+            "-- open_list is mentioned in documentation\n"
+            "local docs = 'closed_list'\n"
+            "local open_list = {}\n"
+            "local closed_list = {}\n"
+            "FindPath(start, goal)\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "modmain.lua").write_text(source, encoding="utf-8")
+            report = MODULE.audit(root)
+        matches = [item for item in report["signals"] if item["category"] == "pathfinding_structure"]
+        self.assertEqual([item["line"] for item in matches], [3, 4, 5])
+        self.assertTrue(all(item["confidence"] == "low" for item in matches))
+        self.assertTrue(all("no route or A* correctness analysis" in item["limitations"][-1] for item in matches))
+
+    def test_stategraph_and_master_authority_signals_ignore_documentation(self):
+        source = (
+            "-- TheWorld.ismastersim and SetPristine are documentation\n"
+            "local docs = 'AddStategraphPostInit'\n"
+            "AddStategraphPostInit('wilson', fn)\n"
+            "if TheWorld.ismastersim then\n"
+            "    inst:SetPristine()\n"
+            "end\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "modmain.lua").write_text(source, encoding="utf-8")
+            report = MODULE.audit(root)
+        matches = [item for item in report["signals"] if item["category"] == "stategraph_and_authority"]
+        self.assertEqual([item["line"] for item in matches], [3, 4, 5])
+        self.assertTrue(all(item["confidence"] == "low" for item in matches))
+
+    def test_duplicate_listener_candidate_ignores_comments_and_strings(self):
+        source = (
+            "-- inst:ListenForEvent('death', OnDeath)\n"
+            "local docs = 'inst:ListenForEvent(\"death\", OnDeath)'\n"
+            "inst:ListenForEvent('death', OnDeath)\n"
+            "inst:ListenForEvent('death', OnDeath)\n"
+            "inst:ListenForEvent('death', OtherHandler)\n"
+        )
+        findings = MODULE.find_duplicate_listener_registration_candidates("modmain.lua", source)
+        self.assertEqual(len(findings), 1)
+        self.assertEqual(findings[0]["event"], "death")
+        self.assertEqual(findings[0]["callback"], "OnDeath")
+        self.assertEqual(findings[0]["lines"], [3, 4])
+        self.assertEqual(findings[0]["confidence"], "low")
+        self.assertIn("not proof of duplicate live listeners", findings[0]["limitations"][1])
+
+    def test_audit_adds_duplicate_listener_field_without_breaking_schema(self):
+        source = (
+            "inst:ListenForEvent('death', OnDeath)\n"
+            "inst:ListenForEvent('death', OnDeath)\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "modmain.lua").write_text(source, encoding="utf-8")
+            report = MODULE.audit(root)
+        self.assertEqual(report["schema"], "dst-mod-audit/v1")
+        self.assertEqual(len(report["potential_duplicate_listener_registrations"]), 1)
+
 if __name__ == "__main__":
     unittest.main()
