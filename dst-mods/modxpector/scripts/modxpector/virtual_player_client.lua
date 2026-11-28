@@ -90,8 +90,10 @@ function VirtualPlayer:_bind_events()
     local ok = pcall(self.player.ListenForEvent, self.player, "onremove", callback)
     if ok then
         self.player_onremove_callback = callback
+        self.player_onremove_cleanup_verification = "registered"
         return true
     end
+    self.player_onremove_cleanup_verification = "registration_failed"
     return false
 end
 
@@ -100,12 +102,37 @@ function VirtualPlayer:_cleanup_player_listener()
     if callback == nil then return true end
     local player = self.player
     if player == nil or type(player.RemoveEventCallback) ~= "function" then
-        self.player_onremove_callback = nil
+        self.player_onremove_cleanup_verification = "removal_api_unavailable"
         return false
     end
+
+    -- The DST API does not expose listener introspection on every build. When a
+    -- test/runtime adapter does expose ListenerCount, verify the observable delta.
+    local before_count
+    if type(player.ListenerCount) == "function" then
+        local count_ok, count = pcall(player.ListenerCount, player, "onremove")
+        if count_ok and is_finite_number(count) and count >= 0 then before_count = count end
+    end
+
     local ok = pcall(player.RemoveEventCallback, player, "onremove", callback)
-    if ok then self.player_onremove_callback = nil end
-    return ok
+    if not ok then
+        self.player_onremove_cleanup_verification = "removal_call_failed"
+        return false
+    end
+
+    if before_count ~= nil then
+        local count_ok, after_count = pcall(player.ListenerCount, player, "onremove")
+        if not count_ok or not is_finite_number(after_count) or after_count >= before_count then
+            self.player_onremove_cleanup_verification = "listener_still_observable"
+            return false
+        end
+        self.player_onremove_cleanup_verification = "verified_removed"
+    else
+        self.player_onremove_cleanup_verification = "removal_call_succeeded_unverified"
+    end
+
+    self.player_onremove_callback = nil
+    return true
 end
 
 function VirtualPlayer:ResolveTarget(selector)
@@ -371,10 +398,15 @@ function VirtualPlayer:_finish(ok, message)
             self.active_action_cancellation = "not_needed"
         end
     end
-    self:_stop_step_event_observer()
+    local observer_cleanup = self:_stop_step_event_observer()
+    if self.active_step_event_observer ~= nil
+        or (type(observer_cleanup) == "table" and observer_cleanup.cleanup_complete ~= true) then
+        self.run_inconclusive = true
+    end
     local target_cleanup_complete = self:_cleanup_target_listeners()
     if not target_cleanup_complete then self.run_inconclusive = true end
-    self:_cleanup_player_listener()
+    local player_cleanup_complete = self:_cleanup_player_listener()
+    if not player_cleanup_complete then self.run_inconclusive = true end
     if not ok then
         local current_step = self.queue[self.index]
         if current_step ~= nil then
@@ -416,6 +448,8 @@ function VirtualPlayer:Start(plan)
     assert(type(plan) == "table" and plan.schema == "modxpector/test-plan/v1", "unsupported test plan schema")
     assert(plan.enabled == true, "test plan is disabled")
     assert(type(plan.steps) == "table" and #plan.steps <= self.max_steps, "test plan exceeds step limit")
+    assert(self:_cleanup_player_listener(),
+        "previous player onremove listener cleanup is still pending")
     assert(self:_cleanup_target_listeners(),
         "previous target listener cleanup is still pending")
     self.queue = plan.steps
@@ -436,7 +470,7 @@ function VirtualPlayer:Start(plan)
     assert(self.active_step_event_observer == nil,
         "previous step observer still has pending listener cleanup")
     self.step_event_observer_results = {}
-    self:_bind_events()
+    assert(self:_bind_events(), "player onremove listener could not be registered")
     for _, candidate in ipairs(plan.steps) do
         if type(candidate) == "table" and candidate.kind == "assert" then
             if candidate.verifies_step ~= nil then
@@ -1498,6 +1532,7 @@ function VirtualPlayer:GetReport()
         step_event_observer_results = self.step_event_observer_results or {},
         step_event_observer_cleanup_pending = self.active_step_event_observer ~= nil,
         player_onremove_cleanup_pending = self.player_onremove_callback ~= nil,
+        player_onremove_cleanup_verification = self.player_onremove_cleanup_verification,
         target_listener_cleanup_pending = self.target_listener_cleanup_pending == true,
     }
 end
