@@ -414,10 +414,10 @@ assert(mam_plan.steps[1].kind == "spawn_entity"
     and mam_plan.steps[1].prefab == "donharpoon" and mam_plan.steps[1].count == 1,
     "the built-in fixture must spawn exactly one allowlisted Don Harpoon on the server")
 assert(mam_plan.steps[2].action == "PICKUP"
-    and mam_plan.steps[3].assertion.kind == "player_inventory_item_count_increased"
+    and mam_plan.steps[3].assertion.kind == "pickup_target_collected"
     and mam_plan.steps[3].assertion.target_step == 2
     and mam_plan.steps[3].verifies_step == 2,
-    "the suite must verify the inventory delta from the PICKUP action")
+    "the suite must verify the exact item identity from the PICKUP action")
 
 local mam_missing_prefab = AI.SelectSuites(builtin_suites, mam_snapshot, {})
 assert(#mam_missing_prefab == 0,
@@ -448,8 +448,8 @@ local external_fixture_suite = {
                 { kind = "action", action = "PICKUP",
                     target = { prefab = "donharpoon", radius = 12 }, target_required = true },
                 { kind = "assert", assertion = {
-                    kind = "player_inventory_item_count_increased",
-                    target_step = 2, prefab = "donharpoon", count = 1,
+                    kind = "pickup_target_collected",
+                    target_step = 2, prefab = "donharpoon",
                 }, verifies_step = 2 },
             },
         },
@@ -554,8 +554,8 @@ local pickup_suite = {
                 { kind = "action", action = "PICKUP",
                     target = { prefab = "my_test_item", radius = 12 }, target_required = true },
                 { kind = "assert", assertion = {
-                    kind = "player_inventory_item_count_increased",
-                    target_step = 1, prefab = "my_test_item", count = 1,
+                    kind = "pickup_target_collected",
+                    target_step = 1, prefab = "my_test_item",
                 }, verifies_step = 1 },
             },
         },
@@ -568,11 +568,10 @@ local pickup_plan, pickup_plan_error = AI.BuildVirtualPlayerPlan(
     normalized_pickup_suite, "pickup_my_test_item", "pickup_suite_run_1")
 assert(pickup_plan ~= nil and pickup_plan_error == nil)
 assert(pickup_plan.allowed_actions[1] == "PICKUP")
-assert(pickup_plan.steps[2].assertion.kind == "player_inventory_item_count_increased"
+assert(pickup_plan.steps[2].assertion.kind == "pickup_target_collected"
     and pickup_plan.steps[2].assertion.target_step == 1
-    and pickup_plan.steps[2].assertion.prefab == "my_test_item"
-    and pickup_plan.steps[2].assertion.count == 1,
-    "pickup plan must preserve its exact inventory delta postcondition")
+    and pickup_plan.steps[2].assertion.prefab == "my_test_item",
+    "pickup plan must preserve its exact identity postcondition")
 
 local pickup_without_postcondition = {
     schema = "modxpector/test-suite/v1",
@@ -592,27 +591,28 @@ local pickup_without_postcondition = {
 local unverified_pickup_ok = AI.ValidateSuite(pickup_without_postcondition)
 assert(unverified_pickup_ok == false, "PICKUP must have a postcondition")
 
-local pickup_bad_count = {
+local pickup_aggregate_fallback = {
     schema = "modxpector/test-suite/v1",
-    id = "pickup_bad_count",
+    id = "pickup_aggregate_fallback",
     owner_mod_id = "workshop-100",
-    title = "Bad pickup count",
+    title = "Aggregate pickup fallback",
     allowed_prefabs = { "my_test_item" },
     allowed_recipes = {},
     allowed_actions = { "PICKUP" },
     scenarios = {
-        { id = "pickup_bad_count", title = "Bad pickup count", steps = {
+        { id = "pickup_aggregate_fallback", title = "Aggregate pickup fallback", steps = {
             { kind = "action", action = "PICKUP",
                 target = { prefab = "my_test_item" }, target_required = true },
             { kind = "assert", assertion = {
-                kind = "player_inventory_item_count_increased",
-                target_step = 1, prefab = "my_test_item", count = 0,
+                kind = "pickup_target_collected",
+                target_step = 1, prefab = "my_test_item",
             }, verifies_step = 1 },
         } },
     },
 }
-local bad_pickup_count_ok = AI.ValidateSuite(pickup_bad_count)
-assert(bad_pickup_count_ok == false, "PICKUP inventory delta must be a positive bounded integer")
+local aggregate_fallback_ok = AI.ValidateSuite(pickup_aggregate_fallback)
+assert(aggregate_fallback_ok == false,
+    "community PICKUP suites must reject aggregate prefab-count fallback assertions")
 
 local pickup_wrong_action_reference = {
     schema = "modxpector/test-suite/v1",
@@ -635,6 +635,6 @@ local pickup_wrong_action_reference = {
 }
 local wrong_pickup_reference_ok = AI.ValidateSuite(pickup_wrong_action_reference)
 assert(wrong_pickup_reference_ok == false,
-    "inventory-delta pickup assertions must reference a PICKUP action, not WALKTO")
+    "exact pickup identity assertions must reference a PICKUP action, not WALKTO")
 
 print("ModXpector embedded AI tests passed")
