@@ -184,5 +184,75 @@ class DstModAuditTests(unittest.TestCase):
         self.assertEqual([item["target"] for item in found], ["real"])
 
 
+    def test_lua_signal_scan_ignores_comments_and_strings_preserving_original_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = (
+                "-- debug.getregistry() is documentation only\\n"
+                "local short = 'debug.getregistry()'\\n"
+                'local quoted = "debug.getregistry()"\\n'
+                "local long = [=[\\n"
+                "debug.getregistry()\\n"
+                "AddPrefabPostInit('fake', fn)\\n"
+                "]=]\\n"
+                "--[==[\\n"
+                "debug.getregistry()\\n"
+                "AddPrefabPostInit('fake_block', fn)\\n"
+                "]==]\\n"
+                "debug.getregistry() -- trailing comment: debug.getregistry()\\n"
+            )
+            (root / "modmain.lua").write_text(source, encoding="utf-8")
+            report = MODULE.audit(root)
+            matches = [item for item in report["signals"] if item["category"] == "dynamic_code_or_debug"]
+            self.assertEqual(len(matches), 1)
+            self.assertEqual(matches[0]["line"], 12)
+            self.assertEqual(matches[0]["snippet"], "debug.getregistry() -- trailing comment: debug.getregistry()")
+            self.assertEqual(matches[0]["evidence"], matches[0]["snippet"])
+            self.assertEqual(matches[0]["rule"], "dynamic_code_or_debug")
+            self.assertEqual(matches[0]["confidence"], "low")
+            self.assertEqual(matches[0]["estimated_severity"], "context_dependent")
+            self.assertEqual(matches[0]["evidence_type"], "textual_indicator")
+            self.assertTrue(matches[0]["limitations"])
+            self.assertEqual(report["schema"], "dst-mod-audit/v1")
+
+    def test_lua_mask_preserves_offsets_and_executable_code_after_literals(self):
+        source = (
+            "-- comment with fake debug.getregistry()\\n"
+            "local a = 'escaped quote: \\\\' and fake debug.getregistry()'\\n"
+            "local b = [==[ long string with DoPeriodicTask(1, fn) ]==]\\n"
+            "debug.getregistry()\\n"
+        )
+        masked = MODULE.mask_lua_noncode(source)
+        self.assertEqual(len(masked), len(source))
+        self.assertEqual(masked.count("\\n"), source.count("\\n"))
+        self.assertIn("debug.getregistry()", masked.splitlines()[3])
+        self.assertNotIn("debug.getregistry()", masked.splitlines()[0])
+        self.assertNotIn("debug.getregistry()", masked.splitlines()[1])
+        self.assertNotIn("DoPeriodicTask", masked.splitlines()[2])
+
+    def test_lua_long_comments_with_equals_levels_are_masked(self):
+        source = (
+            "--[==[ documentation: debug.getregistry()\\n"
+            "AddPrefabPostInit('fake', fn)\\n"
+            "]==]\\n"
+            "debug.getregistry()\\n"
+        )
+        masked = MODULE.mask_lua_noncode(source)
+        self.assertNotIn("debug.getregistry()", "\\n".join(masked.splitlines()[:3]))
+        self.assertIn("debug.getregistry()", masked.splitlines()[3])
+
+    def test_legacy_signal_fields_and_additive_finding_metadata(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "modmain.lua").write_text("debug.getregistry()\\n", encoding="utf-8")
+            report = MODULE.audit(root)
+            finding = next(item for item in report["signals"] if item["category"] == "dynamic_code_or_debug")
+            for key in ("path", "line", "category", "snippet", "rule", "evidence",
+                        "confidence", "estimated_severity", "explanation",
+                        "suggested_fix", "limitations"):
+                self.assertIn(key, finding)
+            self.assertEqual(report["schema"], "dst-mod-audit/v1")
+
+
 if __name__ == "__main__":
     unittest.main()
