@@ -130,5 +130,11 @@ class LocalizationContractTests(unittest.TestCase):
         self.assertIn("3 toras e Lucy", screen)
         self.assertNotIn("receita comum usa 3 toras", screen)
 
+    def test_extra_drop_master_switch_hover_is_bilingual(self):
+        modinfo = (MOD / "modinfo.lua").read_text(encoding="utf-8")
+        self.assertIn("Controle mestre de todas as fontes extras de materiais", modinfo)
+        self.assertIn("Master switch for every extra material source", modinfo)
+        self.assertIn("As rochas próprias de cobre e ferro do MAM não são afetadas", modinfo)
+
 if __name__ == "__main__":
     unittest.main()
