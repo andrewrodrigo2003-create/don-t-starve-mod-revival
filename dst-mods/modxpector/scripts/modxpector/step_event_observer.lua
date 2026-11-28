@@ -38,14 +38,55 @@ local function valid_entity(protected_call, entity)
     return ok and valid == true
 end
 
+local function clear_subscription(session, listener)
+    local owners = session.subscriptions[listener.owner]
+    local sources = owners ~= nil and owners[listener.entity] or nil
+    if sources ~= nil then
+        sources[listener.event_name] = nil
+        if next(sources) == nil then owners[listener.entity] = nil end
+        if next(owners) == nil then session.subscriptions[listener.owner] = nil end
+    end
+end
+
 local function cleanup(session)
     session.cleanup_attempts = (session.cleanup_attempts or 0) + 1
+    session.cleanup_verification = session.cleanup_verification or {}
     local remaining = {}
     for index = #session.listeners, 1, -1 do
         local listener = session.listeners[index]
+        local before_count
+        if type(listener.owner.ListenerCount) == "function" then
+            local count_ok, count = safe_call(session.pcall,
+                listener.owner.ListenerCount, listener.owner, listener.event_name)
+            if count_ok and finite_number(count) and count >= 0 then before_count = count end
+        end
+
         local ok = safe_call(session.pcall, listener.owner.RemoveEventCallback,
             listener.owner, listener.event_name, listener.callback, listener.entity)
-        if not ok then
+        local verification
+        if ok and before_count ~= nil then
+            local count_ok, after_count = safe_call(session.pcall,
+                listener.owner.ListenerCount, listener.owner, listener.event_name)
+            if count_ok and finite_number(after_count) and after_count < before_count then
+                verification = "verified_removed"
+            else
+                ok = false
+                verification = "listener_still_observable"
+            end
+        elseif ok then
+            verification = "removal_call_succeeded_unverified"
+        else
+            verification = "removal_call_failed"
+        end
+
+        session.cleanup_verification[#session.cleanup_verification + 1] = {
+            event = listener.event_name,
+            label = listener.label,
+            status = verification,
+        }
+        if ok then
+            clear_subscription(session, listener)
+        else
             remaining[#remaining + 1] = listener
         end
     end
@@ -411,6 +452,7 @@ function M.Snapshot(session, cleanup_result)
             and session.overflowed ~= true,
         cleanup_complete = cleanup_complete == true,
         cleanup_attempts = session.cleanup_attempts or 0,
+        cleanup_verification = session.cleanup_verification or {},
         pending_cleanup_count = #session.listeners,
         overflowed = session.overflowed == true,
         event_count = session.event_count,
