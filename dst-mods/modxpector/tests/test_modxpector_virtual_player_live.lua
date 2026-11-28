@@ -295,7 +295,12 @@ assert(saw_spawn_metadata and saw_recipe_metadata,
 assert(player.last_chop_action.action == ACTIONS.CHOP)
 assert(finished.results[1].status == "started")
 assert(finished.results[2].status == "cleared_unverified")
-assert(finished.assertions_total == 18 and finished.assertions_passed == 18)
+assert(finished.assertions_total == 18 and finished.assertions_passed == 18,
+    "assertion counts total=" .. tostring(finished.assertions_total)
+        .. " passed=" .. tostring(finished.assertions_passed)
+        .. " pickup=" .. tostring(finished.pickup_observation_results[24] and finished.pickup_observation_results[24].outcome)
+        .. ":" .. tostring(finished.pickup_observation_results[24] and finished.pickup_observation_results[24].reason)
+        .. " failure=" .. tostring(finished.failure))
 assert(finished.outcome == "passed")
 assert(finished.steps_completed == #plan.steps,
     "steps_completed must count plan steps, not result events")
