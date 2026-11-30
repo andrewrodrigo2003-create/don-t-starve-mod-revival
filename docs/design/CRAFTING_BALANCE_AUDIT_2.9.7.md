@@ -386,3 +386,13 @@ Nota de compatibilidade de prefab: `gold_ore` é alias legado que migra para `go
 
 
 **Contrato de blueprint e desmontagem:** a migração Alchemy One muda apenas tech level/filtro; o estado de aprendizado/blueprint não é alterado pela migração. A desmontagem por martelo foi atualizada de `moonrocknugget×1 + thulecite×1` para `moonglass_ingot×1 + thulecite×1`, respeitando a nova receita e o retorno padrão de 50% de loot do martelo.
+
+## 2026-11-30 — auditoria de frequência de tubarões e gnarwails
+
+- `dst-mods/metals_and_reforged/modmain.lua` define incondicionalmente `TUNING.SHARK_SPAWN_CHANCE = 0.5` e `TUNING.GNARWAIL_SPAWN_CHANCE = 0.5` (o comentário do primeiro valor registra o antigo 0.075).
+- No espelho público DST consultado (`vietnd69/dst-scripts`, `tuning.lua` blob `35eb6f200d940ee3cba7e5b00fd0366c42c8a986`), os valores de referência são shark 0.075 e gnarwail 0.1. Portanto, os valores MAM são aproximadamente 6,67× e 5× os defaults desse espelho, antes dos modificadores de sorte/trawler.
+- `components/schoolspawner.lua` blob `3fd0bc3b8dc6f5cba1d6d1bf514a9883cf0df78f` consulta essas chances quando uma escola de peixes nasce em `OCEAN_SWELL`/`OCEAN_ROUGH`; o spawn depende de `TryLuckRoll`, modificador de trawler/sorte, espaço sem plataforma e limite de menos de dois tubarões/gnarwails no raio. Não interpretar 0.5 como 50% fixos por dia ou por minuto.
+- As atribuições MAM são incondicionais e não aparecem como opções independentes no `modinfo.lua`; desligar `mam_extra_drops` ou `mam_drop_shark` controla os drops extras, não restaura as chances vanilla de spawn.
+- Impacto potencial: maior frequência de encontros oceânicos e maior acesso a `sharkscale`/`gnarwail_horn`; a receita observada de `forkstick` usa 3 `sharkscale` e 1 `gnarwail_horn`. A frequência real depende dos eventos de escola, modificadores e limite local.
+- **Decisão pendente:** não alterar automaticamente. Confirmar se o aumento é uma escolha intencional de progressão do MAM ou se deve voltar ao baseline/ganhar opções independentes. Antes de alterar, confirmar a assinatura/valores no build DST alvo, porque o espelho é referência comunitária, não fonte oficial.
+- Evidência atual: L2 no código MAM e L1/L2 no espelho público; ainda sem amostras de mundo ou teste in-game para medir frequência real.
