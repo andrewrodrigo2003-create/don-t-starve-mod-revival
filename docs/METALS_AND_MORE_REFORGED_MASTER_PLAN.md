@@ -5,7 +5,7 @@
 **Mod:** `dst-mods/metals_and_reforged`  
 **Status geral:** em desenvolvimento. Este documento é a lista mestre; não substitui nem reduz o pedido original.
 
-> **ATUALIZAÇÃO CANÔNICA — 2026-11-30:** a candidata 2.9.7 está na PR #51 (draft/open), branch `feature/full-crafting-rework-localization-2026-11-12`, head `0ef4445412e4a4019763f3019db0a5847dd98610`. CI principal run `46411743548` e seis workflows paralelos passaram; pacote instalável foi gerado (artifact `15375740406`). Não houve merge, publicação nem validação no motor DST.
+> **ATUALIZAÇÃO CANÔNICA — 2026-11-30:** a candidata 2.9.7 está na PR #51 (draft/open), branch `feature/full-crafting-rework-localization-2026-11-12`. O HEAD e o estado da CI devem ser consultados ao vivo no GitHub, pois este documento também é versionado na própria branch. O ciclo de CI após a retirada da página de robôs passou; a atualização documental deste checkpoint também precisa passar pelo workflow. Não houve merge, publicação nem validação no motor DST.
 >
 > **Decisão do usuário:** automação MAM da forja por W.O.B.O.T./W.I.N.bot e containers foi retirada porque a fundição em lotes já atende à necessidade. Não implementar integração substituta, abastecimento automático, fila programável ou coleta automática. Os robôs vanilla permanecem intactos. A página de automação foi removida do Livro de Metalurgia; documentos antigos de automação estão marcados como históricos. As seções 13 e 14 abaixo são propostas históricas supersedidas.
 >
@@ -560,7 +560,7 @@ Fontes canônicas: `docs/design/FULL_CRAFTING_REWORK_2.9.7.md`, `docs/design/CRA
 - PR #51 permanece draft/open, base `main`, head `0ef4445412e4a4019763f3019db0a5847dd98610`; sem merge ou publicação.
 - A remoção da automação abrange código do componente/prefab, configuração, polling, testes e a página correspondente do Livro de Metalurgia. O changelog diferencia o comportamento antigo da 2.9.6 do estado atual da candidata.
 - Fundição em lotes, previsão, processamento manual, persistência e recuperação de lote permanecem ativos.
-- CI principal run `46411743548` success; os logs confirmam o contrato do livro informativo e o contrato de ausência da automação com lotes preservados. Seis workflows paralelos também passaram.
-- Artefato de pacote `metals-and-more-reforged-2.9.7`, ID `15375740406`; o empacotamento não prova execução no motor DST.
+- O último ciclo de CI verificado antes desta atualização documental passou: workflow principal run `46412405316` e seis workflows paralelos; logs confirmam 270 testes do planner, 94 do lifecycle, 34 de desconstrução, contrato do livro e ausência de automação. Consultar o HEAD atual para o resultado desta revisão documental.
+- O artefato `metals-and-more-reforged-2.9.7` foi gerado no run citado; o empacotamento não prova execução no motor DST.
 - Crosswalk: HEADs das PRs #65–#67 e #70–#74 são ancestrais da PR #51; não reaplicar. A PR #68 tem cinco commits documentais exclusivos sobre transmutação universal; o resumo está no Cérebro Secundário.
 - Próximas prioridades: revisar matriz de crafting/desconstrução e compatibilidade, depois preparar validação real da forja, livro, save/load, multiplayer e UM Beta. Não declarar L5 sem teste no jogo.
