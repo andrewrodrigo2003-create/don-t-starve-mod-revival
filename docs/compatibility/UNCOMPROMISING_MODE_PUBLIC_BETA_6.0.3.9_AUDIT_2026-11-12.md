@@ -1,5 +1,8 @@
 # Compatibilidade — Uncompromising Mode Public Beta 6.0.3.9
 
+> **Snapshot histórico:** este documento descreve a Beta 6.0.3.9 consultada em 2026-11-12. A branch pública `utw-beta` passou a declarar 6.0.4 em 2026-11-29; veja `UM_BETA_LOOT_GUARD_REVALIDATION_2026-11-14.md` para a revalidação atual das interfaces de loot. Isso ainda não certifica o pacote Workshop instalado nem compatibilidade in-game.
+
+
 **Auditoria de código:** 2026-11-12  
 **Projeto auditado:** [Uncompromising Mode](https://github.com/Uncompromising-Survival/UncompromisingMode)  
 **Branch de beta:** `utw-beta`  
