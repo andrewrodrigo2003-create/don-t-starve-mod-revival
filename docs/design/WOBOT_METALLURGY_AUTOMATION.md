@@ -1,7 +1,9 @@
 # Automação de forja com W.O.B.O.T. e W.I.N.bot
 
-Status: implementação opt-in na proposta #51; testes de contrato/CI em andamento; ainda sem validação in-game.
-Atualizado: 2026-11-15.
+> **ARQUIVO HISTÓRICO — PROPOSTA RETIRADA EM 2026-11-30.** O usuário decidiu remover a automação MAM da forja porque a fundição em lotes já resolve a produção em quantidade. Não implementar este desenho nem reintroduzir integração com robôs, busca/transferência automática de ingredientes ou coleta automática de produtos. O texto abaixo preserva o desenho e os contratos históricos para rastreabilidade; não descreve a candidata 2.9.7 atual.
+
+Status histórico: implementação opt-in da 2.9.6, supersedida na candidata 2.9.7 em 2026-11-30.
+Atualizado como arquivo histórico: 2026-11-30.
 
 ## 1. Alvos vanilla
 
