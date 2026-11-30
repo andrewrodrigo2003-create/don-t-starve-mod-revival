@@ -156,8 +156,8 @@ jobs:
       - name: Verify War Workbench tech contract
         run: python3 dst-mods/tests/warworkbench_tech_contract_test.py
 
-      - name: Verify robot forge automation wiring
-        run: python3 dst-mods/tests/robot_forge_automation_contract_test.py
+      - name: Verify robot forge automation remains removed
+        run: python3 dst-mods/tests/no_robot_forge_automation_contract_test.py
 
       - name: Verify registered custom asset paths
         run: python3 dst-mods/tests/mod_asset_reference_test.py
