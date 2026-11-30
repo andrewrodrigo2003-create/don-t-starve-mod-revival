@@ -223,22 +223,6 @@ local function build_pages(owner)
             }, "\n"),
         },
         {
-            title = L("Automação por robô", "Collector robot automation"),
-            body = table.concat({
-                L("A opção de automação da forja por robô coletor vem desativada por padrão.",
-                    "Collector robot forge automation is Off by default."),
-                "",
-                L("Com W.O.B.O.T. abastecido ou W.I.N.bot implantado e ativo por perto, a forja pode retirar apenas ingredientes registrados de baús e contêineres compatíveis próximos.",
-                    "With a fueled W.O.B.O.T. or deployed, active W.I.N.bot nearby, the smelter can pull only registered ingredients from nearby compatible chests and containers."),
-                "",
-                L("Quando o lote termina, o produto vai para o armazenamento compatível mais próximo com espaço. Se não houver espaço, permanece pronto na forja para retirada manual.",
-                    "When the batch finishes, the product goes to the nearest compatible storage with room. Otherwise it remains ready in the smelter for manual collection."),
-                "",
-                L("Inventários de jogadores e armazenamentos portáteis nunca são vasculhados nem esvaziados.",
-                    "Player inventories and portable storage are never scanned or drained."),
-            }, "\n"),
-        },
-        {
             title = L("Compatibilidade e segurança", "Compatibility & safety"),
             body = table.concat({
                 L("Overrides de receitas usam assinaturas vanilla protegidas. Se outro mod alterar uma receita protegida, Metals and More cede em vez de sobrescrever silenciosamente seus ingredientes.",
