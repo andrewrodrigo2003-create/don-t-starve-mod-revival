@@ -44,7 +44,7 @@ Compatibility correction — 2026-11-18 (included in 2.9.7 candidate)
 
 Local compatibility work — included in 2.9.7 candidate (2026-11-17)
 -------------------------------------------------
-- Harden robot auto-harvest against nil/throwing output prefab constructors; preserve the ready batch and retry only the undelivered remainder, with regression coverage for template and partial-stack failures.
+- Historical implementation superseded on 2026-11-30: collector-robot auto-harvest was removed from this 2.9.7 candidate; batch smelting remains player-operated.
 - Keep MAM independent within Beyond the Forge; retain the current book history, localization, War Bench guards and default-off legacy Forge abilities.
 - Preserve the four existing Forge weapon prefabs as melee weapons when legacy abilities are off, without calling inactive combat APIs or advertising unavailable special attacks.
 - Keep configured damage, durability, attack wear, appearance and equip behavior; initialize authoritative durability only on the server.
@@ -64,7 +64,7 @@ Local compatibility work — included in 2.9.7 candidate (2026-11-17)
 - Local validation on base 073299f: 28 Lua harnesses passed, including 48 weapon prefab configurations, 26 combat scenarios and 34 deconstruction scenarios; 136 Lua files passed Lua 5.1 syntax checks.
 - Tool crafting passed 63 stub scenarios and 64 scenarios with installed DST Lua methods/declarations, covering Builder/Replica, InventoryReplica, Tool, finite uses and crafting HUD metadata, plus registration, configuration, prefab and localization fixtures. Native chisel animation and inventory atlas references exist in the installation; rendering and network behavior still require the game.
 - The 34 deconstruction scenarios also passed using Inventory/Container methods from the locally installed DST scripts.zip with stub entities; this executes game Lua methods outside the game engine, not an in-game test.
-- Legacy-gate, book, robot and seven localization Python checks passed. Asset checks were re-run and remain 2/3; the icon check cannot complete until the CI-generated PNG is available.
+- Legacy-gate, book, robot and seven localization Python checks passed at this historical checkpoint; the robot-specific guide page and contract were removed on 2026-11-30. Asset checks were re-run and remained 2/3 at that time; the icon check awaited the CI-generated PNG.
 - Evidence is limited to local source, stub-based execution and the behavioral simulator. No in-game, multiplayer or full mod-list certification; no release, merge or game installation.
 
 Version 2.9.6 — integrated test build (2026-11-12)
