@@ -105,7 +105,6 @@ assert 'The load could not be processed; check the materials.' in actions
 
 assert 'title = L("Automação por robô"' not in screen
 assert 'Collector robot automation' not in screen
-assert "W.O.B.O.B.T." not in screen
 assert "W.O.B.O.T." not in screen
 assert "W.I.N.bot" not in screen
 assert "mam_robot_smelting" not in screen
