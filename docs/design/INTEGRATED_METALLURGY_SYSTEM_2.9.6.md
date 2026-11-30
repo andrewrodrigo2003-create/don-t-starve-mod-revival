@@ -1,8 +1,9 @@
 # Integrated metallurgy systems — build 2.9.6
 
-**Status:** implementation in the 2.9.6 test branch; awaiting in-game validation.  
+**Status:** historical snapshot of the 2.9.6 test branch; not the current 2.9.7 candidate.  
+**Superseded on 2026-11-30:** the MAM collector-robot forge automation and its guide page were removed; batch smelting remains player-operated.  
 **Target:** DST API 10.  
-**Do not treat CI as in-game certification.**
+**Do not implement the retired automation from this document or treat CI as in-game certification.**
 
 ## 1. War Bench crafting matrix
 
