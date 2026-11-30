@@ -10,7 +10,7 @@ Included in this candidate:
 - Make the Mad Scientist Lab a year-round, all-survivor MAM alchemy station; give advanced metal equipment its own War Workbench progression.
 - Gate axe/chisel crafting, balance equipment recipes, and honor per-weapon optional Forge recipe settings.
 - Complete material provenance classifications and safe deconstruction contracts without inventing reverse recipes.
-- Harden smelter batch persistence, partial recovery and robot output delivery; document all extra mining/drop sources.
+- Preserve smelter batch processing, persistence and partial recovery; remove collector-robot automation so metal production remains player-operated.
 - Keep the metallurgy book read-only, bilingual and consistent with executable recipes and source toggles.
 
 Universal Alchemy and equipment balance — 2026-11-20 (included in 2.9.7 candidate)
