@@ -376,20 +376,6 @@ local function fn()
 	inst.components.smelter.donesmeltingfn = smeltdone
 	inst.components.smelter.onharvest = harvest
 
-    -- Low-frequency server-side poll; disabled by default. The component
-    -- itself validates a fueled collector robot and compatible nearby storage.
-    if MAMConfig.on("mam_robot_smelting") then
-        inst._mam_robot_smelting_task = inst:DoPeriodicTask(5, function()
-            if inst:IsValid() and inst.components.smelter ~= nil then
-                if inst.components.smelter.canharvest then
-                    inst.components.smelter:TryAutoHarvestToStorage()
-                else
-                    inst.components.smelter:TryStartRobotBatch()
-                end
-            end
-        end)
-    end
-	
 	inst:AddComponent("harvestable")
 	
     inst:AddComponent("workable")
