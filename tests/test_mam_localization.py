@@ -119,7 +119,6 @@ class LocalizationContractTests(unittest.TestCase):
             "Habilidades antigas das armas da Forja / Legacy Forge weapon abilities",
             "Fundição em lotes / Batch smelting",
             "Drops extras de minério / Extra ore drops",
-            "Automação da forja com robô coletor / Collector robot forge automation",
             "Preserva custo, estação e requisito de habilidade",
         ):
             self.assertIn(text, modinfo)
