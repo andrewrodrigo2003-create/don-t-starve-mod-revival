@@ -103,7 +103,9 @@ assert 'say_smelter_failure' in actions
 assert 'Essa combinação não pode ser fundida.' in actions
 assert 'The load could not be processed; check the materials.' in actions
 
-assert "baús e contêineres compatíveis" in screen
-assert "compatible chests and containers" in screen
-assert "baús e mochilas compatíveis" not in screen
-assert "compatible chests and packs" not in screen
+assert 'title = L("Automação por robô"' not in screen
+assert 'Collector robot automation' not in screen
+assert "W.O.B.O.B.T." not in screen
+assert "W.O.B.O.T." not in screen
+assert "W.I.N.bot" not in screen
+assert "mam_robot_smelting" not in screen
