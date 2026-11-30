@@ -1021,18 +1021,6 @@ configuration_options = {
         options = {{description = "25%", data = 25}, {description = "50%", data = 50}, {description = "75%", data = 75}, {description = "100% (padrão) / 100% (default)", data = 100}, {description = "125%", data = 125}, {description = "150%", data = 150}},
         default = 100,
     },
-	{
-        name = "mam_robot_smelting",
-        label = "Automação da forja com robô coletor / Collector robot forge automation",
-        hover = "Com um W.O.B.O.T. ou W.I.N.bot ativo por perto, a forja pode retirar somente ingredientes registrados de baús e containers fixos compatíveis próximos. Mochilas, armazenamento portátil e inventários de jogadores não são vasculhados. Desativado por padrão. / With an active W.O.B.O.T. or W.I.N.bot nearby, the smelter can pull only registered ingredients from compatible fixed chests/containers. Backpacks, portable storage and player inventories are never scanned. Disabled by default.",
-        options =
-        {
-            {description = "Desligado / Off", data = 0},
-            {description = "Ligado / On", data = 1},
-        },
-        default = 0,
-	},
-
 
     {
         name = "mam_axe_crafting",
