@@ -36,7 +36,7 @@ LUA_TESTS = tuple("dst-mods/tests/" + name + ".lua" for name in (
 PYTHON_TESTS = (
     "dst-mods/tests/legacy_forge_weapon_gate_test.py",
     "dst-mods/tests/metallurgy_reference_book_contract_test.py",
-    "dst-mods/tests/robot_forge_automation_contract_test.py",
+    "dst-mods/tests/no_robot_forge_automation_contract_test.py",
     "dst-mods/tests/warworkbench_tech_contract_test.py",
     "dst-mods/tests/mod_asset_reference_test.py",
     "tests/test_mam_crafting_balance_contract.py",
