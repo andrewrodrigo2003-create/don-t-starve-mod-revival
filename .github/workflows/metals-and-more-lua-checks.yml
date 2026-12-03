@@ -127,6 +127,7 @@ jobs:
             dst-mods/tests/simulator_bootstrap_test.lua \
             dst-mods/tests/simulator_container_test.lua \
             dst-mods/tests/simulator_network_test.lua \
+            dst-mods/tests/simulator_event_contract_test.lua \
             dst-mods/tests/modded_regrow_save_reference_test.lua
           do
             test -f "$test"
