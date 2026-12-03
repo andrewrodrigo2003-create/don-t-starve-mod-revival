@@ -17,7 +17,7 @@ SPEC.loader.exec_module(lab)
 class LabRunnerTests(unittest.TestCase):
     def test_registry_includes_current_suites_and_correct_config_directory(self):
         self.assertEqual(len(lab.LUA_TESTS), 35)
-        self.assertEqual(len(lab.PYTHON_TESTS), 9)
+        self.assertEqual(len(lab.PYTHON_TESTS), 10)
         self.assertEqual(len(lab.LUA_TESTS), len(set(lab.LUA_TESTS)))
         for name in ("tool_gated_crafting_test.lua", "station_storage_localization_test.lua", "simulator_event_contract_test.lua", "minimap_return_arity_test.lua"):
             self.assertIn("dst-mods/tests/" + name, lab.LUA_TESTS)
@@ -29,6 +29,7 @@ class LabRunnerTests(unittest.TestCase):
         self.assertNotIn("dst-mods/tests/better_lucy_test.lua", lab.LUA_TESTS)
         self.assertIn("dst-mods/tests/mod_asset_reference_test.py", lab.PYTHON_TESTS)
         self.assertIn("tests/test_dst_lab_runner.py", lab.PYTHON_TESTS)
+        self.assertIn("tests/test_debuffable_wrapper_contract.py", lab.PYTHON_TESTS)
         self.assertIn("tests/test_mam_crafting_balance_contract.py", lab.PYTHON_TESTS)
         self.assertIn("dst-mods/tests/warworkbench_tech_contract_test.py", lab.PYTHON_TESTS)
 
