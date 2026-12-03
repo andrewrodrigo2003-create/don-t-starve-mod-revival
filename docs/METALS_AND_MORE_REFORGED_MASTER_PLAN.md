@@ -5,12 +5,14 @@
 **Mod:** `dst-mods/metals_and_reforged`  
 **Status geral:** em desenvolvimento. Este documento é a lista mestre; não substitui nem reduz o pedido original.
 
-> **ATUALIZAÇÃO CANÔNICA — 2026-11-30:** a candidata 2.9.7 está na PR #51 (draft/open), branch `feature/full-crafting-rework-localization-2026-11-12`. O HEAD e o estado da CI devem ser consultados ao vivo no GitHub, pois este documento também é versionado na própria branch. O ciclo de CI após a retirada da página de robôs passou; a atualização documental deste checkpoint também precisa passar pelo workflow. Não houve merge, publicação nem validação no motor DST.
+> **ATUALIZAÇÃO CANÔNICA — 2026-12-03:** a candidata 2.9.7 permanece na PR #51 (draft/open), branch `feature/full-crafting-rework-localization-2026-11-12`, HEAD `62c038d18e9a77c4811c520dbe736aede6e7c523`. A branch foi sincronizada com a main pelo merge commit `297161a50e3432e6a44d5cc94038a609fc0daedb` e está 626 commits à frente/0 atrás. `Metals and More Lua checks` passou no run `47124986249`, incluindo parsing Lua 5.1 de todos os arquivos MAM e do simulador, harnesses e pacote instalável. A auditoria AST de wrappers passou em 30 testes e a ferramenta forense em 13; os achados são candidatos de revisão, não defeitos confirmados. O perfil antigo de contrato de combate está marcado como histórico por usar API reference build `722832`; o build DST observado em 03/12 é `27075228`. O pacote 2.9.7 é artefato de CI, não release. Não houve merge para main, publicação nem validação no motor DST; L4 in-game/L5 multiplayer permanecem pendentes.
 >
 > **Decisão do usuário:** automação MAM da forja por W.O.B.O.T./W.I.N.bot e containers foi retirada porque a fundição em lotes já atende à necessidade. Não implementar integração substituta, abastecimento automático, fila programável ou coleta automática. Os robôs vanilla permanecem intactos. A página de automação foi removida do Livro de Metalurgia; documentos antigos de automação estão marcados como históricos. As seções 13 e 14 abaixo são propostas históricas supersedidas.
 >
 
 **Mapa de pesquisa da família Don't Starve — Parte 1:** [docs/research/DONT_STARVE_FAMILY_RESEARCH_MAP_PART1.md](research/DONT_STARVE_FAMILY_RESEARCH_MAP_PART1.md). Separa DS/RoG/SW/HAM como referências comparativas e mantém DST como única fonte técnica direta. O documento registra correções, evidências e pendências; não autoriza portar APIs entre jogos.
+
+**Auditoria de wrappers e validade de API:** [DST-COMBAT-WRAPPER-CONTRACT-AUDIT.md](engineering/DST-COMBAT-WRAPPER-CONTRACT-AUDIT.md). O perfil antigo é histórico; os candidatos AST atuais exigem confirmação com a fonte/runtime correspondente ao build DST instalado.
 
 ## Regras que não podem ser quebradas
 
