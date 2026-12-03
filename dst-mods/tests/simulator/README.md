@@ -2,7 +2,7 @@
 
 ## Local laboratory runner
 
-The local MAM laboratory combines Lua syntax checks, 32 registered Lua harnesses, nine Python test scripts and three optional harnesses using supplied DST sources. It includes tool-gated crafting, material-only deconstruction, station/storage localization and the shared simulator. It does not execute the Better Lucy harness or change other mods.
+The local MAM laboratory combines Lua syntax checks, 33 registered Lua harnesses, nine Python test scripts and three optional harnesses using supplied DST sources. It includes tool-gated crafting, material-only deconstruction, station/storage localization and the shared simulator. It does not execute the Better Lucy harness or change other mods.
 
 Requirements: Python 3, Lua 5.1 and its `luac` compiler. The Python runner uses only the standard library. Git is optional for execution; unavailable repository metadata is reported explicitly. Nothing is downloaded or installed.
 
@@ -56,7 +56,7 @@ A passing subprocess is one check, not a count of every assertion inside it; ful
 
 ## Behavioral simulator
 
-Version 0.3.1 — deterministic core, DST-shaped entity event callbacks, entity-owned task cancellation, server/client replication and StateGraph registration contracts. The runner and simulator still do not recreate the Klei engine.
+Version 0.3.2 — deterministic core, DST-shaped entity event callbacks, entity-owned task cancellation, server/client replication and StateGraph registration contracts. The runner and simulator still do not recreate the Klei engine.
 
 This is a reusable behavioral test environment, not a recreation of the Klei engine. It currently models:
 - virtual-time scheduling and cancellation;
@@ -75,6 +75,7 @@ Individual harnesses can still run from the repository root:
 lua5.1 dst-mods/tests/simulator_bootstrap_test.lua
 lua5.1 dst-mods/tests/simulator_container_test.lua
 lua5.1 dst-mods/tests/simulator_network_test.lua
+lua5.1 dst-mods/tests/simulator_event_contract_test.lua
 lua5.1 dst-mods/tests/stategraph_compatibility_test.lua
 lua5.1 dst-mods/tests/container_widget_compatibility_test.lua
 lua5.1 dst-mods/tests/combat_area_compatibility_characterization_test.lua
@@ -84,3 +85,10 @@ lua5.1 dst-mods/tests/forge_pack_combat_api_characterization_test.lua
 Evidence is limited to isolated contracts and deterministic simulated scenarios. The network module is an explicitly designed simulator contract, not an implementation or verified reproduction of Klei netvars. No real DST runtime, rendering, physics, real networking transport, save system or game assets are emulated. StateGraph contracts are clean-room models of the public script mirror and still require comparison with the installed build.
 
 All future simulator tests should import this shared bootstrap rather than define duplicate scheduler/event/entity stubs. Add API contracts only when a real mod path needs them, and record source/build provenance.
+
+
+## Listener contract parity — version 0.3.2
+
+The simulator event bus snapshots callback functions before dispatch, matching the pinned vanilla-script behavior. Removing a callback during a dispatch affects subsequent/re-entrant dispatches, not the active snapshot. Removal is scoped to the registering owner; duplicate registrations by that owner are all removed. Re-entrant dispatch compacts the current bucket so the outer dispatch cannot overwrite listeners added during the nested call. Entity removal emits `onremove` before cancelling pending entity-owned tasks.
+
+Regression suite: `dst-mods/tests/simulator_event_contract_test.lua` (EVT-01 through EVT-12). This is a deterministic L2 contract simulation based on a community vanilla-script mirror, not an L4 in-game test.
