@@ -231,7 +231,7 @@ class DstModAuditTests(unittest.TestCase):
         self.assertNotIn("DoPeriodicTask", masked.splitlines()[2])
 
     def test_lua_mask_recovers_after_malformed_short_string_newline(self):
-        source = "local broken = 'unterminated\\n debug.getregistry()\\n"
+        source = "local broken = 'unterminated\n debug.getregistry()\n"
         masked = MODULE.mask_lua_noncode(source)
         self.assertEqual(len(masked), len(source))
         self.assertEqual(masked.count("\\n"), source.count("\\n"))
