@@ -38,7 +38,19 @@ function Entity:ListenForEvent(event, callback, source)
 end
 function Entity:RemoveEventCallback(event, callback, source)
     local bus = source and source.events or self.events
-    return bus:Remove(event, callback)
+    local removed = bus:Remove(event, callback, self)
+    if removed > 0 then
+        local remaining = {}
+        for _, subscription in ipairs(self._subscriptions) do
+            local token = subscription.token
+            local matches = subscription.bus == bus
+                and subscription.event == event
+                and token.callback == callback
+            if not matches then remaining[#remaining + 1] = subscription end
+        end
+        self._subscriptions = remaining
+    end
+    return removed
 end
 function Entity:PushEvent(event, data, ...)
     return self.events:PushFrom(event, self, data, ...)
@@ -63,18 +75,19 @@ function Entity:Remove()
     if not self.valid then return false end
     self.valid = false
 
-    -- Cancel entity-owned delayed work before notifying listeners or tearing down components.
+    -- DST emits onremove before clearing listeners and cancelling pending tasks.
+    self.events:PushFrom("onremove", self, {})
+
     for handle in pairs(self._tasks) do
         handle:Cancel()
     end
     self._tasks = {}
 
-    self.events:PushFrom("onremove", self, {})
     for _, subscription in ipairs(self._subscriptions) do
         subscription.bus:Remove(subscription.event, subscription.token)
     end
     self._subscriptions = {}
-    self.events:RemoveOwner(self)
+    self.events:RemoveAll()
     for _, component in pairs(self.components) do
         if type(component.OnRemoveFromEntity) == "function" then
             component:OnRemoveFromEntity()
