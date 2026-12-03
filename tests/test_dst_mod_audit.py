@@ -230,6 +230,22 @@ class DstModAuditTests(unittest.TestCase):
         self.assertNotIn("debug.getregistry()", masked.splitlines()[1])
         self.assertNotIn("DoPeriodicTask", masked.splitlines()[2])
 
+    def test_lua_mask_preserves_escaped_crlf_and_lfcr_short_strings(self):
+        source = "local a = 'left" + "\\" + "\r\n" + "debug.getregistry()'\n"
+        source += "local b = 'right" + "\\" + "\n\r" + "debug.getregistry()'\n"
+        masked = MODULE.mask_lua_noncode(source)
+        self.assertEqual(len(masked), len(source))
+        self.assertEqual(masked.count("\r\n"), source.count("\r\n"))
+        self.assertEqual(masked.count("\n\r"), source.count("\n\r"))
+        self.assertNotIn("debug.getregistry()", masked)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "modmain.lua").write_text(source, encoding="utf-8")
+            report = MODULE.audit(root)
+        matches = [item for item in report["signals"] if item["category"] == "dynamic_code_or_debug"]
+        self.assertEqual(matches, [])
+
     def test_lua_mask_recovers_after_malformed_short_string_newline(self):
         source = "local broken = 'unterminated\n debug.getregistry()\n"
         masked = MODULE.mask_lua_noncode(source)
