@@ -2,7 +2,7 @@
 
 ## Local laboratory runner
 
-The local MAM laboratory combines Lua syntax checks, 29 registered Lua harnesses, seven Python test scripts and three optional harnesses using supplied DST sources. It includes tool-gated crafting, material-only deconstruction, station/storage localization and the shared simulator. It does not execute the Better Lucy harness or change other mods.
+The local MAM laboratory combines Lua syntax checks, 30 registered Lua harnesses, seven Python test scripts and three optional harnesses using supplied DST sources. It includes tool-gated crafting, material-only deconstruction, station/storage localization and the shared simulator. It does not execute the Better Lucy harness or change other mods.
 
 Requirements: Python 3, Lua 5.1 and its `luac` compiler. The Python runner uses only the standard library. Git is optional for execution; unavailable repository metadata is reported explicitly. Nothing is downloaded or installed.
 
@@ -56,7 +56,7 @@ A passing subprocess is one check, not a count of every assertion inside it; ful
 
 ## Behavioral simulator
 
-Version 0.3.2 — deterministic core, DST-shaped entity event callbacks, entity-owned task cancellation, server/client replication and StateGraph registration contracts. The runner and simulator still do not recreate the Klei engine.
+Version 0.3.3 — deterministic core, DST-shaped entity event callbacks, entity-owned task cancellation, server/client replication and StateGraph registration contracts. The runner and simulator still do not recreate the Klei engine.
 
 This is a reusable behavioral test environment, not a recreation of the Klei engine. It currently models:
 - virtual-time scheduling and cancellation;
@@ -91,4 +91,9 @@ All future simulator tests should import this shared bootstrap rather than defin
 
 The simulator event bus now snapshots callback functions, rather than mutable listener records, before dispatch. Removing a callback during a dispatch therefore affects subsequent/re-entrant dispatches but does not cancel a callback already present in the current snapshot. Callback removal is scoped to the registering owner; duplicate registrations by that owner are all removed. Re-entrant dispatch compacts the current bucket so the outer dispatch cannot overwrite registrations added during the nested call. Entity removal emits `onremove` before cancelling pending entity-owned tasks.
 
-Regression suite: `dst-mods/tests/simulator_event_contract_test.lua` (EVT-01 through EVT-12). The suite is a deterministic L2 contract simulation based on a community vanilla-script mirror, not an L4 in-game test.
+Regression suite: `dst-mods/tests/simulator_event_contract_test.lua` (EVT-01 through EVT-14). The suite is a deterministic L2 contract simulation based on a community vanilla-script mirror, not an L4 in-game test.
+
+
+### Source removal and onremove cleanup — version 0.3.3
+
+The event bus now exposes `RemoveAll()` for entity lifecycle teardown. Removing a source detaches all listeners registered by other entities and prunes each observer's reverse subscription bookkeeping. Registrations created during `onremove` are also removed by the final teardown phase. EVT-13 and EVT-14 cover these contracts. This models the bidirectional cleanup performed by vanilla `EntityScript:RemoveAllEventCallbacks()`; it remains a deterministic L2 simulator contract, not an in-game test.
