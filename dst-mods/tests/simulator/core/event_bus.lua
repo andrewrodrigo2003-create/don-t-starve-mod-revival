@@ -46,6 +46,34 @@ function EventBus:RemoveOwner(owner)
     return removed
 end
 
+function EventBus:RemoveAll()
+    local owners = {}
+    for _, bucket in pairs(self.listeners) do
+        for _, listener in ipairs(bucket) do
+            listener.active = false
+            if type(listener.owner) == "table" then
+                owners[listener.owner] = true
+            end
+        end
+    end
+
+    -- Mirror RemoveAllEventCallbacks in both directions: clear this source's
+    -- listeners and remove this bus from every observer's subscription index.
+    for owner in pairs(owners) do
+        if owner._subscriptions ~= nil then
+            local remaining = {}
+            for _, subscription in ipairs(owner._subscriptions) do
+                if subscription.bus ~= self then
+                    remaining[#remaining + 1] = subscription
+                end
+            end
+            owner._subscriptions = remaining
+        end
+    end
+
+    self.listeners = {}
+end
+
 local function compact_current_bucket(self, event)
     -- A re-entrant Push may have compacted/replaced the bucket already.
     -- Always compact the current bucket, never overwrite it with a stale outer reference.
