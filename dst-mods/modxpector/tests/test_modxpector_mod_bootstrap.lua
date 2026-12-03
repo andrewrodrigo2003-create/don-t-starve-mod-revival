@@ -379,6 +379,7 @@ pending_master_timeout() -- accepted plans must ignore the stale timeout callbac
 
 -- A completed run with unverified listener cleanup must retain its controller.
 local first_virtual_player_controller = virtual_player_controller
+local first_virtual_player_plan = virtual_player_started
 local pending_cleanup_report = {
     outcome = "inconclusive",
     steps_completed = 0, steps_verified = 0, steps_unverified = 0,
@@ -407,7 +408,7 @@ assert(blocked_request_ok == true and sent_plan_rpc ~= nil)
 local blocked_run_id = sent_plan_rpc.run_id
 rpc_client.plan_ready(blocked_run_id, true, "accepted")
 assert(virtual_player_controller.stop_calls == 2
-    and virtual_player_started == first_virtual_player_controller.report,
+    and virtual_player_started == first_virtual_player_plan,
     "pre-start cleanup retry must block a new Virtual Player while cleanup remains pending")
 assert(engine_globals.MODXPECTOR_EMBEDDED_AI_LAST_SUITE_RESULT.status == "inconclusive",
     "a blocked executor start must be recorded as inconclusive")
