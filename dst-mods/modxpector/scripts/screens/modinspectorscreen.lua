@@ -621,24 +621,53 @@ function InspectorScreen:Refresh()
         local selected_suites = type(ai_report) == "table" and ai_report.selected_suites or {}
         local first_suite = selected_suites[1] ~= nil and selected_suites[1].suite or nil
         local first_scenario = type(first_suite) == "table" and first_suite.scenarios[1] or nil
-        self:AddLine("Suites comunitárias prontas: " .. tostring(#selected_suites), -238, 14)
-        if first_suite ~= nil and first_scenario ~= nil then
-            self:AddLine("Próxima suite: " .. tostring(first_suite.title), -260, 13)
-            make_button(self.content, "Executar suite", 160, -280, function()
-                local run_suite = rawget(DST_GLOBAL, "MODXPECTOR_RUN_AI_SUITE")
-                if type(run_suite) ~= "function" then
-                    self:SetStatus("Executor de suites da IA não disponível.")
+        local last_virtual_player_report = rawget(DST_GLOBAL, "MODXPECTOR_LAST_VIRTUAL_PLAYER_REPORT")
+        local virtual_player_cleanup_pending = type(last_virtual_player_report) == "table"
+            and (last_virtual_player_report.step_event_observer_cleanup_pending == true
+                or last_virtual_player_report.player_onremove_cleanup_pending == true
+                or last_virtual_player_report.target_listener_cleanup_pending == true)
+        if virtual_player_cleanup_pending then
+            self:AddLine("Cleanup pendente: nova suite bloqueada até remover os listeners.", -238, 13)
+            self:AddLine("O resultado anterior continua inconclusivo; tente a recuperação antes de outra execução.", -260, 12)
+            make_button(self.content, "Tentar limpeza", 160, -280, function()
+                local retry_cleanup = rawget(DST_GLOBAL, "MODXPECTOR_RETRY_VIRTUAL_PLAYER_CLEANUP")
+                if type(retry_cleanup) ~= "function" then
+                    self:SetStatus("Ação de recuperação de listeners não disponível.")
                     return
                 end
-                self:SetStatus("Enviando suite ao Master para validação...")
-                run_suite(first_suite.id, first_scenario.id, function(success, message)
-                    self:Refresh()
-                    self:SetStatus(message)
-                    print("[ModXpector] EMBEDDED_AI_SUITE_REQUEST success=" .. tostring(success))
-                end)
+                local ok, recovered = pcall(retry_cleanup, "inspector_ui_retry")
+                local updated = rawget(DST_GLOBAL, "MODXPECTOR_LAST_VIRTUAL_PLAYER_REPORT")
+                local still_pending = type(updated) ~= "table"
+                    or updated.step_event_observer_cleanup_pending == true
+                    or updated.player_onremove_cleanup_pending == true
+                    or updated.target_listener_cleanup_pending == true
+                self:Refresh()
+                if ok and recovered == true and not still_pending then
+                    self:SetStatus("Cleanup recuperado. O resultado anterior continua inconclusivo.")
+                else
+                    self:SetStatus("Cleanup ainda pendente. Nova suite permanece bloqueada.")
+                end
             end, 0.5)
         else
-            self:AddLine("Nenhum mod ativo declarou uma suite compatível; só o diagnóstico passivo está disponível.", -260, 12)
+            self:AddLine("Suites comunitárias prontas: " .. tostring(#selected_suites), -238, 14)
+            if first_suite ~= nil and first_scenario ~= nil then
+                self:AddLine("Próxima suite: " .. tostring(first_suite.title), -260, 13)
+                make_button(self.content, "Executar suite", 160, -280, function()
+                    local run_suite = rawget(DST_GLOBAL, "MODXPECTOR_RUN_AI_SUITE")
+                    if type(run_suite) ~= "function" then
+                        self:SetStatus("Executor de suites da IA não disponível.")
+                        return
+                    end
+                    self:SetStatus("Enviando suite ao Master para validação...")
+                    run_suite(first_suite.id, first_scenario.id, function(success, message)
+                        self:Refresh()
+                        self:SetStatus(message)
+                        print("[ModXpector] EMBEDDED_AI_SUITE_REQUEST success=" .. tostring(success))
+                    end)
+                end, 0.5)
+            else
+                self:AddLine("Nenhum mod ativo declarou uma suite compatível; só o diagnóstico passivo está disponível.", -260, 12)
+            end
         end
         make_button(self.content, "Analisar IA", -160, -280, function()
             local run = rawget(DST_GLOBAL, "MODXPECTOR_RUN_EMBEDDED_AI")
