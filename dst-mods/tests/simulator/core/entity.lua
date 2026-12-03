@@ -87,7 +87,7 @@ function Entity:Remove()
         subscription.bus:Remove(subscription.event, subscription.token)
     end
     self._subscriptions = {}
-    self.events:RemoveOwner(self)
+    self.events:RemoveAll()
     for _, component in pairs(self.components) do
         if type(component.OnRemoveFromEntity) == "function" then
             component:OnRemoveFromEntity()
