@@ -1707,6 +1707,11 @@ function VirtualPlayer:GetReport()
         local player_ok, player_valid = pcall(self.player.IsValid, self.player)
         if player_ok and player_valid == true then player_prefab = self.player.prefab end
     end
+    local step_event_observer_cleanup_pending = self:_has_pending_step_event_observer_cleanup()
+    local player_onremove_cleanup_pending = self.player_onremove_callback ~= nil
+    local target_listener_cleanup_pending = self.target_listener_cleanup_pending == true
+    local cleanup_complete = not (step_event_observer_cleanup_pending
+        or player_onremove_cleanup_pending or target_listener_cleanup_pending)
     return {
         schema = "modxpector/live-virtual-player/v1",
         evidence_level = "in-game-runner-unvalidated",
@@ -1731,12 +1736,13 @@ function VirtualPlayer:GetReport()
         results = self.results,
         step_event_observer_results = self.step_event_observer_results or {},
         pickup_observation_results = self.pickup_observation_results or {},
-        step_event_observer_cleanup_pending = self:_has_pending_step_event_observer_cleanup(),
-        player_onremove_cleanup_pending = self.player_onremove_callback ~= nil,
+        step_event_observer_cleanup_pending = step_event_observer_cleanup_pending,
+        player_onremove_cleanup_pending = player_onremove_cleanup_pending,
         player_onremove_cleanup_verification = self.player_onremove_cleanup_verification,
-        target_listener_cleanup_pending = self.target_listener_cleanup_pending == true,
+        target_listener_cleanup_pending = target_listener_cleanup_pending,
         target_listener_cleanup_verification = self.target_listener_cleanup_verification or {},
         cleanup_recovery_attempts = self.cleanup_recovery_attempts or 0,
+        cleanup_complete = cleanup_complete,
     }
 end
 
