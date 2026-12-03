@@ -5,9 +5,12 @@ on:
     branches:
       - main
       - engineering/forensics-testing-toolkit-2026-11-09
+      - fix/modxpector-lua-string-recovery-2026-12-02
+      - security/modxpector-5.0.14-opt-in-2026-11-23
   pull_request:
     branches:
       - main
+      - security/modxpector-5.0.14-opt-in-2026-11-23
     paths:
       - 'tools/dst_mod_audit.py'
       - 'tests/test_dst_mod_audit.py'

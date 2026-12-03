@@ -26,7 +26,8 @@ MAX_ZIP_COMPRESSION_RATIO = 200
 PATTERNS = {
     "spell_api": re.compile(r"\b(?:SetSpellFn|aoespell|spellcaster)\b", re.I),
     "prefab_component_hooks": re.compile(
-        r"\b(?:AddPrefabPostInit(?:Any)?|AddComponentPostInit|AddPlayerPostInit|AddSimPostInit)\b"
+        r"\b(?:AddPrefabPostInit(?:Any)?|AddComponentPostInit|AddPlayerPostInit|AddSimPostInit|"
+        r"AddClassPostConstruct|AddStategraphPostInit)\b"
     ),
     "weapon_projectile_hooks": re.compile(
         r"\b(?:SetAltAttack|SetProjectile|CanRangedAttack|projectile)\b", re.I
@@ -35,10 +36,13 @@ PATTERNS = {
         r"\b(?:KnownModIndex|IsModEnabled|GetModConfigData|AddRecipe2?|AddCharacterRecipe)\b"
     ),
     "global_mutation": re.compile(
-        r"\b(?:rawset\s*\(\s*_G|setmetatable\s*\(\s*_G|GLOBAL\s*\.[A-Za-z_]\w*\s*=)"
+        r"\b(?:rawset\s*\(\s*_G|setmetatable\s*\(\s*_G|GLOBAL\s*\.[A-Za-z_]\w*\s*=|"
+        r"_G\s*\.[A-Za-z_]\w*\s*=)"
     ),
     "dynamic_code_or_debug": re.compile(
-        r"\b(?:loadstring|loadfile|debug\.getregistry|debug\.setmetatable|getfenv|setfenv|string\.dump)\b"
+        r"\b(?:loadstring|loadfile|dofile|debug\.getregistry|debug\.getupvalue|"
+        r"debug\.setupvalue|debug\.getinfo|debug\.upvaluejoin|debug\.upvalueid|"
+        r"debug\.setmetatable|getfenv|setfenv|string\.dump)\b"
     ),
     "filesystem_or_process": re.compile(
         r"\b(?:io\.open|io\.popen|os\.execute|os\.remove|os\.rename)\b"
@@ -50,6 +54,15 @@ PATTERNS = {
     "encoding_or_crypto_indicators": re.compile(
         r"\b(?:base64|decrypt|decryptstring|encrypt|compressstring|decompressstring|cipher|openssl)\b",
         re.I,
+    ),
+    "task_lifecycle": re.compile(r"\b(?:DoTaskInTime|DoPeriodicTask|Cancel)\b"),
+    "listener_lifecycle": re.compile(r"\b(?:ListenForEvent|RemoveEventCallback)\b"),
+    "pathfinding_structure": re.compile(
+        r"\b(?:open_list|closed_list|openlist|closedlist|FindPath|Pathfinder|AStar)\b", re.I
+    ),
+    "stategraph_and_authority": re.compile(
+        r"\b(?:AddStategraphPostInit|AddStategraphState|AddStategraphActionHandler|"
+        r"StateGraph|ismastersim|SetPristine)\b|TheWorld\s*\.\s*ismastersim"
     ),
 }
 
@@ -126,6 +139,27 @@ def source_entries(target: Path):
         raise ValueError("Target must be a directory or a readable ZIP archive.")
 
 
+def lua_line_end(source: str, start: int) -> int:
+    """Return the next Lua line boundary, supporting LF, CRLF, LFCR and CR."""
+    positions = [pos for pos in (source.find("\r", start), source.find("\n", start)) if pos >= 0]
+    return min(positions) if positions else len(source)
+
+
+def lua_line_number(source: str, offset: int) -> int:
+    """Count Lua line boundaries before an offset, treating CRLF/LFCR as one."""
+    return len(re.findall(r"\r\n|\n\r|\r|\n", source[:offset])) + 1
+
+
+def lua_splitlines(source: str) -> list[str]:
+    """Split Lua source lines while treating CRLF and LFCR as single boundaries."""
+    if not source:
+        return []
+    lines = re.split(r"\r\n|\n\r|\r|\n", source)
+    if source.endswith(("\r", "\n")):
+        lines.pop()
+    return lines
+
+
 def strip_lua_comments(source: str) -> str:
     """Mask comments and long-bracket strings while preserving newlines and quoted strings."""
     out = list(source)
@@ -173,9 +207,7 @@ def strip_lua_comments(source: str) -> str:
                         out[j] = " "
                 i = end
             else:
-                end = source.find("\n", i)
-                if end < 0:
-                    end = n
+                end = lua_line_end(source, i)
                 for j in range(i, end):
                     if out[j] != "\r":
                         out[j] = " "
@@ -185,9 +217,141 @@ def strip_lua_comments(source: str) -> str:
     return "".join(out)
 
 
+def mask_lua_noncode(source: str) -> str:
+    """Mask Lua comments and string literals while preserving offsets and newlines."""
+    out = list(source)
+    i, n = 0, len(source)
+
+    def mask(start: int, end: int) -> None:
+        for pos in range(start, end):
+            if out[pos] not in "\r\n":
+                out[pos] = " "
+
+    while i < n:
+        if source.startswith("--", i):
+            long_comment = re.match(r"--\[(=*)\[", source[i:])
+            if long_comment:
+                close = "]" + long_comment.group(1) + "]"
+                body_start = i + long_comment.end()
+                end_at = source.find(close, body_start)
+                end = n if end_at < 0 else end_at + len(close)
+            else:
+                end = lua_line_end(source, i)
+            mask(i, end)
+            i = end
+            continue
+
+        ch = source[i]
+        if ch in ("'", '"'):
+            start = i
+            quote = ch
+            i += 1
+            while i < n:
+                if source[i] == "\\":
+                    # Lua 5.1 accepts escaped line breaks. Treat CRLF and LFCR
+                    # as one continued newline so string contents stay masked.
+                    if (
+                        i + 2 < n
+                        and source[i + 1] in "\r\n"
+                        and source[i + 2] in "\r\n"
+                        and source[i + 1] != source[i + 2]
+                    ):
+                        i += 3
+                    else:
+                        i += 2
+                    continue
+                if source[i] == quote:
+                    i += 1
+                    break
+                # A raw newline ends an invalid short string; resume scanning
+                # at the next line instead of masking the remainder of the file.
+                if source[i] in "\r\n":
+                    break
+                i += 1
+            mask(start, min(i, n))
+            continue
+
+        if ch == "[":
+            long_string = re.match(r"\[(=*)\[", source[i:])
+            if long_string:
+                close = "]" + long_string.group(1) + "]"
+                body_start = i + long_string.end()
+                end_at = source.find(close, body_start)
+                end = n if end_at < 0 else end_at + len(close)
+                mask(i, end)
+                i = end
+                continue
+        i += 1
+
+    return "".join(out)
+
+
+def finding_metadata(rule: str, evidence: str, evidence_type: str = "textual_indicator") -> dict:
+    """Attach conservative, backward-compatible context to static findings."""
+    explanations = {
+        "dynamic_code_or_debug": (
+            "A debug, upvalue, introspection or dynamic-code API appears in executable source. "
+            "Such use can be legitimate and is not itself proof of unsafe behavior."
+        ),
+        "task_lifecycle": (
+            "A task scheduling or cancellation API appears in executable source. "
+            "This scanner does not correlate task handles or prove cleanup completeness."
+        ),
+        "listener_lifecycle": (
+            "An event-listener registration or removal API appears in executable source. "
+            "Presence alone does not establish balanced registration and cleanup."
+        ),
+        "pathfinding_structure": (
+            "A pathfinding-related name appears in executable source. "
+            "Names such as open_list or closed_list do not establish an A* or routing defect."
+        ),
+        "stategraph_and_authority": (
+            "A StateGraph or Master/Client authority symbol appears in executable source. "
+            "Presence alone does not prove correct authority gating."
+        ),
+    }
+    suggested_fixes = {
+        "dynamic_code_or_debug": "Review closure access and dynamic loading boundaries; do not execute arbitrary scanned code.",
+        "task_lifecycle": "Review task ownership, stored handles, cancellation and entity-removal paths manually.",
+        "listener_lifecycle": "Pair each listener registration with its intended owner, source and cleanup path.",
+        "pathfinding_structure": "Inspect algorithm flow with a reproducible case; do not infer a defect from identifiers alone.",
+        "stategraph_and_authority": "Verify Master/Client authority and replica boundaries against the relevant DST API contract.",
+    }
+    limitations = [
+        "Pattern matching is not full Lua control-flow or data-flow analysis.",
+        "No scanned mod code was executed.",
+        "Runtime impact, call order and DST server authority are not established.",
+    ]
+    if rule == "task_lifecycle":
+        limitations.append("Task handles are not correlated across functions or files; missing Cancel is not inferred.")
+    elif rule == "listener_lifecycle":
+        limitations.append("Listener registrations are not matched to removals by callback, owner or source.")
+    elif rule == "pathfinding_structure":
+        limitations.append("Pathfinding names are lexical indicators only; no route or A* correctness analysis was performed.")
+    elif rule == "stategraph_and_authority":
+        limitations.append("Master/Client symbols are not validated against runtime execution or multiplayer behavior.")
+    return {
+        "rule": rule,
+        "evidence": evidence.strip()[:240],
+        "evidence_type": evidence_type,
+        "confidence": "low",
+        "estimated_severity": "context_dependent",
+        "explanation": explanations.get(
+            rule,
+            "A static text pattern matched executable source. This is a review lead, not a demonstrated defect or proof of runtime behavior.",
+        ),
+        "suggested_fix": suggested_fixes.get(
+            rule,
+            "Inspect the surrounding code, API contract, ownership and lifecycle. Do not apply an automatic change based only on this match.",
+        ),
+        "limitations": limitations,
+    }
+
+
 def extract_registration_candidates(path: str, content: str) -> list[dict]:
     """Extract high-value DST registration/override signals; not a full Lua parser."""
     code = strip_lua_comments(content)
+    executable_code = mask_lua_noncode(content)
     patterns = [
         ("component_postinit", r"\bAddComponentPostInit\s*\(\s*['\"]([^'\"\r\n]+)['\"]", "additive", "informational"),
         ("prefab_postinit", r"\bAddPrefabPostInit(?:Any)?\s*\(\s*['\"]([^'\"\r\n]+)['\"]", "additive", "informational"),
@@ -203,7 +367,11 @@ def extract_registration_candidates(path: str, content: str) -> list[dict]:
     found = []
     for kind, pattern, operation, severity in patterns:
         for match in re.finditer(pattern, code):
-            line = code.count("\n", 0, match.start()) + 1
+            # The regex needs literal arguments to identify registration targets, but
+            # its call token must still originate in executable code, not a short string.
+            if match.start() >= len(executable_code) or executable_code[match.start()].isspace():
+                continue
+            line = lua_line_number(code, match.start())
             groups = [value for value in match.groups() if value is not None]
             target = "::".join(groups) if groups else kind
             found.append({
@@ -215,6 +383,55 @@ def extract_registration_candidates(path: str, content: str) -> list[dict]:
                 "severity_if_competing": severity,
             })
     return found
+
+
+def find_duplicate_listener_registration_candidates(path: str, content: str) -> list[dict]:
+    """Find repeated event/callback signatures without claiming a runtime duplicate."""
+    executable = mask_lua_noncode(content)
+    original_lines = lua_splitlines(content)
+    pattern = re.compile(
+        r"""\bListenForEvent\s*\(\s*(?P<quote>['"])(?P<event>[^'"]+)(?P=quote)\s*,\s*(?P<callback>[A-Za-z_][A-Za-z0-9_:.]*)"""
+    )
+    grouped: dict[tuple[str, str], list[tuple[int, str]]] = {}
+    for match in pattern.finditer(content):
+        token_end = match.start() + len("ListenForEvent")
+        if executable[match.start():token_end].strip() != "ListenForEvent":
+            continue
+        line = lua_line_number(content, match.start())
+        evidence = original_lines[line - 1].strip() if line <= len(original_lines) else ""
+        key = (match.group("event"), match.group("callback"))
+        grouped.setdefault(key, []).append((line, evidence))
+
+    findings = []
+    for (event, callback), occurrences in grouped.items():
+        if len(occurrences) < 2:
+            continue
+        findings.append({
+            "path": path,
+            "kind": "possible_duplicate_listener_registration",
+            "event": event,
+            "callback": callback,
+            "lines": [line for line, _ in occurrences],
+            "evidence": [evidence for _, evidence in occurrences],
+            "rule": "duplicate_listener_registration_candidate",
+            "evidence_type": "repeated_registration_signature",
+            "confidence": "low",
+            "estimated_severity": "context_dependent",
+            "explanation": (
+                "The same event and callback signature appears more than once in one file. "
+                "This may be intentional for different entities, sources or lifecycle phases."
+            ),
+            "suggested_fix": (
+                "Check the owner, event source, call path and cleanup for each registration; "
+                "do not remove a call solely because its signature repeats."
+            ),
+            "limitations": [
+                "The scanner cannot identify runtime entity/source identity or repeated invocation paths.",
+                "This is not proof of duplicate live listeners or a memory leak.",
+                "No Lua code was executed and no control-flow analysis was performed.",
+            ],
+        })
+    return findings
 
 
 
@@ -295,6 +512,7 @@ def find_cross_mod_conflicts(candidates: list[dict], target: Path, metadata_by_m
 
 def audit(target: Path, run_luac: bool = False) -> dict:
     files, signals, errors, lua_paths, registrations = [], [], [], [], []
+    duplicate_listener_registrations = []
     mod_metadata = {}
     single_mod_root = is_single_mod_root(target)
     for name, data, error in source_entries(target):
@@ -309,6 +527,9 @@ def audit(target: Path, run_luac: bool = False) -> dict:
             decoded_lua = decode_text(data)
             if decoded_lua is not None:
                 registrations.extend(extract_registration_candidates(name, decoded_lua))
+                duplicate_listener_registrations.extend(
+                    find_duplicate_listener_registration_candidates(name, decoded_lua)
+                )
                 if PurePosixPath(name).name.lower() == "modinfo.lua":
                     mod_id = resolve_mod_id(name, target, single_mod_root)
                     mod_metadata[mod_id] = extract_modinfo_metadata(name, decoded_lua, mod_id)
@@ -317,15 +538,20 @@ def audit(target: Path, run_luac: bool = False) -> dict:
         content = decode_text(data)
         if content is None:
             continue
-        for line_no, line in enumerate(content.splitlines(), 1):
+        original_lines = lua_splitlines(content)
+        analysis_text = mask_lua_noncode(content) if Path(name).suffix.lower() == ".lua" else content
+        for line_no, line in enumerate(lua_splitlines(analysis_text), 1):
             for category, pattern in PATTERNS.items():
                 if pattern.search(line):
-                    signals.append({
+                    evidence = original_lines[line_no - 1] if line_no <= len(original_lines) else ""
+                    finding = {
                         "path": name,
                         "line": line_no,
                         "category": category,
-                        "snippet": line.strip()[:240],
-                    })
+                        "snippet": evidence.strip()[:240],
+                    }
+                    finding.update(finding_metadata(category, evidence))
+                    signals.append(finding)
 
     lua_check = {"requested": run_luac, "available": False, "checked": 0, "failures": []}
     if run_luac:
@@ -359,6 +585,7 @@ def audit(target: Path, run_luac: bool = False) -> dict:
         "files": files,
         "signals": signals,
         "registration_candidates": registrations,
+        "potential_duplicate_listener_registrations": duplicate_listener_registrations,
         "mod_metadata": [mod_metadata[key] for key in sorted(mod_metadata)],
         "potential_cross_mod_conflicts": find_cross_mod_conflicts(registrations, target, mod_metadata),
         "read_errors": errors,

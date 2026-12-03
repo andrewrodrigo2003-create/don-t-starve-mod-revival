@@ -184,5 +184,302 @@ class DstModAuditTests(unittest.TestCase):
         self.assertEqual([item["target"] for item in found], ["real"])
 
 
+    def test_lua_signal_scan_ignores_comments_and_strings_preserving_original_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = (
+                "-- debug.getregistry() is documentation only\n"
+                "local short = 'debug.getregistry()'\n"
+                'local quoted = "debug.getregistry()"\n'
+                "local long = [=[\n"
+                "debug.getregistry()\n"
+                "AddPrefabPostInit('fake', fn)\n"
+                "]=]\n"
+                "--[==[\n"
+                "debug.getregistry()\n"
+                "AddPrefabPostInit('fake_block', fn)\n"
+                "]==]\n"
+                "debug.getregistry() -- trailing comment: debug.getregistry()\n"
+            )
+            (root / "modmain.lua").write_text(source, encoding="utf-8")
+            report = MODULE.audit(root)
+            matches = [item for item in report["signals"] if item["category"] == "dynamic_code_or_debug"]
+            self.assertEqual(len(matches), 1)
+            self.assertEqual(matches[0]["line"], 12)
+            self.assertEqual(matches[0]["snippet"], "debug.getregistry() -- trailing comment: debug.getregistry()")
+            self.assertEqual(matches[0]["evidence"], matches[0]["snippet"])
+            self.assertEqual(matches[0]["rule"], "dynamic_code_or_debug")
+            self.assertEqual(matches[0]["confidence"], "low")
+            self.assertEqual(matches[0]["estimated_severity"], "context_dependent")
+            self.assertEqual(matches[0]["evidence_type"], "textual_indicator")
+            self.assertTrue(matches[0]["limitations"])
+            self.assertEqual(report["schema"], "dst-mod-audit/v1")
+
+    def test_lua_mask_preserves_offsets_and_executable_code_after_literals(self):
+        source = (
+            "-- comment with fake debug.getregistry()\n"
+            "local a = 'escaped quote: \\' and fake debug.getregistry()'\n"
+            "local b = [==[ long string with DoPeriodicTask(1, fn) ]==]\n"
+            "debug.getregistry()\n"
+        )
+        masked = MODULE.mask_lua_noncode(source)
+        self.assertEqual(len(masked), len(source))
+        self.assertEqual(masked.count("\n"), source.count("\n"))
+        self.assertIn("debug.getregistry()", masked.splitlines()[3])
+        self.assertNotIn("debug.getregistry()", MODULE.lua_splitlines(masked)[0])
+        self.assertNotIn("debug.getregistry()", MODULE.lua_splitlines(masked)[1])
+        self.assertNotIn("DoPeriodicTask", masked.splitlines()[2])
+
+    def test_lua_mask_preserves_escaped_crlf_and_lfcr_short_strings(self):
+        source = "local a = 'left" + "\\" + "\r\n" + "debug.getregistry()'\n"
+        source += "local b = 'right" + "\\" + "\n\r" + "debug.getregistry()'\n"
+        masked = MODULE.mask_lua_noncode(source)
+        self.assertEqual(len(masked), len(source))
+        self.assertEqual(masked.count("\r\n"), source.count("\r\n"))
+        self.assertEqual(masked.count("\n\r"), source.count("\n\r"))
+        self.assertNotIn("debug.getregistry()", masked)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "modmain.lua").write_text(source, encoding="utf-8")
+            report = MODULE.audit(root)
+        matches = [item for item in report["signals"] if item["category"] == "dynamic_code_or_debug"]
+        self.assertEqual(matches, [])
+
+    def test_lua_cr_only_comments_preserve_code_and_line_numbers(self):
+        source = "-- comment with fake debug.getregistry()\rdebug.getregistry()\r"
+        masked = MODULE.mask_lua_noncode(source)
+        self.assertEqual(len(masked), len(source))
+        self.assertEqual(masked.count("\r"), source.count("\r"))
+        self.assertNotIn("debug.getregistry()", MODULE.lua_splitlines(masked)[0])
+        self.assertIn("debug.getregistry()", MODULE.lua_splitlines(masked)[1])
+
+        registrations = MODULE.extract_registration_candidates(
+            "modmain.lua", "-- AddAction('fake_action')\rAddAction('real_action')\r"
+        )
+        self.assertEqual(
+            [(item["kind"], item["target"], item["line"]) for item in registrations],
+            [("action_definition", "real_action", 2)],
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            archive = Path(tmp) / "cr-only.zip"
+            with zipfile.ZipFile(archive, "w") as zf:
+                zf.writestr("modmain.lua", source)
+            report = MODULE.audit(archive)
+        matches = [item for item in report["signals"] if item["category"] == "dynamic_code_or_debug"]
+        self.assertEqual(len(matches), 1)
+        self.assertEqual(matches[0]["line"], 2)
+
+    def test_lua_line_scanning_handles_cr_and_lfcr_boundaries(self):
+        for newline in ("\r", "\n\r"):
+            source = "-- comment with fake debug.getregistry()" + newline + "debug.getregistry()" + newline
+            masked = MODULE.mask_lua_noncode(source)
+            self.assertEqual(len(masked), len(source))
+            self.assertEqual(masked.count(newline), source.count(newline))
+            self.assertNotIn("debug.getregistry()", MODULE.lua_splitlines(masked)[0])
+            self.assertIn("debug.getregistry()", MODULE.lua_splitlines(masked)[1])
+
+            registrations = MODULE.extract_registration_candidates(
+                "modmain.lua",
+                "-- AddAction('fake_action')" + newline + "AddAction('real_action')" + newline,
+            )
+            self.assertEqual(
+                [(item["kind"], item["target"], item["line"]) for item in registrations],
+                [("action_definition", "real_action", 2)],
+            )
+
+            with tempfile.TemporaryDirectory() as tmp:
+                archive = Path(tmp) / "line-endings.zip"
+                with zipfile.ZipFile(archive, "w") as zf:
+                    zf.writestr("modmain.lua", source)
+                report = MODULE.audit(archive)
+            matches = [item for item in report["signals"] if item["category"] == "dynamic_code_or_debug"]
+            self.assertEqual(len(matches), 1)
+            self.assertEqual(matches[0]["line"], 2)
+
+    def test_lua_mask_recovers_after_malformed_short_string_newline(self):
+        source = "local broken = 'unterminated\n debug.getregistry()\n"
+        masked = MODULE.mask_lua_noncode(source)
+        self.assertEqual(len(masked), len(source))
+        self.assertEqual(masked.count("\n"), source.count("\n"))
+        self.assertNotIn("unterminated", MODULE.lua_splitlines(masked)[0])
+        self.assertIn("debug.getregistry()", MODULE.lua_splitlines(masked)[1])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "modmain.lua").write_text(source, encoding="utf-8")
+            report = MODULE.audit(root)
+        matches = [item for item in report["signals"] if item["category"] == "dynamic_code_or_debug"]
+        self.assertEqual(len(matches), 1)
+        self.assertEqual(matches[0]["line"], 2)
+
+    def test_lua_mask_recovers_after_malformed_short_string_crlf(self):
+        source = "local broken = 'unterminated\r\n debug.getregistry()\r\n"
+        masked = MODULE.mask_lua_noncode(source)
+        self.assertEqual(len(masked), len(source))
+        self.assertEqual(masked.count("\r\n"), source.count("\r\n"))
+        self.assertIn("debug.getregistry()", MODULE.lua_splitlines(masked)[1])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "modmain.lua").write_text(source, encoding="utf-8")
+            report = MODULE.audit(root)
+        matches = [item for item in report["signals"] if item["category"] == "dynamic_code_or_debug"]
+        self.assertEqual(len(matches), 1)
+        self.assertEqual(matches[0]["line"], 2)
+
+    def test_lua_mask_clamps_trailing_escape_at_eof(self):
+        source = "local broken = 'trailing escape " + "\\"
+        masked = MODULE.mask_lua_noncode(source)
+        self.assertEqual(len(masked), len(source))
+        self.assertEqual(masked.count("\n"), source.count("\n"))
+
+    def test_lua_long_comments_with_equals_levels_are_masked(self):
+        source = (
+            "--[==[ documentation: debug.getregistry()\n"
+            "AddPrefabPostInit('fake', fn)\n"
+            "]==]\n"
+            "debug.getregistry()\n"
+        )
+        masked = MODULE.mask_lua_noncode(source)
+        self.assertNotIn("debug.getregistry()", "\n".join(masked.splitlines()[:3]))
+        self.assertIn("debug.getregistry()", masked.splitlines()[3])
+
+    def test_legacy_signal_fields_and_additive_finding_metadata(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "modmain.lua").write_text("debug.getregistry()\n", encoding="utf-8")
+            report = MODULE.audit(root)
+            finding = next(item for item in report["signals"] if item["category"] == "dynamic_code_or_debug")
+            for key in ("path", "line", "category", "snippet", "rule", "evidence",
+                        "confidence", "estimated_severity", "explanation",
+                        "suggested_fix", "limitations"):
+                self.assertIn(key, finding)
+            self.assertEqual(report["schema"], "dst-mod-audit/v1")
+
+
+    def test_short_strings_do_not_create_registration_candidates(self):
+        source = (
+            """local documentation = "AddAction('fake_action')"\n"""
+            """local another = "AddComponentPostInit('fake_component', fn)"\n"""
+            "AddAction('real_action')\n"
+        )
+        found = MODULE.extract_registration_candidates("modmain.lua", source)
+        self.assertEqual(
+            [(item["kind"], item["target"]) for item in found],
+            [("action_definition", "real_action")],
+        )
+
+
+    def test_upvalue_debug_patterns_ignore_comments_and_strings(self):
+        source = (
+            "-- debug.getupvalue(fn, 1)\n"
+            "local short = 'debug.setupvalue(fn, 1, value)'\n"
+            "local long = [=[debug.getinfo(fn)]=]\n"
+            "debug.getupvalue(fn, 1)\n"
+            "debug.setupvalue(fn, 1, value)\n"
+            "debug.getinfo(fn)\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "modmain.lua").write_text(source, encoding="utf-8")
+            report = MODULE.audit(root)
+        matches = [item for item in report["signals"] if item["category"] == "dynamic_code_or_debug"]
+        self.assertEqual([item["line"] for item in matches], [4, 5, 6])
+        self.assertTrue(all(item["confidence"] == "low" for item in matches))
+        self.assertTrue(all(item["evidence_type"] == "textual_indicator" for item in matches))
+
+    def test_task_and_listener_lifecycle_are_api_indicators_not_cleanup_proof(self):
+        source = (
+            "local task = inst:DoPeriodicTask(1, OnTick)\n"
+            "task:Cancel()\n"
+            "inst:ListenForEvent('death', OnDeath)\n"
+            "inst:RemoveEventCallback('death', OnDeath)\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "modmain.lua").write_text(source, encoding="utf-8")
+            report = MODULE.audit(root)
+        tasks = [item for item in report["signals"] if item["category"] == "task_lifecycle"]
+        listeners = [item for item in report["signals"] if item["category"] == "listener_lifecycle"]
+        self.assertEqual(len(tasks), 2)
+        self.assertEqual(len(listeners), 2)
+        self.assertTrue(all(item["confidence"] == "low" for item in tasks + listeners))
+        self.assertIn("Task handles are not correlated", tasks[0]["limitations"][-1])
+        self.assertIn("not matched to removals", listeners[0]["limitations"][-1])
+
+    def test_periodic_task_without_cancel_is_not_labeled_as_confirmed_leak(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "modmain.lua").write_text("inst:DoPeriodicTask(1, OnTick)\n", encoding="utf-8")
+            report = MODULE.audit(root)
+        matches = [item for item in report["signals"] if item["category"] == "task_lifecycle"]
+        self.assertEqual(len(matches), 1)
+        self.assertEqual(matches[0]["estimated_severity"], "context_dependent")
+        self.assertIn("missing Cancel is not inferred", matches[0]["limitations"][-1])
+
+    def test_pathfinding_names_are_low_confidence_lexical_indicators(self):
+        source = (
+            "-- open_list is mentioned in documentation\n"
+            "local docs = 'closed_list'\n"
+            "local open_list = {}\n"
+            "local closed_list = {}\n"
+            "FindPath(start, goal)\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "modmain.lua").write_text(source, encoding="utf-8")
+            report = MODULE.audit(root)
+        matches = [item for item in report["signals"] if item["category"] == "pathfinding_structure"]
+        self.assertEqual([item["line"] for item in matches], [3, 4, 5])
+        self.assertTrue(all(item["confidence"] == "low" for item in matches))
+        self.assertTrue(all("no route or A* correctness analysis" in item["limitations"][-1] for item in matches))
+
+    def test_stategraph_and_master_authority_signals_ignore_documentation(self):
+        source = (
+            "-- TheWorld.ismastersim and SetPristine are documentation\n"
+            "local docs = 'AddStategraphPostInit'\n"
+            "AddStategraphPostInit('wilson', fn)\n"
+            "if TheWorld.ismastersim then\n"
+            "    inst:SetPristine()\n"
+            "end\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "modmain.lua").write_text(source, encoding="utf-8")
+            report = MODULE.audit(root)
+        matches = [item for item in report["signals"] if item["category"] == "stategraph_and_authority"]
+        self.assertEqual([item["line"] for item in matches], [3, 4, 5])
+        self.assertTrue(all(item["confidence"] == "low" for item in matches))
+
+    def test_duplicate_listener_candidate_ignores_comments_and_strings(self):
+        source = (
+            "-- inst:ListenForEvent('death', OnDeath)\n"
+            "local docs = 'inst:ListenForEvent(\"death\", OnDeath)'\n"
+            "inst:ListenForEvent('death', OnDeath)\n"
+            "inst:ListenForEvent('death', OnDeath)\n"
+            "inst:ListenForEvent('death', OtherHandler)\n"
+        )
+        findings = MODULE.find_duplicate_listener_registration_candidates("modmain.lua", source)
+        self.assertEqual(len(findings), 1)
+        self.assertEqual(findings[0]["event"], "death")
+        self.assertEqual(findings[0]["callback"], "OnDeath")
+        self.assertEqual(findings[0]["lines"], [3, 4])
+        self.assertEqual(findings[0]["confidence"], "low")
+        self.assertIn("not proof of duplicate live listeners", findings[0]["limitations"][1])
+
+    def test_audit_adds_duplicate_listener_field_without_breaking_schema(self):
+        source = (
+            "inst:ListenForEvent('death', OnDeath)\n"
+            "inst:ListenForEvent('death', OnDeath)\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "modmain.lua").write_text(source, encoding="utf-8")
+            report = MODULE.audit(root)
+        self.assertEqual(report["schema"], "dst-mod-audit/v1")
+        self.assertEqual(len(report["potential_duplicate_listener_registrations"]), 1)
+
 if __name__ == "__main__":
     unittest.main()
