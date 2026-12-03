@@ -85,6 +85,7 @@ jobs:
             dst-mods/tests/simulator_bootstrap_test.lua \
             dst-mods/tests/simulator_container_test.lua \
             dst-mods/tests/simulator_network_test.lua \
+            dst-mods/tests/simulator_event_contract_test.lua \
             dst-mods/tests/combat_area_compatibility_characterization_test.lua \
             dst-mods/tests/forge_pack_combat_api_characterization_test.lua
           do
