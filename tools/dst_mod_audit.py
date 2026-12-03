@@ -236,6 +236,10 @@ def mask_lua_noncode(source: str) -> str:
                 if source[i] == quote:
                     i += 1
                     break
+                # A raw newline ends an invalid short string; resume scanning
+                # at the next line instead of masking the remainder of the file.
+                if source[i] in "\r\n":
+                    break
                 i += 1
             mask(start, min(i, n))
             continue

@@ -230,6 +230,43 @@ class DstModAuditTests(unittest.TestCase):
         self.assertNotIn("debug.getregistry()", masked.splitlines()[1])
         self.assertNotIn("DoPeriodicTask", masked.splitlines()[2])
 
+    def test_lua_mask_recovers_after_malformed_short_string_newline(self):
+        source = "local broken = 'unterminated\n debug.getregistry()\n"
+        masked = MODULE.mask_lua_noncode(source)
+        self.assertEqual(len(masked), len(source))
+        self.assertEqual(masked.count("\n"), source.count("\n"))
+        self.assertNotIn("unterminated", masked.splitlines()[0])
+        self.assertIn("debug.getregistry()", masked.splitlines()[1])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "modmain.lua").write_text(source, encoding="utf-8")
+            report = MODULE.audit(root)
+        matches = [item for item in report["signals"] if item["category"] == "dynamic_code_or_debug"]
+        self.assertEqual(len(matches), 1)
+        self.assertEqual(matches[0]["line"], 2)
+
+    def test_lua_mask_recovers_after_malformed_short_string_crlf(self):
+        source = "local broken = 'unterminated\r\n debug.getregistry()\r\n"
+        masked = MODULE.mask_lua_noncode(source)
+        self.assertEqual(len(masked), len(source))
+        self.assertEqual(masked.count("\r\n"), source.count("\r\n"))
+        self.assertIn("debug.getregistry()", masked.splitlines()[1])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "modmain.lua").write_text(source, encoding="utf-8")
+            report = MODULE.audit(root)
+        matches = [item for item in report["signals"] if item["category"] == "dynamic_code_or_debug"]
+        self.assertEqual(len(matches), 1)
+        self.assertEqual(matches[0]["line"], 2)
+
+    def test_lua_mask_clamps_trailing_escape_at_eof(self):
+        source = "local broken = 'trailing escape " + "\\"
+        masked = MODULE.mask_lua_noncode(source)
+        self.assertEqual(len(masked), len(source))
+        self.assertEqual(masked.count("\n"), source.count("\n"))
+
     def test_lua_long_comments_with_equals_levels_are_masked(self):
         source = (
             "--[==[ documentation: debug.getregistry()\n"
