@@ -51,6 +51,14 @@ class MinimapUpdateOptimizationTests(unittest.TestCase):
     def test_require_alias_is_declared_once(self):
         self.assertEqual(self.source.count("local require = GLOBAL.require"), 1)
 
+    def test_map_screen_oncontrol_preserves_all_base_return_values(self):
+        self.assertIn(
+            "local results = pack_returns(MapScreen_OnControl_base(self, control, down))",
+            self.source,
+        )
+        self.assertIn("local ret = results[1]", self.source)
+        self.assertIn("return unpack_returns(results, 1, results.n)", self.source)
+
 
 if __name__ == "__main__":
     unittest.main()
