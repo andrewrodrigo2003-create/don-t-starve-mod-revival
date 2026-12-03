@@ -59,6 +59,7 @@ function VirtualPlayer.new(player, options)
     self.index = 0
     self.results = {}
     self.running = false
+    self.cleanup_recovery_attempts = 0
     self.active = nil
     self.next_request_id = 0
     self.send_rpc = self.options.send_rpc
@@ -500,6 +501,7 @@ function VirtualPlayer:Start(plan)
     self.target_death_events = {}
     self.target_death_callbacks = {}
     self.run_inconclusive = false
+    self.cleanup_recovery_attempts = 0
     self.assertions_total = 0
     self.assertions_passed = 0
     self.running = true
@@ -1633,10 +1635,38 @@ function VirtualPlayer:OnRPCResult(request_id, success, message)
     return true
 end
 
+function VirtualPlayer:_has_pending_cleanup()
+    return self.active_step_event_observer ~= nil
+        or self.player_onremove_callback ~= nil
+        or self.target_listener_cleanup_pending == true
+        or (type(self.target_death_callbacks) == "table" and next(self.target_death_callbacks) ~= nil)
+end
+
+function VirtualPlayer:_retry_pending_cleanup()
+    if not self:_has_pending_cleanup() then return false, false end
+    self.cleanup_recovery_attempts = (self.cleanup_recovery_attempts or 0) + 1
+
+    local observer_cleanup = self:_stop_step_event_observer()
+    local target_cleanup_complete = self:_cleanup_target_listeners()
+    local player_cleanup_complete = self:_cleanup_player_listener()
+    local observer_cleanup_complete = self.active_step_event_observer == nil
+        and (type(observer_cleanup) ~= "table" or observer_cleanup.cleanup_complete == true)
+    local complete = observer_cleanup_complete
+        and target_cleanup_complete == true
+        and player_cleanup_complete == true
+    if not complete then self.run_inconclusive = true end
+    return true, complete
+end
+
 function VirtualPlayer:Stop(reason)
-    if not self.running then return false end
-    self:_finish(false, reason or "stopped")
-    return true
+    if self.running then
+        self:_finish(false, reason or "stopped")
+        return true
+    end
+    -- A completed run may still own listeners after a failed cleanup attempt.
+    -- Stop remains a safe retry path and never replays on_finished.
+    local attempted = self:_retry_pending_cleanup()
+    return attempted == true
 end
 
 function VirtualPlayer:GetReport()
@@ -1694,6 +1724,7 @@ function VirtualPlayer:GetReport()
         player_onremove_cleanup_verification = self.player_onremove_cleanup_verification,
         target_listener_cleanup_pending = self.target_listener_cleanup_pending == true,
         target_listener_cleanup_verification = self.target_listener_cleanup_verification or {},
+        cleanup_recovery_attempts = self.cleanup_recovery_attempts or 0,
     }
 end
 
