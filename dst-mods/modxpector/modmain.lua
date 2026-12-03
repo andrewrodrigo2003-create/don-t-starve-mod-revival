@@ -1057,6 +1057,53 @@ local virtual_player
 local start_virtual_player
 local pending_ai_plan
 
+local function virtual_player_report_has_pending_cleanup(report)
+    return type(report) ~= "table"
+        or report.step_event_observer_cleanup_pending == true
+        or report.player_onremove_cleanup_pending == true
+        or report.target_listener_cleanup_pending == true
+end
+
+local function retry_virtual_player_cleanup(reason)
+    if virtual_player == nil then return true end
+    if virtual_player.running then return false end
+    if type(virtual_player.GetReport) ~= "function" or type(virtual_player.Stop) ~= "function" then
+        return false
+    end
+
+    local report_ok, report = pcall(virtual_player.GetReport, virtual_player)
+    if not report_ok then return false end
+    if not virtual_player_report_has_pending_cleanup(report) then
+        virtual_player = nil
+        return true
+    end
+
+    local stop_ok, stop_result = pcall(virtual_player.Stop, virtual_player, reason or "cleanup_retry")
+    if not stop_ok or stop_result ~= true then return false end
+    local updated_ok, updated_report = pcall(virtual_player.GetReport, virtual_player)
+    if not updated_ok then return false end
+
+    if type(DST_GLOBAL.rawset) == "function" then
+        DST_GLOBAL.rawset(DST_GLOBAL, "MODXPECTOR_LAST_VIRTUAL_PLAYER_REPORT", updated_report)
+    else
+        DST_GLOBAL.MODXPECTOR_LAST_VIRTUAL_PLAYER_REPORT = updated_report
+    end
+    if virtual_player_report_has_pending_cleanup(updated_report) then
+        print("[ModXpector] VIRTUAL_PLAYER_CLEANUP_PENDING retry=" .. tostring(updated_report.cleanup_recovery_attempts or 0))
+        return false
+    end
+
+    virtual_player = nil
+    set_embedded_ai_status("limpeza_recuperada", "Listeners pendentes foram removidos; uma nova execução pode começar.")
+    return true
+end
+
+if type(DST_GLOBAL.rawset) == "function" then
+    DST_GLOBAL.rawset(DST_GLOBAL, "MODXPECTOR_RETRY_VIRTUAL_PLAYER_CLEANUP", retry_virtual_player_cleanup)
+else
+    DST_GLOBAL.MODXPECTOR_RETRY_VIRTUAL_PLAYER_CLEANUP = retry_virtual_player_cleanup
+end
+
 local function record_embedded_suite_result(plan, status, evidence)
     if not EMBEDDED_AI_OK or embedded_ai_session == nil or type(plan) ~= "table"
         or type(plan.suite_id) ~= "string" or type(plan.scenario_id) ~= "string" then return end
@@ -1085,7 +1132,13 @@ start_virtual_player = function(inst, plan)
     if GetModConfigData("test_mode") ~= true or not is_test_mode_enabled(plan)
         or type(plan.steps) ~= "table" or #plan.steps == 0 then return false end
     if plan_requires_laboratory(plan) and not laboratory_mode_enabled() then return false end
-    if virtual_player ~= nil and virtual_player.running then return false end
+    if virtual_player ~= nil then
+        if virtual_player.running then return false end
+        if not retry_virtual_player_cleanup("before_new_run") then
+            print("[ModXpector] VIRTUAL_PLAYER_START_BLOCKED cleanup_pending")
+            return false
+        end
+    end
 
     local create_ok, controller = pcall(function()
         local VirtualPlayer = require("modxpector/virtual_player_client")
@@ -1121,7 +1174,9 @@ start_virtual_player = function(inst, plan)
                     path_replan_requests = report.path_replan_requests,
                     active_action_cancellation = report.active_action_cancellation,
                 })
-                set_embedded_ai_status("teste_finalizado", tostring(report.outcome or "unknown"))
+                local cleanup_pending = virtual_player_report_has_pending_cleanup(report)
+                set_embedded_ai_status(cleanup_pending and "limpeza_pendente" or "teste_finalizado",
+                    tostring(report.outcome or "unknown"))
                 print("[ModXpector] VIRTUAL_PLAYER_FINISHED run_id=" .. tostring(plan.run_id or "none")
                     .. " outcome=" .. tostring(report.outcome) .. " steps=" .. tostring(report.steps_completed)
                     .. " path_replan_requests=" .. tostring(report.path_replan_requests or 0)
@@ -1134,7 +1189,11 @@ start_virtual_player = function(inst, plan)
                     and MOD_RPC[MODNAME].clear_test_plan ~= nil then
                     SendModRPCToServer(MOD_RPC[MODNAME].clear_test_plan, plan.run_id)
                 end
-                virtual_player = nil
+                if cleanup_pending then
+                    print("[ModXpector] VIRTUAL_PLAYER_CLEANUP_PENDING; controller retained for retry")
+                else
+                    virtual_player = nil
+                end
             end,
         })
     end)
@@ -1147,7 +1206,13 @@ start_virtual_player = function(inst, plan)
     local start_ok, start_result = pcall(function() return virtual_player:Start(plan) end)
     if not start_ok or start_result == false then
         print("[ModXpector] Virtual Player could not start: " .. tostring(start_result))
-        virtual_player = nil
+        local report_ok, report = pcall(function() return controller:GetReport() end)
+        if not report_ok or virtual_player_report_has_pending_cleanup(report) then
+            virtual_player = controller
+            print("[ModXpector] VIRTUAL_PLAYER_CLEANUP_PENDING after failed start; controller retained")
+        else
+            virtual_player = nil
+        end
         return false
     end
     return true
