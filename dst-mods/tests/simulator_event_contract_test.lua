@@ -167,5 +167,33 @@ check("EVT-12", function()
         "removed observer must not retain a subscription on another entity")
 end)
 
-print("DST listener contract suite: " .. passed .. "/12 passed; simulator " ..
+check("EVT-13", function()
+    local source, observer = Entity.new("removed_source"), Entity.new("source_observer")
+    local calls = 0
+    observer:ListenForEvent("watched", function() calls = calls + 1 end, source)
+    assert(#observer._subscriptions == 1)
+    assert(source:Remove())
+    assert(source.events:Count() == 0,
+        "removing an event source must clear its listener table")
+    assert(#observer._subscriptions == 0,
+        "source removal must clear the observer's reverse subscription reference")
+    source:PushEvent("watched")
+    observer:Remove()
+    assert(calls == 0)
+end)
+
+check("EVT-14", function()
+    local removing, observer = Entity.new("removing"), Entity.new("late_observer")
+    removing:ListenForEvent("onremove", function()
+        observer:ListenForEvent("late", function() error("late listener must be detached") end, removing)
+    end)
+    assert(removing:Remove())
+    assert(removing.events:Count("late") == 0,
+        "listeners added during onremove must be cleared by final lifecycle cleanup")
+    assert(#observer._subscriptions == 0,
+        "late onremove registration must not leave reverse bookkeeping behind")
+    observer:Remove()
+end)
+
+print("DST listener contract suite: " .. passed .. "/14 passed; simulator " ..
     Simulator.version .. "; evidence L2-contract-simulation")
