@@ -139,6 +139,17 @@ def source_entries(target: Path):
         raise ValueError("Target must be a directory or a readable ZIP archive.")
 
 
+def lua_line_end(source: str, start: int) -> int:
+    """Return the next Lua line boundary, supporting LF, CRLF, LFCR and CR."""
+    positions = [pos for pos in (source.find("\r", start), source.find("\n", start)) if pos >= 0]
+    return min(positions) if positions else len(source)
+
+
+def lua_line_number(source: str, offset: int) -> int:
+    """Count Lua line boundaries before an offset, treating CRLF/LFCR as one."""
+    return len(re.findall(r"\r\n|\n\r|\r|\n", source[:offset])) + 1
+
+
 def strip_lua_comments(source: str) -> str:
     """Mask comments and long-bracket strings while preserving newlines and quoted strings."""
     out = list(source)
@@ -186,9 +197,7 @@ def strip_lua_comments(source: str) -> str:
                         out[j] = " "
                 i = end
             else:
-                end = source.find("\n", i)
-                if end < 0:
-                    end = n
+                end = lua_line_end(source, i)
                 for j in range(i, end):
                     if out[j] != "\r":
                         out[j] = " "
@@ -217,9 +226,7 @@ def mask_lua_noncode(source: str) -> str:
                 end_at = source.find(close, body_start)
                 end = n if end_at < 0 else end_at + len(close)
             else:
-                end = source.find("\n", i)
-                if end < 0:
-                    end = n
+                end = lua_line_end(source, i)
             mask(i, end)
             i = end
             continue
@@ -354,7 +361,7 @@ def extract_registration_candidates(path: str, content: str) -> list[dict]:
             # its call token must still originate in executable code, not a short string.
             if match.start() >= len(executable_code) or executable_code[match.start()].isspace():
                 continue
-            line = code.count("\n", 0, match.start()) + 1
+            line = lua_line_number(code, match.start())
             groups = [value for value in match.groups() if value is not None]
             target = "::".join(groups) if groups else kind
             found.append({
@@ -380,7 +387,7 @@ def find_duplicate_listener_registration_candidates(path: str, content: str) -> 
         token_end = match.start() + len("ListenForEvent")
         if executable[match.start():token_end].strip() != "ListenForEvent":
             continue
-        line = content.count("\n", 0, match.start()) + 1
+        line = lua_line_number(content, match.start())
         evidence = original_lines[line - 1].strip() if line <= len(original_lines) else ""
         key = (match.group("event"), match.group("callback"))
         grouped.setdefault(key, []).append((line, evidence))
