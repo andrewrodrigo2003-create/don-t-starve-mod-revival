@@ -1635,8 +1635,20 @@ function VirtualPlayer:OnRPCResult(request_id, success, message)
     return true
 end
 
+function VirtualPlayer:_has_pending_step_event_observer_cleanup()
+    if self.active_step_event_observer ~= nil then return true end
+    if type(self.step_event_observer_results) == "table" then
+        for _, result in pairs(self.step_event_observer_results) do
+            if type(result) == "table" and result.cleanup_complete == false then
+                return true
+            end
+        end
+    end
+    return false
+end
+
 function VirtualPlayer:_has_pending_cleanup()
-    return self.active_step_event_observer ~= nil
+    return self:_has_pending_step_event_observer_cleanup()
         or self.player_onremove_callback ~= nil
         or self.target_listener_cleanup_pending == true
         or (type(self.target_death_callbacks) == "table" and next(self.target_death_callbacks) ~= nil)
@@ -1649,7 +1661,7 @@ function VirtualPlayer:_retry_pending_cleanup()
     local observer_cleanup = self:_stop_step_event_observer()
     local target_cleanup_complete = self:_cleanup_target_listeners()
     local player_cleanup_complete = self:_cleanup_player_listener()
-    local observer_cleanup_complete = self.active_step_event_observer == nil
+    local observer_cleanup_complete = not self:_has_pending_step_event_observer_cleanup()
         and (type(observer_cleanup) ~= "table" or observer_cleanup.cleanup_complete == true)
     local complete = observer_cleanup_complete
         and target_cleanup_complete == true
@@ -1719,7 +1731,7 @@ function VirtualPlayer:GetReport()
         results = self.results,
         step_event_observer_results = self.step_event_observer_results or {},
         pickup_observation_results = self.pickup_observation_results or {},
-        step_event_observer_cleanup_pending = self.active_step_event_observer ~= nil,
+        step_event_observer_cleanup_pending = self:_has_pending_step_event_observer_cleanup(),
         player_onremove_cleanup_pending = self.player_onremove_callback ~= nil,
         player_onremove_cleanup_verification = self.player_onremove_cleanup_verification,
         target_listener_cleanup_pending = self.target_listener_cleanup_pending == true,
