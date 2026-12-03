@@ -623,7 +623,8 @@ function InspectorScreen:Refresh()
         local first_scenario = type(first_suite) == "table" and first_suite.scenarios[1] or nil
         local last_virtual_player_report = rawget(DST_GLOBAL, "MODXPECTOR_LAST_VIRTUAL_PLAYER_REPORT")
         local virtual_player_cleanup_pending = type(last_virtual_player_report) == "table"
-            and (last_virtual_player_report.step_event_observer_cleanup_pending == true
+            and (last_virtual_player_report.cleanup_complete ~= true
+                or last_virtual_player_report.step_event_observer_cleanup_pending == true
                 or last_virtual_player_report.player_onremove_cleanup_pending == true
                 or last_virtual_player_report.target_listener_cleanup_pending == true)
         if virtual_player_cleanup_pending then
@@ -638,6 +639,7 @@ function InspectorScreen:Refresh()
                 local ok, recovered = pcall(retry_cleanup, "inspector_ui_retry")
                 local updated = rawget(DST_GLOBAL, "MODXPECTOR_LAST_VIRTUAL_PLAYER_REPORT")
                 local still_pending = type(updated) ~= "table"
+                    or updated.cleanup_complete ~= true
                     or updated.step_event_observer_cleanup_pending == true
                     or updated.player_onremove_cleanup_pending == true
                     or updated.target_listener_cleanup_pending == true
