@@ -168,6 +168,7 @@ local env = setmetatable({
                 virtual_player_controller = {
                     report = {
                         outcome = "inconclusive",
+                        cleanup_complete = true,
                         step_event_observer_cleanup_pending = false,
                         player_onremove_cleanup_pending = false,
                         target_listener_cleanup_pending = false,
@@ -190,6 +191,7 @@ local env = setmetatable({
                             self.report.step_event_observer_cleanup_pending = false
                             self.report.player_onremove_cleanup_pending = false
                             self.report.target_listener_cleanup_pending = false
+                            self.report.cleanup_complete = true
                         end
                         return true
                     end,
@@ -382,6 +384,7 @@ local first_virtual_player_controller = virtual_player_controller
 local first_virtual_player_plan = virtual_player_started
 local pending_cleanup_report = {
     outcome = "inconclusive",
+    cleanup_complete = false,
     steps_completed = 0, steps_verified = 0, steps_unverified = 0,
     assertions_total = 0, assertions_passed = 0,
     path_replan_requests = 0, active_action_cancellation = "not_needed",
