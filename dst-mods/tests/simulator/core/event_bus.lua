@@ -18,12 +18,14 @@ function EventBus:Listen(event, callback, owner)
     return listener
 end
 
-function EventBus:Remove(event, callback_or_token)
+function EventBus:Remove(event, callback_or_token, owner)
     local bucket = self.listeners[event]
     if bucket == nil then return 0 end
     local removed = 0
     for _, listener in ipairs(bucket) do
-        if listener.active and (listener == callback_or_token or listener.callback == callback_or_token) then
+        if listener.active
+            and (listener == callback_or_token or listener.callback == callback_or_token)
+            and (owner == nil or listener.owner == owner) then
             listener.active = false
             removed = removed + 1
         end
@@ -44,23 +46,36 @@ function EventBus:RemoveOwner(owner)
     return removed
 end
 
-local function dispatch(self, event, ...)
-    local bucket = self.listeners[event]
-    if bucket == nil then return 0 end
-    local snapshot = {}
-    for i, listener in ipairs(bucket) do snapshot[i] = listener end
-    local delivered = 0
-    for _, listener in ipairs(snapshot) do
-        if listener.active then
-            delivered = delivered + 1
-            listener.callback(...)
-        end
-    end
+local function compact_current_bucket(self, event)
+    -- A re-entrant Push may have compacted/replaced the bucket already.
+    -- Always compact the current bucket, never overwrite it with a stale outer reference.
+    local current = self.listeners[event]
+    if current == nil then return end
     local compact = {}
-    for _, listener in ipairs(bucket) do
+    for _, listener in ipairs(current) do
         if listener.active then compact[#compact + 1] = listener end
     end
     self.listeners[event] = #compact > 0 and compact or nil
+end
+
+local function dispatch(self, event, ...)
+    local bucket = self.listeners[event]
+    if bucket == nil then return 0 end
+
+    -- Vanilla snapshots callback functions before invoking them. Removing a listener
+    -- during this dispatch affects later/re-entrant dispatches, not this snapshot.
+    local snapshot = {}
+    for _, listener in ipairs(bucket) do
+        if listener.active then snapshot[#snapshot + 1] = listener.callback end
+    end
+
+    local delivered = 0
+    for _, callback in ipairs(snapshot) do
+        delivered = delivered + 1
+        callback(...)
+    end
+
+    compact_current_bucket(self, event)
     return delivered
 end
 
