@@ -10,6 +10,8 @@
 > **Decisão do usuário:** automação MAM da forja por W.O.B.O.T./W.I.N.bot e containers foi retirada porque a fundição em lotes já atende à necessidade. Não implementar integração substituta, abastecimento automático, fila programável ou coleta automática. Os robôs vanilla permanecem intactos. A página de automação foi removida do Livro de Metalurgia; documentos antigos de automação estão marcados como históricos. As seções 13 e 14 abaixo são propostas históricas supersedidas.
 >
 
+**Mapa de pesquisa da família Don't Starve — Parte 1:** [docs/research/DONT_STARVE_FAMILY_RESEARCH_MAP_PART1.md](research/DONT_STARVE_FAMILY_RESEARCH_MAP_PART1.md). Separa DS/RoG/SW/HAM como referências comparativas e mantém DST como única fonte técnica direta. O documento registra correções, evidências e pendências; não autoriza portar APIs entre jogos.
+
 ## Regras que não podem ser quebradas
 
 - Trabalhar exclusivamente no Metals and More.
