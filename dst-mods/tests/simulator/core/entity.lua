@@ -87,7 +87,22 @@ function Entity:Remove()
         subscription.bus:Remove(subscription.event, subscription.token)
     end
     self._subscriptions = {}
-    self.events:RemoveOwner(self)
+
+    -- Removing a source also detaches every observer and clears its reverse bookkeeping.
+    local detached = self.events:RemoveAll()
+    for _, record in ipairs(detached) do
+        local owner = record.listener.owner
+        if owner and owner._subscriptions then
+            local remaining = {}
+            for _, subscription in ipairs(owner._subscriptions) do
+                local matches = subscription.bus == self.events
+                    and subscription.event == record.event
+                    and subscription.token == record.listener
+                if not matches then remaining[#remaining + 1] = subscription end
+            end
+            owner._subscriptions = remaining
+        end
+    end
     for _, component in pairs(self.components) do
         if type(component.OnRemoveFromEntity) == "function" then
             component:OnRemoveFromEntity()
