@@ -59,8 +59,8 @@ local function run_probe()
             return
         end
 
-        if load_ok == true and data ~= nil and data ~= "" then
-            log("BLOCKED: key already contains unexpected data; refusing to overwrite.")
+        if data ~= nil and data ~= "" then
+            log("BLOCKED: key already contains non-empty data; refusing to overwrite.")
             return
         end
 
