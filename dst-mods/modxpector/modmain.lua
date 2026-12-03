@@ -1059,6 +1059,7 @@ local pending_ai_plan
 
 local function virtual_player_report_has_pending_cleanup(report)
     return type(report) ~= "table"
+        or report.cleanup_complete ~= true
         or report.step_event_observer_cleanup_pending == true
         or report.player_onremove_cleanup_pending == true
         or report.target_listener_cleanup_pending == true
@@ -1207,8 +1208,22 @@ start_virtual_player = function(inst, plan)
     if not start_ok or start_result == false then
         print("[ModXpector] Virtual Player could not start: " .. tostring(start_result))
         local report_ok, report = pcall(function() return controller:GetReport() end)
-        if not report_ok or virtual_player_report_has_pending_cleanup(report) then
+        if not report_ok or type(report) ~= "table" then
+            report = {
+                schema = "modxpector/live-virtual-player/v1",
+                outcome = "inconclusive",
+                cleanup_complete = false,
+                cleanup_report_unavailable = true,
+                step_event_observer_cleanup_pending = true,
+                player_onremove_cleanup_pending = true,
+                target_listener_cleanup_pending = true,
+            }
+        end
+        if virtual_player_report_has_pending_cleanup(report) then
             virtual_player = controller
+            rawset(DST_GLOBAL, "MODXPECTOR_LAST_VIRTUAL_PLAYER_REPORT", report)
+            set_embedded_ai_status("limpeza_pendente",
+                "A execução não iniciou corretamente e a limpeza de listeners ainda precisa ser confirmada.")
             print("[ModXpector] VIRTUAL_PLAYER_CLEANUP_PENDING after failed start; controller retained")
         else
             virtual_player = nil
