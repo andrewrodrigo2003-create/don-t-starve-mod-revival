@@ -92,3 +92,27 @@ The Workshop page currently shows version 0.5, 336.599 KB, updated 18 Apr 2026, 
 This is evidence that the mod has had at least one reported startup compatibility conflict with another mod. It does **not** establish that MAM is the cause, nor that the same conflict exists in the user's installed copy. It strengthens the reason to inspect the exact local `modmain.lua`, dependencies, Action/StateGraph registrations, and first startup error rather than focusing only on in-world combat APIs.
 
 Source: https://steamcommunity.com/sharedfiles/filedetails/?id=3516850707 (page metadata, compatibility status, and dated comments).
+
+
+## Validade da referência e auditoria atual — 2026-12-03
+
+**Aviso de validade:** as referências de contrato deste documento são históricas. O perfil usado na auditoria anterior apontava para API reference build `722832` (21/04/2026). O build DST observado no mapa de pesquisa em 03/12/2026 é `27075228`; o espelho público consultado em `4aece413` não foi confirmado como equivalente ao build instalado. Portanto, as afirmações específicas de assinatura/retorno deste documento não devem ser tratadas como contrato atual nem usadas isoladamente para alterar wrappers.
+
+### Evidência estática atual do MAM
+
+- Código auditado: branch da PR #51 após sincronização com main, HEAD `297161a50e3432e6a44d5cc94038a609fc0daedb`.
+- `MAM wrapper AST audit`: run `47124986522`; 30 testes aprovados; 100 arquivos Lua analisados, 0 erros de parsing e 0 arquivos ignorados. O relatório encontrou 40 candidatos de wrapper: 22 retornos diretos, 15 chamadas anteriores não retornadas diretamente, 1 possível truncamento de múltiplos retornos, 1 resultado capturado não localizado no retorno e 1 caso adicional de retorno capturado. Todos os achados estão classificados como revisão, confiança média; `api_contract_evidence` está ausente em todos. O AST não prova defeito de runtime.
+- Candidato de maior prioridade para conferência de contrato: `initialise/modded_map.lua:116`, wrapper de `MapScreen.OnControl`, que captura um único retorno antes de devolvê-lo. Só é defeito se o contrato atual retornar múltiplos valores.
+- Candidato adicional: `scripts/mod_main.lua:355`, callback `self.altdamagecalc`; o código seleciona um valor de dano/fallback. O contrato do callback precisa ser confirmado antes de qualquer mudança.
+- Os wrappers de callbacks de stategraph, UI e ações que não retornam a chamada anterior podem ser deliberadamente void/side-effect; não foram alterados por inferência lexical.
+
+### Inventário estático atual
+
+- `DST forensic toolkit checks`: run `47124986403`; 13 testes aprovados.
+- Artefato de inventário: 246 arquivos, 100 arquivos Lua, 173 sinais lexicais e 56 candidatos de registro; 0 conflitos cross-mod potenciais e 0 erros de leitura. Os sinais são pistas de revisão, não 173 defeitos. O verificador de sintaxe interno desse inventário estava indisponível; a sintaxe foi coberta separadamente pela CI do MAM.
+- `Metals and More Lua checks`: run `47124986249`; parsing Lua 5.1 de todos os arquivos MAM e do simulador aprovado, todos os harnesses aprovados, configuração com 335 verificações, contratos de habilidade 19/19, integração Forge 15/15, StateGraph 10/10, container widget 7/7, listener simulator EVT-01–EVT-14 (14/14) e regrowth save references 11/11. Empacotamento instalável também aprovado.
+- Artefato de pacote CI `metals-and-more-reforged-2.9.7.zip`, artifact `15732211386`, SHA-256 `3b3a13e507f7ac72906dceaa2315e0a6d8a173351681315488652fda780ef68d`. É artefato de validação da PR, não publicação/release.
+
+### Decisão técnica
+
+Nenhum wrapper foi modificado com base na referência antiga ou nos sinais AST isolados. Próximo passo correto: obter o contrato correspondente ao build DST efetivamente instalado (ou evidência de runtime atual) e revisar os dois candidatos prioritários. Até lá, manter os achados como hipóteses. Esta auditoria continua em nível L2 de CI/harness; não demonstra L4 in-game nem L5 multiplayer.
