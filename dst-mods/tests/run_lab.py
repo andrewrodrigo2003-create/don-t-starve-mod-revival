@@ -18,7 +18,7 @@ MOD = "dst-mods/metals_and_reforged"
 LUA_TESTS = tuple("dst-mods/tests/" + name + ".lua" for name in (
     "smelting_module_harness", "forecast_ambiguous_start_test",
     "legacy_recipe_default_weight_test", "gold_ore_migration_test",
-    "recipe_application_retry_test", "smelter_component_lifecycle_test",
+    "recipe_application_retry_test", "mam_persistence_probe_safety_test", "smelter_component_lifecycle_test",
     "smelter_destruction_harvest_test", "smelter_stack_settings_test",
     "metal_storage_chest_test", "metal_storage_chest_deprecation_test",
     "metal_deconstruction_test", "recipe_station_migration_test",

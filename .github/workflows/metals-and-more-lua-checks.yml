@@ -100,6 +100,7 @@ jobs:
             dst-mods/tests/legacy_recipe_default_weight_test.lua \
             dst-mods/tests/gold_ore_migration_test.lua \
             dst-mods/tests/recipe_application_retry_test.lua \
+            dst-mods/tests/mam_persistence_probe_safety_test.lua \
             dst-mods/tests/smelter_component_lifecycle_test.lua \
             dst-mods/tests/smelter_destruction_harvest_test.lua \
             dst-mods/tests/smelter_stack_settings_test.lua \

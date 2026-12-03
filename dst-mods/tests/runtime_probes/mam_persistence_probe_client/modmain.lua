@@ -35,8 +35,8 @@ local function run_probe()
             log("PASS: client marker survived a previous full game restart.")
             return
         end
-        if load_ok == true and data ~= nil and data ~= "" then
-            log("BLOCKED: key contains unexpected data; refusing to overwrite.")
+        if data ~= nil and data ~= "" then
+            log("BLOCKED: key contains non-empty data; refusing to overwrite.")
             return
         end
 
