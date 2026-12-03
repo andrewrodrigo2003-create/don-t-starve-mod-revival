@@ -44,6 +44,7 @@ PYTHON_TESTS = (
     "tests/test_mam_localization.py",
     "tests/test_minimap_update_optimization.py",
     "tests/test_dst_lab_runner.py",
+    "tests/test_debuffable_wrapper_contract.py",
 )
 SIMULATIONS = {
     "simulator_bootstrap_test.lua", "simulator_container_test.lua",
