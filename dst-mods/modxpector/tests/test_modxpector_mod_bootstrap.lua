@@ -14,6 +14,7 @@ local sent_plan_rpc
 local virtual_player_started
 local virtual_player_controller
 local virtual_player_cleanup_recovered = false
+local virtual_player_start_fails = false
 local pending_master_timeout
 local unlocked = {}
 local decoded_plan
@@ -181,11 +182,24 @@ local env = setmetatable({
                     on_finished = options.on_finished,
                     Start = function(self, plan)
                         virtual_player_started = plan
+                        if virtual_player_start_fails then
+                            self.report = nil
+                            return false
+                        end
                         return true
                     end,
                     GetReport = function(self) return self.report end,
                     Stop = function(self)
                         self.stop_calls = (self.stop_calls or 0) + 1
+                        if type(self.report) ~= "table" then
+                            self.report = {
+                                outcome = "inconclusive",
+                                cleanup_complete = false,
+                                step_event_observer_cleanup_pending = true,
+                                player_onremove_cleanup_pending = true,
+                                target_listener_cleanup_pending = true,
+                            }
+                        end
                         self.report.cleanup_recovery_attempts = self.stop_calls
                         if virtual_player_cleanup_recovered then
                             self.report.step_event_observer_cleanup_pending = false
@@ -438,6 +452,26 @@ assert(rejected_request_ok == true and sent_plan_rpc ~= nil)
 rpc_client.plan_ready(sent_plan_rpc.run_id, false, "permission denied")
 assert(engine_globals.MODXPECTOR_EMBEDDED_AI_LAST_SUITE_RESULT.status == "inconclusive",
     "Master rejection must be recorded as inconclusive, not as a passed test")
+
+-- A failed Start with an unavailable report must still publish a fail-closed cleanup state.
+virtual_player_start_fails = true
+virtual_player_cleanup_recovered = false
+now = 5
+local start_failure_request_ok = engine_globals.MODXPECTOR_RUN_AI_SUITE("community_grass_smoke", "approach_grass")
+assert(start_failure_request_ok == true and sent_plan_rpc ~= nil)
+local start_failure_run_id = sent_plan_rpc.run_id
+rpc_client.plan_ready(start_failure_run_id, true, "accepted")
+local start_failure_report = engine_globals.MODXPECTOR_LAST_VIRTUAL_PLAYER_REPORT
+assert(type(start_failure_report) == "table"
+    and start_failure_report.cleanup_report_unavailable == true
+    and start_failure_report.cleanup_complete == false,
+    "failed Start must publish a synthetic pending-cleanup report when GetReport is unavailable")
+virtual_player_start_fails = false
+virtual_player_cleanup_recovered = true
+assert(engine_globals.MODXPECTOR_RETRY_VIRTUAL_PLAYER_CLEANUP("recover failed startup") == true,
+    "failed-start cleanup must remain recoverable through the public retry action")
+assert(engine_globals.MODXPECTOR_LAST_VIRTUAL_PLAYER_REPORT.cleanup_complete == true,
+    "failed-start retry must publish verified cleanup completion")
 
 assert(type(rpc_server.spawn_item) == "function")
 assert(type(rpc_server.spawn_entity) == "function")
