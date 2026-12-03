@@ -246,6 +246,31 @@ class DstModAuditTests(unittest.TestCase):
         matches = [item for item in report["signals"] if item["category"] == "dynamic_code_or_debug"]
         self.assertEqual(matches, [])
 
+    def test_lua_cr_only_comments_preserve_code_and_line_numbers(self):
+        source = "-- comment with fake debug.getregistry()\rdebug.getregistry()\r"
+        masked = MODULE.mask_lua_noncode(source)
+        self.assertEqual(len(masked), len(source))
+        self.assertEqual(masked.count("\r"), source.count("\r"))
+        self.assertNotIn("debug.getregistry()", masked.splitlines()[0])
+        self.assertIn("debug.getregistry()", masked.splitlines()[1])
+
+        registrations = MODULE.extract_registration_candidates(
+            "modmain.lua", "-- AddAction('fake_action')\rAddAction('real_action')\r"
+        )
+        self.assertEqual(
+            [(item["kind"], item["target"], item["line"]) for item in registrations],
+            [("action_definition", "real_action", 2)],
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            archive = Path(tmp) / "cr-only.zip"
+            with zipfile.ZipFile(archive, "w") as zf:
+                zf.writestr("modmain.lua", source)
+            report = MODULE.audit(archive)
+        matches = [item for item in report["signals"] if item["category"] == "dynamic_code_or_debug"]
+        self.assertEqual(len(matches), 1)
+        self.assertEqual(matches[0]["line"], 2)
+
     def test_lua_mask_recovers_after_malformed_short_string_newline(self):
         source = "local broken = 'unterminated\n debug.getregistry()\n"
         masked = MODULE.mask_lua_noncode(source)
