@@ -226,8 +226,8 @@ class DstModAuditTests(unittest.TestCase):
         self.assertEqual(len(masked), len(source))
         self.assertEqual(masked.count("\n"), source.count("\n"))
         self.assertIn("debug.getregistry()", masked.splitlines()[3])
-        self.assertNotIn("debug.getregistry()", masked.splitlines()[0])
-        self.assertNotIn("debug.getregistry()", masked.splitlines()[1])
+        self.assertNotIn("debug.getregistry()", MODULE.lua_splitlines(masked)[0])
+        self.assertNotIn("debug.getregistry()", MODULE.lua_splitlines(masked)[1])
         self.assertNotIn("DoPeriodicTask", masked.splitlines()[2])
 
     def test_lua_mask_preserves_escaped_crlf_and_lfcr_short_strings(self):
@@ -251,8 +251,8 @@ class DstModAuditTests(unittest.TestCase):
         masked = MODULE.mask_lua_noncode(source)
         self.assertEqual(len(masked), len(source))
         self.assertEqual(masked.count("\r"), source.count("\r"))
-        self.assertNotIn("debug.getregistry()", masked.splitlines()[0])
-        self.assertIn("debug.getregistry()", masked.splitlines()[1])
+        self.assertNotIn("debug.getregistry()", MODULE.lua_splitlines(masked)[0])
+        self.assertIn("debug.getregistry()", MODULE.lua_splitlines(masked)[1])
 
         registrations = MODULE.extract_registration_candidates(
             "modmain.lua", "-- AddAction('fake_action')\rAddAction('real_action')\r"
@@ -277,8 +277,8 @@ class DstModAuditTests(unittest.TestCase):
             masked = MODULE.mask_lua_noncode(source)
             self.assertEqual(len(masked), len(source))
             self.assertEqual(masked.count(newline), source.count(newline))
-            self.assertNotIn("debug.getregistry()", masked.splitlines()[0])
-            self.assertIn("debug.getregistry()", masked.splitlines()[1])
+            self.assertNotIn("debug.getregistry()", MODULE.lua_splitlines(masked)[0])
+            self.assertIn("debug.getregistry()", MODULE.lua_splitlines(masked)[1])
 
             registrations = MODULE.extract_registration_candidates(
                 "modmain.lua",
@@ -303,8 +303,8 @@ class DstModAuditTests(unittest.TestCase):
         masked = MODULE.mask_lua_noncode(source)
         self.assertEqual(len(masked), len(source))
         self.assertEqual(masked.count("\n"), source.count("\n"))
-        self.assertNotIn("unterminated", masked.splitlines()[0])
-        self.assertIn("debug.getregistry()", masked.splitlines()[1])
+        self.assertNotIn("unterminated", MODULE.lua_splitlines(masked)[0])
+        self.assertIn("debug.getregistry()", MODULE.lua_splitlines(masked)[1])
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -319,7 +319,7 @@ class DstModAuditTests(unittest.TestCase):
         masked = MODULE.mask_lua_noncode(source)
         self.assertEqual(len(masked), len(source))
         self.assertEqual(masked.count("\r\n"), source.count("\r\n"))
-        self.assertIn("debug.getregistry()", masked.splitlines()[1])
+        self.assertIn("debug.getregistry()", MODULE.lua_splitlines(masked)[1])
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
