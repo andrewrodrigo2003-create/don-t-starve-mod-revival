@@ -60,10 +60,13 @@ local probes = {
 
 for _, path in ipairs(probes) do
     run_probe(path, false, "unexpected-existing-content", 0)
+    run_probe(path, nil, "unexpected-existing-content", 0)
     run_probe(path, true, "unexpected-existing-content", 0)
     run_probe(path, false, MARKER, 0)
+    run_probe(path, nil, MARKER, 0)
     run_probe(path, true, MARKER, 0)
     run_probe(path, false, nil, 1)
+    run_probe(path, nil, nil, 1)
     run_probe(path, true, "", 1)
 end
 
