@@ -150,6 +150,16 @@ def lua_line_number(source: str, offset: int) -> int:
     return len(re.findall(r"\r\n|\n\r|\r|\n", source[:offset])) + 1
 
 
+def lua_splitlines(source: str) -> list[str]:
+    """Split Lua source lines while treating CRLF and LFCR as single boundaries."""
+    if not source:
+        return []
+    lines = re.split(r"\r\n|\n\r|\r|\n", source)
+    if source.endswith(("\r", "\n")):
+        lines.pop()
+    return lines
+
+
 def strip_lua_comments(source: str) -> str:
     """Mask comments and long-bracket strings while preserving newlines and quoted strings."""
     out = list(source)
@@ -378,7 +388,7 @@ def extract_registration_candidates(path: str, content: str) -> list[dict]:
 def find_duplicate_listener_registration_candidates(path: str, content: str) -> list[dict]:
     """Find repeated event/callback signatures without claiming a runtime duplicate."""
     executable = mask_lua_noncode(content)
-    original_lines = content.splitlines()
+    original_lines = lua_splitlines(content)
     pattern = re.compile(
         r"""\bListenForEvent\s*\(\s*(?P<quote>['"])(?P<event>[^'"]+)(?P=quote)\s*,\s*(?P<callback>[A-Za-z_][A-Za-z0-9_:.]*)"""
     )
@@ -530,7 +540,7 @@ def audit(target: Path, run_luac: bool = False) -> dict:
             continue
         original_lines = content.splitlines()
         analysis_text = mask_lua_noncode(content) if Path(name).suffix.lower() == ".lua" else content
-        for line_no, line in enumerate(analysis_text.splitlines(), 1):
+        for line_no, line in enumerate(lua_splitlines(analysis_text), 1):
             for category, pattern in PATTERNS.items():
                 if pattern.search(line):
                     evidence = original_lines[line_no - 1] if line_no <= len(original_lines) else ""
