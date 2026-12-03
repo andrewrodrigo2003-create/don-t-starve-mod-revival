@@ -166,6 +166,8 @@ jobs:
       - name: Verify registered custom asset paths
         run: python3 dst-mods/tests/mod_asset_reference_test.py
 
+      - name: Verify debuffable wrapper registration and return contract
+        run: python3 tests/test_debuffable_wrapper_contract.py
       - name: Package installable mod
         run: |
           set -euo pipefail
