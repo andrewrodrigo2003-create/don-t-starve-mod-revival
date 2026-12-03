@@ -100,19 +100,20 @@ Source: https://steamcommunity.com/sharedfiles/filedetails/?id=3516850707 (page 
 
 ### Evidência estática atual do MAM
 
-- Código auditado: branch da PR #51 após sincronização com main, HEAD `297161a50e3432e6a44d5cc94038a609fc0daedb`.
-- `MAM wrapper AST audit`: run `47124986522`; 30 testes aprovados; 100 arquivos Lua analisados, 0 erros de parsing e 0 arquivos ignorados. O relatório encontrou 40 candidatos de wrapper: 22 retornos diretos, 15 chamadas anteriores não retornadas diretamente, 1 possível truncamento de múltiplos retornos, 1 resultado capturado não localizado no retorno e 1 caso adicional de retorno capturado. Todos os achados estão classificados como revisão, confiança média; `api_contract_evidence` está ausente em todos. O AST não prova defeito de runtime.
-- Candidato de maior prioridade para conferência de contrato: `initialise/modded_map.lua:116`, wrapper de `MapScreen.OnControl`, que captura um único retorno antes de devolvê-lo. Só é defeito se o contrato atual retornar múltiplos valores.
-- Candidato adicional: `scripts/mod_main.lua:355`, callback `self.altdamagecalc`; o código seleciona um valor de dano/fallback. O contrato do callback precisa ser confirmado antes de qualquer mudança.
-- Os wrappers de callbacks de stategraph, UI e ações que não retornam a chamada anterior podem ser deliberadamente void/side-effect; não foram alterados por inferência lexical.
+- Código auditado: branch da PR #51 após sincronização com main, HEAD `d32e308b9a5954c5870cabd9ca55d5b00b88eb8a` (633 commits à frente, 0 atrás; PR draft).
+- `MAM wrapper AST audit`: run `47126497136`; 30 testes aprovados; 100 arquivos Lua analisados, 0 erros de parsing e 0 arquivos ignorados. Foram encontrados 40 candidatos: 22 chamadas anteriores que já são a última expressão de retorno, 16 chamadas anteriores não retornadas diretamente, 1 captura de múltiplos resultados seguida de retorno e 1 resultado capturado não localizado no retorno. **Não há mais candidato de truncamento de tupla em `MapScreen.OnControl`**. Todos os achados restantes são revisão, confiança média; `api_contract_evidence` está ausente. O AST não prova defeito de runtime.
+- Correção defensiva: `initialise/modded_map.lua` agora usa `pack_returns` e `unpack_returns` no wrapper `MapScreen.OnControl`, preservando todos os valores retornados pela função base, inclusive nils intermediários/finais. O primeiro retorno continua sendo usado para a condição de visibilidade.
+- Teste de integração real do wrapper: `dst-mods/tests/minimap_return_arity_test.lua` carrega o arquivo MAM com uma função base que retorna `true, nil, "trailing-sentinel"` e confirma a preservação dos três valores; também verifica que um retorno único `false` continua inalterado. A suíte passou em Lua 5.1 no run `47126497242`.
+- Único candidato restante de retorno capturado: `scripts/mod_main.lua:355`, callback `self.altdamagecalc`; o código seleciona um valor de dano/fallback. O contrato do callback precisa ser confirmado antes de qualquer mudança. Os 16 wrappers que não retornam diretamente a chamada anterior podem ser deliberadamente void/side-effect; não foram alterados por inferência lexical.
 
-### Inventário estático atual
+### Inventário estático e CI atual
 
-- `DST forensic toolkit checks`: run `47124986403`; 13 testes aprovados.
+- `DST forensic toolkit checks`: run `47126497154`; 13 testes aprovados.
+- `DST minimap performance contract`: run `47126497127`; 8 testes aprovados.
 - Artefato de inventário: 246 arquivos, 100 arquivos Lua, 173 sinais lexicais e 56 candidatos de registro; 0 conflitos cross-mod potenciais e 0 erros de leitura. Os sinais são pistas de revisão, não 173 defeitos. O verificador de sintaxe interno desse inventário estava indisponível; a sintaxe foi coberta separadamente pela CI do MAM.
-- `Metals and More Lua checks`: run `47124986249`; parsing Lua 5.1 de todos os arquivos MAM e do simulador aprovado, todos os harnesses aprovados, configuração com 335 verificações, contratos de habilidade 19/19, integração Forge 15/15, StateGraph 10/10, container widget 7/7, listener simulator EVT-01–EVT-14 (14/14) e regrowth save references 11/11. Empacotamento instalável também aprovado.
-- Artefato de pacote CI `metals-and-more-reforged-2.9.7.zip`, artifact `15732211386`, SHA-256 `3b3a13e507f7ac72906dceaa2315e0a6d8a173351681315488652fda780ef68d`. É artefato de validação da PR, não publicação/release.
+- `Metals and More Lua checks`: run `47126497242`; parsing Lua 5.1 de todos os arquivos MAM e do simulador aprovado; runner DST Lab com 35 suites; configuração com 335 verificações; contratos de habilidade 19/19, integração Forge 15/15, StateGraph 10/10, container widget 7/7, listener simulator EVT-01–EVT-14 (14/14) e regrowth save references 11/11. Assets, empacotamento e verificação do pacote também passaram.
+- Artefato de pacote CI `metals-and-more-reforged-2.9.7.zip`, artifact `15732801052`, SHA-256 `6ee7af2b3b619a1323777de849a4342df8bedee82b43deef13d5edd27cba13a6`. É artefato de validação da PR, não publicação/release.
 
 ### Decisão técnica
 
-Nenhum wrapper foi modificado com base na referência antiga ou nos sinais AST isolados. Próximo passo correto: obter o contrato correspondente ao build DST efetivamente instalado (ou evidência de runtime atual) e revisar os dois candidatos prioritários. Até lá, manter os achados como hipóteses. Esta auditoria continua em nível L2 de CI/harness; não demonstra L4 in-game nem L5 multiplayer.
+A única alteração de wrapper feita nesta rodada foi a preservação genérica da aridade de retorno em `MapScreen.OnControl`, independente de suposição sobre o contrato atual. Nenhum outro wrapper foi alterado com base na referência antiga ou nos sinais AST isolados. Próximo passo correto: obter o contrato correspondente ao build DST efetivamente instalado (ou evidência de runtime atual) para revisar `self.altdamagecalc` e os demais candidatos. Até lá, manter os achados como hipóteses. Esta auditoria continua em nível L2 de CI/harness; não demonstra L4 in-game nem L5 multiplayer.
