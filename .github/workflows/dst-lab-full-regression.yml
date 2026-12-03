@@ -1,0 +1,59 @@
+name: DST full laboratory regression
+
+on:
+  push:
+    branches:
+      - test/dst-listener-contract-differential-2026-12-03
+    paths:
+      - 'dst-mods/metals_and_reforged/**'
+      - 'dst-mods/tests/**'
+      - 'tests/**'
+      - '.github/workflows/dst-lab-full-regression.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  full-lab:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Lua 5.1
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes lua5.1
+
+      - name: Run complete registered local laboratory
+        shell: bash
+        run: |
+          set +e
+          python3 -B dst-mods/tests/run_lab.py \
+            --lua lua5.1 \
+            --luac luac5.1 \
+            --timeout 120 \
+            --output "$RUNNER_TEMP/dst-lab-full-report.json"
+          status=$?
+          python3 - "$RUNNER_TEMP/dst-lab-full-report.json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+          path = Path(sys.argv[1])
+          report = json.loads(path.read_text(encoding="utf-8"))
+          print("=== DST LAB SUMMARY ===")
+          print("HEAD:", report.get("repository", {}).get("head"))
+          print("Branch:", report.get("repository", {}).get("branch"))
+          print("Local status:", report.get("local_checks_status"))
+          print("Summary:", json.dumps(report.get("summary", {}), sort_keys=True))
+          print("Gates:", json.dumps(report.get("gates", {}), sort_keys=True))
+          print("Limitations:", report.get("limitations"))
+          for check in report.get("checks", []):
+              if check.get("status") not in ("passed", "not_run"):
+                  print("NON-PASS:", check.get("id"), check.get("status"), check.get("stderr", ""))
+          PY
+          exit "$status"
