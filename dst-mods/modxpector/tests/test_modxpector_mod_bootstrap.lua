@@ -12,6 +12,8 @@ local inventory_accepts_items = true
 local query_calls = 0
 local sent_plan_rpc
 local virtual_player_started
+local virtual_player_controller
+local virtual_player_cleanup_recovered = false
 local pending_master_timeout
 local unlocked = {}
 local decoded_plan
@@ -163,14 +165,38 @@ local env = setmetatable({
             end }
         elseif path == "modxpector/virtual_player_client" then
             return { new = function(_, options)
-                return {
+                virtual_player_controller = {
+                    report = {
+                        outcome = "inconclusive",
+                        step_event_observer_cleanup_pending = false,
+                        player_onremove_cleanup_pending = false,
+                        target_listener_cleanup_pending = false,
+                        cleanup_recovery_attempts = 0,
+                        steps_completed = 0, steps_verified = 0, steps_unverified = 0,
+                        assertions_total = 0, assertions_passed = 0,
+                        path_replan_requests = 0, active_action_cancellation = "not_needed",
+                        results = {},
+                    },
+                    on_finished = options.on_finished,
                     Start = function(self, plan)
                         virtual_player_started = plan
+                        return true
+                    end,
+                    GetReport = function(self) return self.report end,
+                    Stop = function(self)
+                        self.stop_calls = (self.stop_calls or 0) + 1
+                        self.report.cleanup_recovery_attempts = self.stop_calls
+                        if virtual_player_cleanup_recovered then
+                            self.report.step_event_observer_cleanup_pending = false
+                            self.report.player_onremove_cleanup_pending = false
+                            self.report.target_listener_cleanup_pending = false
+                        end
                         return true
                     end,
                     OnRPCResult = function() end,
                     running = false,
                 }
+                return virtual_player_controller
             end }
         end
         return require(path)
@@ -351,7 +377,58 @@ assert(virtual_player_started.suite_id == "community_grass_smoke"
 assert(type(pending_master_timeout) == "function", "Master validation must have a bounded timeout")
 pending_master_timeout() -- accepted plans must ignore the stale timeout callback
 
+-- A completed run with unverified listener cleanup must retain its controller.
+local first_virtual_player_controller = virtual_player_controller
+local pending_cleanup_report = {
+    outcome = "inconclusive",
+    steps_completed = 0, steps_verified = 0, steps_unverified = 0,
+    assertions_total = 0, assertions_passed = 0,
+    path_replan_requests = 0, active_action_cancellation = "not_needed",
+    results = {},
+    step_event_observer_cleanup_pending = true,
+    player_onremove_cleanup_pending = false,
+    target_listener_cleanup_pending = false,
+    cleanup_recovery_attempts = 0,
+}
+virtual_player_controller.report = pending_cleanup_report
+virtual_player_controller.on_finished(pending_cleanup_report)
+assert(engine_globals.MODXPECTOR_LAST_VIRTUAL_PLAYER_REPORT == pending_cleanup_report,
+    "the final report must preserve pending cleanup evidence")
+assert(type(engine_globals.MODXPECTOR_RETRY_VIRTUAL_PLAYER_CLEANUP) == "function",
+    "ModXpector must expose an explicit cleanup retry entry point")
+assert(engine_globals.MODXPECTOR_RETRY_VIRTUAL_PLAYER_CLEANUP("synthetic retry") == false
+    and virtual_player_controller.stop_calls == 1,
+    "a failed cleanup retry must retain the controller and report pending state")
+
+-- A new plan must be blocked while the previous controller still owns listeners.
 now = 2
+local blocked_request_ok = engine_globals.MODXPECTOR_RUN_AI_SUITE("community_grass_smoke", "approach_grass")
+assert(blocked_request_ok == true and sent_plan_rpc ~= nil)
+local blocked_run_id = sent_plan_rpc.run_id
+rpc_client.plan_ready(blocked_run_id, true, "accepted")
+assert(virtual_player_controller.stop_calls == 2
+    and virtual_player_started == first_virtual_player_controller.report,
+    "pre-start cleanup retry must block a new Virtual Player while cleanup remains pending")
+assert(engine_globals.MODXPECTOR_EMBEDDED_AI_LAST_SUITE_RESULT.status == "inconclusive",
+    "a blocked executor start must be recorded as inconclusive")
+
+-- Once the removal API recovers, explicit retry clears the controller and permits a new run.
+virtual_player_cleanup_recovered = true
+assert(engine_globals.MODXPECTOR_RETRY_VIRTUAL_PLAYER_CLEANUP("manual recovery") == true,
+    "explicit cleanup retry must release the controller after listener removal")
+assert(engine_globals.MODXPECTOR_LAST_VIRTUAL_PLAYER_REPORT.step_event_observer_cleanup_pending == false,
+    "the public report must reflect recovered observer cleanup")
+
+now = 3
+local resumed_request_ok = engine_globals.MODXPECTOR_RUN_AI_SUITE("community_grass_smoke", "approach_grass")
+assert(resumed_request_ok == true and sent_plan_rpc ~= nil)
+local resumed_run_id = sent_plan_rpc.run_id
+rpc_client.plan_ready(resumed_run_id, true, "accepted")
+assert(virtual_player_controller ~= first_virtual_player_controller
+    and virtual_player_started.suite_id == "community_grass_smoke",
+    "a new Virtual Player may start after cleanup recovery")
+
+now = 4
 local rejected_request_ok = engine_globals.MODXPECTOR_RUN_AI_SUITE("community_grass_smoke", "approach_grass")
 assert(rejected_request_ok == true and sent_plan_rpc ~= nil)
 rpc_client.plan_ready(sent_plan_rpc.run_id, false, "permission denied")
