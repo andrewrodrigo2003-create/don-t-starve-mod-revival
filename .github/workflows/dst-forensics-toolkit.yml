@@ -8,6 +8,7 @@ on:
   pull_request:
     branches:
       - main
+      - security/modxpector-5.0.14-opt-in-2026-11-23
     paths:
       - 'tools/dst_mod_audit.py'
       - 'tests/test_dst_mod_audit.py'
