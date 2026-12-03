@@ -357,6 +357,9 @@ assert(screen_source:find('Executar suite', 1, true),
 assert(screen_source:find('MODXPECTOR_LAST_VIRTUAL_PLAYER_REPORT', 1, true)
     and screen_source:find('MODXPECTOR_RETRY_VIRTUAL_PLAYER_CLEANUP', 1, true),
     "dashboard must expose a retry action when Virtual Player listener cleanup is pending")
+assert(screen_source:find('last_virtual_player_report.cleanup_complete ~= true', 1, true)
+    and screen_source:find('updated.cleanup_complete ~= true', 1, true),
+    "dashboard must surface cleanup states that are unverified even when individual flags are absent")
 assert(screen_source:find('nova suite bloqueada até remover os listeners.', 1, true)
     and screen_source:find('Cleanup recuperado. O resultado anterior continua inconclusivo.', 1, true),
     "dashboard must explain the cleanup gate and preserve the previous inconclusive outcome")
