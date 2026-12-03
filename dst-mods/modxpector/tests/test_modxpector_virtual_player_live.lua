@@ -1603,8 +1603,8 @@ assert(not pcall(function()
     cleanup_controller:Start({ schema = "modxpector/test-plan/v1", enabled = true, steps = {} })
 end), "a new run must not discard a previous target listener cleanup handle")
 pickup_target.RemoveEventCallback = original_remove_event_callback
-assert(cleanup_controller:_cleanup_target_listeners() == true,
-    "target listener cleanup must be recoverable after a transient failure")
+assert(cleanup_controller:Stop("retry target cleanup") == true,
+    "Stop must retry target listener cleanup after the run has finished")
 assert(cleanup_controller.target_listener_cleanup_pending == false
     and pickup_target:ListenerCount("death") == 0,
     "recovered target listener cleanup must remove the listener")
@@ -1637,9 +1637,11 @@ assert(not pcall(function()
     target_noop_controller:Start({ schema = "modxpector/test-plan/v1", enabled = true, steps = {} })
 end), "Start must be blocked while target listener removal remains observable")
 pickup_target.RemoveEventCallback = target_noop_original_remove
-assert(target_noop_controller:_cleanup_target_listeners() == true
+assert(target_noop_controller:Stop("retry target cleanup") == true
     and pickup_target:ListenerCount("death") == 0,
-    "target cleanup must recover after restoring the removal API")
+    "Stop must recover target cleanup after restoring the removal API")
+assert(target_noop_controller:GetReport().target_listener_cleanup_pending == false,
+    "target cleanup retry must update the public report")
 assert(target_noop_controller.target_listener_cleanup_verification[1] == "verified_removed",
     "target cleanup recovery must record observable removal")
 assert(pcall(function()
@@ -1696,10 +1698,11 @@ end)()
     end), "Start must be blocked while observer cleanup is pending")
 
     player.RemoveEventCallback = observer_original_remove
-    local recovered = observer_cleanup_controller:_stop_step_event_observer()
-    assert(recovered ~= nil and recovered.cleanup_complete == true
+    assert(observer_cleanup_controller:Stop("retry observer cleanup") == true
         and observer_cleanup_controller.active_step_event_observer == nil,
-        "observer cleanup must recover after restoring the removal API")
+        "Stop must recover observer cleanup after restoring the removal API")
+    assert(observer_cleanup_controller:GetReport().step_event_observer_cleanup_pending == false,
+        "observer cleanup retry must update the public report")
     assert(pcall(function()
         observer_cleanup_controller:Start({
             schema = "modxpector/test-plan/v1", enabled = true, steps = {},
@@ -1749,8 +1752,8 @@ assert(not pcall(function()
     })
 end), "a new Start must be blocked while player listener cleanup is pending")
 player.RemoveEventCallback = player_cleanup_original_remove_event_callback
-assert(player_cleanup_controller:_cleanup_player_listener() == true,
-    "player onremove cleanup must recover after restoring the removal API")
+assert(player_cleanup_controller:Stop("retry player cleanup") == true,
+    "Stop must retry player onremove cleanup after the run has finished")
 assert(player_cleanup_controller.player_onremove_callback == nil
     and player:ListenerCount("onremove") == 0,
     "recovered player cleanup must observably remove the listener")
@@ -1780,9 +1783,12 @@ assert(not pcall(function()
     player_noop_controller:Start({ schema = "modxpector/test-plan/v1", enabled = true, steps = {} })
 end), "Start must be blocked while player listener removal remains observable")
 player.RemoveEventCallback = player_cleanup_original_remove_event_callback
-assert(player_noop_controller:_cleanup_player_listener() == true
+assert(player_noop_controller:Stop("retry player cleanup") == true
     and player:ListenerCount("onremove") == 0,
-    "player cleanup must recover after restoring the removal API")
+    "Stop must recover player cleanup after restoring the removal API")
+assert(player_noop_controller:GetReport().player_onremove_cleanup_pending == false
+    and player_noop_controller:GetReport().cleanup_recovery_attempts == 1,
+    "player cleanup retry must update the report and count the recovery attempt")
 
 assert(pcall(function()
     player_cleanup_controller:Start({
