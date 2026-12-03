@@ -16,10 +16,10 @@ SPEC.loader.exec_module(lab)
 
 class LabRunnerTests(unittest.TestCase):
     def test_registry_includes_current_suites_and_correct_config_directory(self):
-        self.assertEqual(len(lab.LUA_TESTS), 33)
+        self.assertEqual(len(lab.LUA_TESTS), 34)
         self.assertEqual(len(lab.PYTHON_TESTS), 9)
         self.assertEqual(len(lab.LUA_TESTS), len(set(lab.LUA_TESTS)))
-        for name in ("tool_gated_crafting_test.lua", "station_storage_localization_test.lua"):
+        for name in ("tool_gated_crafting_test.lua", "station_storage_localization_test.lua", "simulator_event_contract_test.lua"):
             self.assertIn("dst-mods/tests/" + name, lab.LUA_TESTS)
         config = "dst-mods/metals_and_reforged/tests/mam_config_test.lua"
         self.assertIn(config, lab.LUA_TESTS)
