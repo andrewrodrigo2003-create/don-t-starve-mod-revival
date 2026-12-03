@@ -1789,6 +1789,8 @@ assert(player_noop_controller:Stop("retry player cleanup") == true
 assert(player_noop_controller:GetReport().player_onremove_cleanup_pending == false
     and player_noop_controller:GetReport().cleanup_recovery_attempts == 1,
     "player cleanup retry must update the report and count the recovery attempt")
+assert(player_noop_controller:GetReport().cleanup_complete == true,
+    "aggregate cleanup state must become complete only after all listener cleanup succeeds")
 
 assert(pcall(function()
     player_cleanup_controller:Start({
