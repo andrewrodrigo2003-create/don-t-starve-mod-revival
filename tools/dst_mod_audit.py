@@ -538,7 +538,7 @@ def audit(target: Path, run_luac: bool = False) -> dict:
         content = decode_text(data)
         if content is None:
             continue
-        original_lines = content.splitlines()
+        original_lines = lua_splitlines(content)
         analysis_text = mask_lua_noncode(content) if Path(name).suffix.lower() == ".lua" else content
         for line_no, line in enumerate(lua_splitlines(analysis_text), 1):
             for category, pattern in PATTERNS.items():
