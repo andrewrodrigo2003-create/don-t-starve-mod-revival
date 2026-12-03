@@ -91,4 +91,4 @@ All future simulator tests should import this shared bootstrap rather than defin
 
 The simulator event bus snapshots callback functions before dispatch, matching the pinned vanilla-script behavior. Removing a callback during a dispatch affects subsequent/re-entrant dispatches, not the active snapshot. Removal is scoped to the registering owner; duplicate registrations by that owner are all removed. Re-entrant dispatch compacts the current bucket so the outer dispatch cannot overwrite listeners added during the nested call. Entity removal emits `onremove` before cancelling pending entity-owned tasks.
 
-Regression suite: `dst-mods/tests/simulator_event_contract_test.lua` (EVT-01 through EVT-12). This is a deterministic L2 contract simulation based on a community vanilla-script mirror, not an L4 in-game test.
+Regression suite: `dst-mods/tests/simulator_event_contract_test.lua` (EVT-01 through EVT-14). This is a deterministic L2 contract simulation based on a community vanilla-script mirror, not an L4 in-game test.
