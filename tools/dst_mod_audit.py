@@ -231,7 +231,17 @@ def mask_lua_noncode(source: str) -> str:
             i += 1
             while i < n:
                 if source[i] == "\\":
-                    i += 2
+                    # Lua 5.1 accepts escaped line breaks. Treat CRLF and LFCR
+                    # as one continued newline so string contents stay masked.
+                    if (
+                        i + 2 < n
+                        and source[i + 1] in "\r\n"
+                        and source[i + 2] in "\r\n"
+                        and source[i + 1] != source[i + 2]
+                    ):
+                        i += 3
+                    else:
+                        i += 2
                     continue
                 if source[i] == quote:
                     i += 1
