@@ -167,5 +167,39 @@ check("EVT-12", function()
         "removed observer must not retain a subscription on another entity")
 end)
 
-print("DST listener contract suite: " .. passed .. "/12 passed; simulator " ..
+check("EVT-13", function()
+    local source, observer = Entity.new("removed_source"), Entity.new("source_observer")
+    local onremove_seen, later_calls = false, 0
+    observer:ListenForEvent("onremove", function(event_source, data)
+        assert(event_source == source and type(data) == "table")
+        onremove_seen = true
+    end, source)
+    observer:ListenForEvent("after-remove", function() later_calls = later_calls + 1 end, source)
+    assert(#observer._subscriptions == 2)
+    assert(source:Remove())
+    assert(onremove_seen, "source removal must dispatch onremove before clearing listeners")
+    assert(source.events:Count() == 0, "source removal must clear all listeners")
+    assert(#observer._subscriptions == 0, "source removal must clear observer subscription indexes")
+    source:PushEvent("after-remove")
+    assert(later_calls == 0, "removed source must not retain external callbacks")
+end)
+
+check("EVT-14", function()
+    local source = Entity.new("duplicate_source")
+    local observer_a, observer_b = Entity.new("observer_a"), Entity.new("observer_b")
+    local calls = 0
+    local function shared_callback() calls = calls + 1 end
+    observer_a:ListenForEvent("duplicate-remove", shared_callback, source)
+    observer_a:ListenForEvent("duplicate-remove", shared_callback, source)
+    observer_b:ListenForEvent("duplicate-remove", shared_callback, source)
+    assert(#observer_a._subscriptions == 2)
+    assert(observer_a:RemoveEventCallback("duplicate-remove", shared_callback, source) == 2)
+    assert(#observer_a._subscriptions == 0,
+        "removing duplicate callbacks must also clear the observer subscription index")
+    assert(source.events:Count("duplicate-remove") == 1)
+    source:PushEvent("duplicate-remove")
+    assert(calls == 1, "removal must preserve another observer's registration")
+end)
+
+print("DST listener contract suite: " .. passed .. "/14 passed; simulator " ..
     Simulator.version .. "; evidence L2-contract-simulation")
