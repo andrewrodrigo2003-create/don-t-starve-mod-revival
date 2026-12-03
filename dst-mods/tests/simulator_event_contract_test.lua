@@ -195,5 +195,35 @@ check("EVT-14", function()
     observer:Remove()
 end)
 
-print("DST listener contract suite: " .. passed .. "/14 passed; simulator " ..
+check("EVT-15", function()
+    local source = Entity.new("source_removed_during_dispatch")
+    local remover, observer = Entity.new("remover"), Entity.new("observer")
+    local observer_called = false
+    remover:ListenForEvent("remove-source", function() source:Remove() end, source)
+    observer:ListenForEvent("remove-source", function() observer_called = true end, source)
+    source:PushEvent("remove-source")
+    assert(observer_called,
+        "callbacks already copied into the dispatch snapshot must still run after source removal")
+    assert(source.events:Count() == 0)
+end)
+
+check("EVT-16", function()
+    local source_a, source_b = Entity.new("source_a"), Entity.new("source_b")
+    local observer = Entity.new("multi_source_observer")
+    local calls = 0
+    local function callback() calls = calls + 1 end
+    observer:ListenForEvent("multi", callback, source_a)
+    observer:ListenForEvent("multi", callback, source_b)
+    assert(#observer._subscriptions == 2)
+    source_a:Remove()
+    assert(#observer._subscriptions == 1,
+        "removing one source must prune only that source's reverse subscription")
+    source_b:PushEvent("multi")
+    source_a:PushEvent("multi")
+    assert(calls == 1, "other source subscription must remain active")
+    observer:Remove()
+    source_b:Remove()
+end)
+
+print("DST listener contract suite: " .. passed .. "/16 passed; simulator " ..
     Simulator.version .. "; evidence L2-contract-simulation")
