@@ -354,6 +354,12 @@ assert(main:find('AddClientModRPCHandler(MODNAME, "plan_ready"', 1, true),
     "Virtual Player must start only after Master validation")
 assert(screen_source:find('Executar suite', 1, true),
     "dashboard must expose safe community suite execution")
+assert(screen_source:find('MODXPECTOR_LAST_VIRTUAL_PLAYER_REPORT', 1, true)
+    and screen_source:find('MODXPECTOR_RETRY_VIRTUAL_PLAYER_CLEANUP', 1, true),
+    "dashboard must expose a retry action when Virtual Player listener cleanup is pending")
+assert(screen_source:find('Nova suite bloqueada até remover os listeners.', 1, true)
+    and screen_source:find('Cleanup recuperado. O resultado anterior continua inconclusivo.', 1, true),
+    "dashboard must explain the cleanup gate and preserve the previous inconclusive outcome")
 assert(main:find('WORLD_INVENTORY.Collect, DST_GLOBAL', 1, true),
     "embedded AI must consume the in-game read-only mod inventory")
 assert(main:find('EMBEDDED_AI.Analyze, snapshot', 1, true),
