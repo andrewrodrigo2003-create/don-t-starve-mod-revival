@@ -31,6 +31,7 @@ LUA_TESTS = tuple("dst-mods/tests/" + name + ".lua" for name in (
     "stategraph_compatibility_test", "container_widget_compatibility_test",
     "character_ability_compatibility_test", "smelter_simulator_integration_test",
     "simulator_bootstrap_test", "simulator_container_test", "simulator_network_test",
+    "simulator_event_contract_test",
     "modded_regrow_save_reference_test",
 )) + (MOD + "/tests/mam_config_test.lua",)
 PYTHON_TESTS = (
@@ -46,7 +47,7 @@ PYTHON_TESTS = (
 )
 SIMULATIONS = {
     "simulator_bootstrap_test.lua", "simulator_container_test.lua",
-    "simulator_network_test.lua", "smelter_simulator_integration_test.lua",
+    "simulator_network_test.lua", "simulator_event_contract_test.lua", "smelter_simulator_integration_test.lua",
 }
 NATIVE_TESTS = {
     "metal_deconstruction_test.lua": ("components/inventory.lua", "components/container.lua"),
