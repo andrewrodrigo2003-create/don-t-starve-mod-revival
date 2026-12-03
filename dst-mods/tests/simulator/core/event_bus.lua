@@ -46,6 +46,18 @@ function EventBus:RemoveOwner(owner)
     return removed
 end
 
+function EventBus:RemoveAll()
+    local detached = {}
+    for event, bucket in pairs(self.listeners) do
+        for _, listener in ipairs(bucket) do
+            listener.active = false
+            detached[#detached + 1] = { event = event, listener = listener }
+        end
+    end
+    self.listeners = {}
+    return detached
+end
+
 local function compact_current_bucket(self, event)
     -- A re-entrant Push may have compacted/replaced the bucket already.
     -- Always compact the current bucket, never overwrite it with a stale outer reference.
