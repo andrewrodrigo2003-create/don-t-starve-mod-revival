@@ -772,13 +772,13 @@ AddComponentPostInit(
             if self.debuffs[m] == nil and self.inst.player_classified then
                 self.inst.player_classified.net_buffs:set(a.encode({name = m, removed = false}))
             end
-            ar(self, m, ...)
+            return ar(self, m, ...)
         end
         function self:RemoveDebuff(m, ...)
             if self.debuffs[m] ~= nil and self.inst.player_classified then
                 self.inst.player_classified.net_buffs:set(a.encode({name = m, removed = true}))
             end
-            as(self, m, ...)
+            return as(self, m, ...)
         end
     end
 )
@@ -877,25 +877,7 @@ AddStategraphPostInit(
         end
     end
 )
-AddComponentPostInit(
-    "debuffable",
-    function(self)
-        local ar = self.AddDebuff
-        local as = self.RemoveDebuff
-        function self:AddDebuff(m, ...)
-            if self.debuffs[m] == nil and self.inst.player_classified then
-                self.inst.player_classified.net_buffs:set(a.encode({name = m, removed = false}))
-            end
-            ar(self, m, ...)
-        end
-        function self:RemoveDebuff(m, ...)
-            if self.debuffs[m] ~= nil and self.inst.player_classified then
-                self.inst.player_classified.net_buffs:set(a.encode({name = m, removed = true}))
-            end
-            as(self, m, ...)
-        end
-    end
-)
+
 
 local cast_state_times = { book = 25 * b, castspell = 53 * b }
 for state_name, target_time in pairs(cast_state_times) do
