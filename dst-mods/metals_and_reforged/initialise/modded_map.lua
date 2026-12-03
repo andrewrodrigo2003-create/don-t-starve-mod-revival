@@ -1,4 +1,10 @@
 local require = GLOBAL.require
+local select_returns = GLOBAL.select or select
+local unpack_returns = GLOBAL.unpack or unpack
+
+local function pack_returns(...)
+    return { n = select_returns("#", ...), ... }
+end
 
 local mapscale = 1
 local position_str = "top_center"
@@ -114,14 +120,15 @@ local MapScreen = require "screens/mapscreen"
 
 local MapScreen_OnControl_base = MapScreen.OnControl
 MapScreen.OnControl = function( self, control, down )
-	local ret = MapScreen_OnControl_base(self, control, down)
+	local results = pack_returns(MapScreen_OnControl_base(self, control, down))
+	local ret = results[1]
 
 	if minimap_small and ret and (control == GLOBAL.CONTROL_MAP or control == GLOBAL.CONTROL_CANCEL) then
 		--minimap_small:Show()
 		minimap_small:setFirstTime(true)
 	end
 
-	return ret
+	return unpack_returns(results, 1, results.n)
 end
 
 -- keep track of zooming while on the map screen
