@@ -96,9 +96,13 @@ assert 'build_recent_results_page(owner)' in screen
 assert 'Últimos resultados' in screen
 assert 'FindEntities(x, y, z, 25, { "mam_smelter" })' in screen
 
+strings = (root / "initialise/modded_strings.lua").read_text(encoding="utf-8")
 assert 'say_to_nearest_player' in smelter_prefab
-assert 'A fundição terminou!' in smelter_prefab
+assert 'GLOBAL.STRINGS.MAM.SMELTER.SMELTING_COMPLETE' in smelter_prefab
+assert 'SMELTING_COMPLETE = L("A fundição terminou!", "Smelting is complete!")' in strings
 assert 'components.talker:Say' in smelter_prefab
+assert 'MakeSnowCoveredPristine(inst)' in smelter_prefab
+assert 'MakeSnowCovered(inst)' in smelter_prefab
 assert 'say_smelter_failure' in actions
 assert 'Essa combinação não pode ser fundida.' in actions
 assert 'The load could not be processed; check the materials.' in actions
