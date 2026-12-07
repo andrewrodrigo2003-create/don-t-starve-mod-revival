@@ -248,7 +248,7 @@ local interrupt_failure_state = {
 }
 local interrupt_failure_equip = {
     components = {
-        reticule_spawner = {
+        mam_reticule_spawner = {
             Interrupt = function()
                 error("simulated reticule interruption failure")
             end,
