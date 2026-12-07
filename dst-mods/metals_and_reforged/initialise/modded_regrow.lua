@@ -2,6 +2,7 @@ local _G 				= GLOBAL
 local STRINGS 			= _G.STRINGS
 local TILE_SCALE 		= _G.TILE_SCALE
 local HALF_TILE_SCALE 	= TILE_SCALE / 2.0
+local WORLD_TILES = _G.WORLD_TILES or WORLD_TILES
 
 if not _G.TheNet:GetIsServer() then
     return
@@ -158,6 +159,11 @@ if simpleregrowth.spawner_rock2_frequency > 0 then
 	}
 end
 
+	local wanted_tiles = {}
+	for _, spawners in ipairs({ nonwinterspawners, winteronlyspawners }) do
+		for _, spawner in pairs(spawners) do wanted_tiles[spawner.tile] = true end
+	end
+
 	AddPrefabPostInit(STRINGS.NAMES.MIGRATION_PORTAL and "world" or "forest", function(ent)
 		if ent.ismastersim then
 			local worldwidth, worldheight, halfworldwidth, halfworldheight, worldsquarelength, tiles, tickage, segage, ticktime, segtime, lastsegused, maxprefabcount = 0, 0, 0, 0, 0, {}, 0, 0, 0, 0, 0, {}
@@ -195,10 +201,12 @@ end
 						-- `.tilex` was nil -- GetTile(nil, nil) crashed the spawner for the rest of the
 						-- session.
 						local realtile = _G.TheWorld.Map:GetTile(tilex, tiley)
-						if tiles[realtile] == nil then
-							tiles[realtile] = {}
+						if wanted_tiles[realtile] then
+							if tiles[realtile] == nil then
+								tiles[realtile] = {}
+							end
+							table.insert(tiles[realtile], { tilex = tilex, tiley = tiley })
 						end
-						table.insert(tiles[realtile], { tilex = tilex, tiley = tiley })
 						repeat
 
 						table.remove(tiles[tile], idx)
@@ -283,9 +291,8 @@ end
 				for x = 0, worldwidth do
 					for y = 0, worldheight do
 						local tile = _G.TheWorld.Map:GetTile(x, y)
-							if not tiles[tile] then
-								tiles[tile] = {}
-							end
+						if wanted_tiles[tile] then
+							if not tiles[tile] then tiles[tile] = {} end
 							table.insert(tiles[tile], { tilex = x, tiley = y })
 						end
 					end
