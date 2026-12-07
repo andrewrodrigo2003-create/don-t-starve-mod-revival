@@ -296,7 +296,8 @@ end
 							table.insert(tiles[tile], { tilex = x, tiley = y })
 						end
 					end
-					-- print("[Heap of Foods Regrowth]")
+				end
+				-- print("[Heap of Foods Regrowth]")
 					-- print("   ...World: w: "..worldwidth..", h: "..worldheight..", square length: "..worldsquarelength)
 
 					local function load_prefabs(spawners)
