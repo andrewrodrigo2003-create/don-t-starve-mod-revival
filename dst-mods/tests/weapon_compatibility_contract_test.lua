@@ -12,6 +12,20 @@ end
 
 local weapon_source = read("dst-mods/metals_and_reforged/scripts/mod_main.lua")
 
+-- modmain uses a restricted environment; engine globals must be explicit.
+local modmain_source = read("dst-mods/metals_and_reforged/modmain.lua")
+local finished_start = assert(modmain_source:find("local function FinishedWork(owner, data)", 1, true))
+local finished_end = assert(modmain_source:find("\n\tlocal function onequipgold", finished_start, true))
+local finished_work = modmain_source:sub(finished_start, finished_end)
+assert(finished_work:find("GLOBAL.CAMERASHAKE.SIDE", 1, true)
+    and finished_work:find("GLOBAL.TheSim:FindEntities", 1, true)
+    and finished_work:find('GLOBAL.SpawnPrefab("shovel_dirt")', 1, true),
+    "golden shovel callback must use GLOBAL for engine APIs")
+assert(finished_work:find("[^%.%w_]CAMERASHAKE%.SIDE") == nil
+    and finished_work:find("[^%.%w_]TheSim:FindEntities") == nil
+    and finished_work:find("[^%.%w_]SpawnPrefab%(") == nil,
+    "golden shovel callback retains an unqualified engine global")
+
 local required = {
     "function self:SetAltAttack(X, Y, _legacy_projectile, q, a7, a8)",
     "function self:SetIsAltAttacking(aa)",
