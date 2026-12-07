@@ -53,7 +53,7 @@ function M.WrapCastState(state, target_time, get_equipped_item)
         if equip ~= nil and statemem.tm ~= nil and statemem.trgt ~= nil
             and statemem.tm < statemem.trgt then
             local components = equip.components
-            local reticule = components ~= nil and components.reticule_spawner or nil
+            local reticule = components ~= nil and components.mam_reticule_spawner or nil
             if reticule ~= nil and reticule.Interrupt ~= nil then
                 -- A third-party reticule hook must not prevent vanilla state cleanup.
                 -- Preserve the error after onexit so the underlying compatibility
