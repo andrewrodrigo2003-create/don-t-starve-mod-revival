@@ -47,10 +47,10 @@ end
 local function B(e, C, n)
     C:PushEvent(
         "combat_parry",
-        {direction = e:GetAngleToPoint(n), duration = e.components.parryweapon.duration, weapon = e}
+        {direction = e:GetAngleToPoint(n), duration = e.components.mam_parryweapon.duration, weapon = e}
     )
     e.components.rechargeable:Discharge(TUNING.THE_FORGE_ITEM_PACK.BLACKSMITH_EDGE.COOLDOWN)
-    e.components.aoespell:OnSpellCast(C)
+    e.components.mam_aoespell:OnSpellCast(C)
 end
 local function D(e, C)
     e.components.rechargeable:Discharge(TUNING.THE_FORGE_ITEM_PACK.BLACKSMITH_EDGE.COOLDOWN)
@@ -89,24 +89,24 @@ local function F()
         return e
     end
     if legacy_abilities then
-        e:AddComponent("aoespell")
-        e.components.aoespell:SetAOESpell(B)
+        e:AddComponent("mam_aoespell")
+        e.components.mam_aoespell:SetAOESpell(B)
     end
     e:AddComponent("equippable")
     e.components.equippable:SetOnEquip(v)
     e.components.equippable:SetOnUnequip(x)
     if legacy_abilities then
-        e:AddComponent("helmsplitter")
-        e.components.helmsplitter:SetOnHelmSplitFn(E)
-        e.components.helmsplitter.damage = TUNING.THE_FORGE_ITEM_PACK.BLACKSMITH_EDGE.HELMSPLIT_DAMAGE
+        e:AddComponent("mam_helmsplitter")
+        e.components.mam_helmsplitter:SetOnHelmSplitFn(E)
+        e.components.mam_helmsplitter.damage = TUNING.THE_FORGE_ITEM_PACK.BLACKSMITH_EDGE.HELMSPLIT_DAMAGE
     end
     e:AddComponent("inspectable")
     e:AddComponent("inventoryitem")
     e.components.inventoryitem.imagename = "lavaarena_heavyblade"
     if legacy_abilities then
-        e:AddComponent("parryweapon")
-        e.components.parryweapon.duration = TUNING.THE_FORGE_ITEM_PACK.BLACKSMITH_EDGE.PARRY_DURATION
-        e.components.parryweapon:SetOnParryStartFn(D)
+        e:AddComponent("mam_parryweapon")
+        e.components.mam_parryweapon.duration = TUNING.THE_FORGE_ITEM_PACK.BLACKSMITH_EDGE.PARRY_DURATION
+        e.components.mam_parryweapon:SetOnParryStartFn(D)
         e:AddComponent("rechargeable")
         e.components.rechargeable:SetChargeTime(TUNING.THE_FORGE_ITEM_PACK.BLACKSMITH_EDGE.COOLDOWN)
         e.components.rechargeable:SetOnDischargedFn(
@@ -119,8 +119,8 @@ local function F()
                 e.components.aoetargeting:SetEnabled(true)
             end
         )
-        e:AddComponent("reticule_spawner")
-        e.components.reticule_spawner:Setup(unpack(TUNING.THE_FORGE_ITEM_PACK.RET_DATA.blacksmith_edge))
+        e:AddComponent("mam_reticule_spawner")
+        e.components.mam_reticule_spawner:Setup(unpack(TUNING.THE_FORGE_ITEM_PACK.RET_DATA.blacksmith_edge))
     end
     e:AddComponent("weapon")
     e.components.weapon:SetDamage(TUNING.THE_FORGE_ITEM_PACK.BLACKSMITH_EDGE.DAMAGE)
