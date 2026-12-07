@@ -33,11 +33,11 @@ local function r()
         d.IsWorkableAllowed = function(self, s, t)
             return s == ACTIONS.CHOP or s == ACTIONS.DIG and t:HasTag("stump") or s == ACTIONS.MINE
         end
-        d:AddComponent("aoespell")
-        d.components.aoespell:SetAOESpell(l)
-        d:AddComponent("aoeweapon_leap")
-        d.components.aoeweapon_leap:SetStimuli("explosive")
-        d.components.aoeweapon_leap:SetOnLeapFn(n)
+        d:AddComponent("mam_aoespell")
+        d.components.mam_aoespell:SetAOESpell(l)
+        d:AddComponent("mam_aoeweapon_leap")
+        d.components.mam_aoeweapon_leap:SetStimuli("explosive")
+        d.components.mam_aoeweapon_leap:SetOnLeapFn(n)
     end
     d:AddComponent("equippable")
     d.components.equippable:SetOnEquip(c)
@@ -46,8 +46,8 @@ local function r()
     d:AddComponent("inventoryitem")
     d.components.inventoryitem.imagename = "spear_lance"
     if legacy_abilities then
-        d:AddComponent("multithruster")
-        d.components.multithruster.weapon = d
+        d:AddComponent("mam_multithruster")
+        d.components.mam_multithruster.weapon = d
         d:AddComponent("rechargeable")
         d.components.rechargeable:SetChargeTime(TUNING.THE_FORGE_ITEM_PACK.SPIRALSPEAR.COOLDOWN)
         d.components.rechargeable:SetOnDischargedFn(function(d)
@@ -56,8 +56,8 @@ local function r()
         d.components.rechargeable:SetOnChargedFn(function(d)
             d.components.aoetargeting:SetEnabled(true)
         end)
-        d:AddComponent("reticule_spawner")
-        d.components.reticule_spawner:Setup(unpack(TUNING.THE_FORGE_ITEM_PACK.RET_DATA.spiralspear))
+        d:AddComponent("mam_reticule_spawner")
+        d.components.mam_reticule_spawner:Setup(unpack(TUNING.THE_FORGE_ITEM_PACK.RET_DATA.spiralspear))
     end
     d:AddComponent("weapon")
     d.components.weapon:SetDamage(TUNING.THE_FORGE_ITEM_PACK.SPIRALSPEAR.DAMAGE)
