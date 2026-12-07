@@ -9,6 +9,7 @@ Prefab = function(name, fn) captured = { name = name, fn = fn }; return captured
 MakePlacer = function() return {} end
 MakeObstaclePhysics = noop
 MakeSnowCoveredPristine = noop
+MakeSnowCovered = function(inst) inst.snow_covered = true end
 ACTIONS = { HAMMER = "HAMMER" }
 TUNING = { HAUNT_TINY = 0.1 }
 TheWorld = { ismastersim = true }
@@ -134,6 +135,7 @@ current_smelter = {
     ResetSmelter = function(s) s.issmelting = false; return true end,
 }
 local inst = captured.fn()
+check("server smelter installs snow-covered component", inst.snow_covered == true)
 fail_on_second_spawn = true
 inst.components.workable.finish(inst, {})
 check("failed staging keeps furnace alive", not inst.removed)

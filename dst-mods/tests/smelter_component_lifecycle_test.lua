@@ -5,6 +5,17 @@
 -- it does not emulate the DST save system or network transport.
 
 local ROOT = "dst-mods/metals_and_reforged/scripts/"
+
+-- The real prefab must add the server-side snowcovered component after the
+-- client-only pristine setup, matching the pattern used by MAM's rock prefabs.
+local prefab_file = assert(io.open("dst-mods/metals_and_reforged/scripts/prefabs/metal_smelter.lua", "r"))
+local prefab_source = prefab_file:read("*a")
+prefab_file:close()
+local prefab_fn = assert(prefab_source:find("local function fn()", 1, true))
+local server_guard = assert(prefab_source:find("if not TheWorld.ismastersim then", prefab_fn, true))
+local server_snow_cover = assert(prefab_source:find("MakeSnowCovered(inst)", server_guard, true))
+assert(server_snow_cover > server_guard, "server-side smelter must call MakeSnowCovered")
+
 package.path = ROOT .. "?.lua;" .. package.path
 
 local config = {

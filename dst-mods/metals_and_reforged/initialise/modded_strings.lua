@@ -9,6 +9,10 @@ local function L(ptbr, english)
     return use_english and english or ptbr
 end
 
+STRINGS.MAM = STRINGS.MAM or {}
+STRINGS.MAM.SMELTER = STRINGS.MAM.SMELTER or {}
+STRINGS.MAM.SMELTER.SMELTING_COMPLETE = L("A fundição terminou!", "Smelting is complete!")
+
 local ITEMS =
 {
     COPPER_DUST = { "Pó de cobre", "Copper Dust", "Um pó metálico avermelhado.", "A reddish metallic dust." },
