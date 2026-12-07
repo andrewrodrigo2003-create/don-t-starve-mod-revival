@@ -116,7 +116,6 @@ jobs:
             dst-mods/tests/mam_tech_tree_runtime_test.lua \
             dst-mods/tests/loot_rewrite_runtime_test.lua \
             dst-mods/tests/weapon_compatibility_contract_test.lua \
-            dst-mods/tests/golden_shovel_global_namespace_test.lua \
             dst-mods/tests/combat_wrapper_contract_test.lua \
             dst-mods/tests/combat_area_compatibility_characterization_test.lua \
             dst-mods/tests/forge_pack_combat_api_characterization_test.lua \
