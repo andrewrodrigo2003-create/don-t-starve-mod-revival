@@ -16,8 +16,8 @@ function a:CanCast(d, e)
             TheWorld.Map:IsPassableAtPoint(f, g, h) and not TheWorld.Map:IsGroundTargetBlocked(e))
 end
 function a:CastSpell(d, e)
-    if self.inst.components.reticule_spawner ~= nil then
-        self.inst.components.reticule_spawner:Spawn(e)
+    if self.inst.components.mam_reticule_spawner ~= nil then
+        self.inst.components.mam_reticule_spawner:Spawn(e)
     end
     if self.aoe_cast ~= nil then
         self.aoe_cast(self.inst, d, e)

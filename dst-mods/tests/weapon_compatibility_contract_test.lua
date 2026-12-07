@@ -12,6 +12,20 @@ end
 
 local weapon_source = read("dst-mods/metals_and_reforged/scripts/mod_main.lua")
 
+-- modmain uses a restricted environment; engine globals must be explicit.
+local modmain_source = read("dst-mods/metals_and_reforged/modmain.lua")
+local finished_start = assert(modmain_source:find("local function FinishedWork(owner, data)", 1, true))
+local finished_end = assert(modmain_source:find("\n\tlocal function onequipgold", finished_start, true))
+local finished_work = modmain_source:sub(finished_start, finished_end)
+assert(finished_work:find("GLOBAL.CAMERASHAKE.SIDE", 1, true)
+    and finished_work:find("GLOBAL.TheSim:FindEntities", 1, true)
+    and finished_work:find('GLOBAL.SpawnPrefab("shovel_dirt")', 1, true),
+    "golden shovel callback must use GLOBAL for engine APIs")
+assert(finished_work:find("[^%.%w_]CAMERASHAKE%.SIDE") == nil
+    and finished_work:find("[^%.%w_]TheSim:FindEntities") == nil
+    and finished_work:find("[^%.%w_]SpawnPrefab%(") == nil,
+    "golden shovel callback retains an unqualified engine global")
+
 local required = {
     "function self:SetAltAttack(X, Y, _legacy_projectile, q, a7, a8)",
     "function self:SetIsAltAttacking(aa)",
@@ -57,36 +71,73 @@ local forge_contracts = {
     {
         path = "dst-mods/metals_and_reforged/scripts/prefabs/forginghammer.lua",
         required = {
-            "components.aoespell:SetAOESpell",
-            "components.aoeweapon_leap:SetOnLeapFn",
+            "components.mam_aoespell:SetAOESpell",
+            "components.mam_aoeweapon_leap:SetOnLeapFn",
             "components.weapon:SetDamage",
         },
     },
     {
         path = "dst-mods/metals_and_reforged/scripts/prefabs/pithpike.lua",
         required = {
-            "components.aoespell:SetAOESpell",
-            "components.aoeweapon_lunge:SetOnLungeFn",
+            "components.mam_aoespell:SetAOESpell",
+            "components.mam_aoeweapon_lunge:SetOnLungeFn",
             "components.weapon:SetAltAttack",
         },
     },
     {
         path = "dst-mods/metals_and_reforged/scripts/prefabs/spiralspear.lua",
         required = {
-            "components.aoespell:SetAOESpell",
-            "components.aoeweapon_leap:SetOnLeapFn",
+            "components.mam_aoespell:SetAOESpell",
+            "components.mam_aoeweapon_leap:SetOnLeapFn",
             "components.weapon:SetAltAttack",
         },
     },
     {
         path = "dst-mods/metals_and_reforged/scripts/prefabs/blacksmith_edge.lua",
         required = {
-            "components.aoespell:SetAOESpell",
-            "components.parryweapon",
+            "components.mam_aoespell:SetAOESpell",
+            "components.mam_parryweapon",
             "components.weapon:SetDamage",
         },
     },
 }
+
+local namespace_components = {
+    "aoespell", "aoeweapon_leap", "aoeweapon_lunge", "areapicker",
+    "buffable", "helmsplitter", "multithruster", "parryweapon", "reticule_spawner",
+}
+for _, name in ipairs(namespace_components) do
+    local namespaced = assert(io.open("dst-mods/metals_and_reforged/scripts/components/mam_" .. name .. ".lua", "r"),
+        "missing namespaced MAM component: mam_" .. name)
+    namespaced:close()
+    local legacy = io.open("dst-mods/metals_and_reforged/scripts/components/" .. name .. ".lua", "r")
+    assert(legacy == nil, "legacy unnamespaced component remains: " .. name)
+end
+
+local shears_source = read("dst-mods/metals_and_reforged/scripts/prefabs/shears.lua")
+local harvest_source = read("dst-mods/metals_and_reforged/initialise/modded_shearsharvest.lua")
+local mam_main_source = read("dst-mods/metals_and_reforged/scripts/mod_main.lua")
+local stategraph_source = read("dst-mods/metals_and_reforged/scripts/mam/stategraph_wrappers.lua")
+assert(shears_source:find('AddComponent("mam_areapicker")', 1, true)
+    and shears_source:find('AddTag("areapicker")', 1, true),
+    "shears must use mam_areapicker while preserving the vanilla-facing areapicker tag")
+assert(harvest_source:find('"mam_areapicker"', 1, true)
+    and harvest_source:find("components.mam_areapicker", 1, true),
+    "area-pick actions must bind to the namespaced component")
+assert(mam_main_source:find('AddComponent("mam_buffable")', 1, true)
+    and mam_main_source:find("components.mam_buffable", 1, true)
+    and mam_main_source:find("components.mam_reticule_spawner", 1, true),
+    "MAM global wrappers must use namespaced components")
+assert(stategraph_source:find("components.mam_reticule_spawner", 1, true),
+    "cast-state wrapper must use mam_reticule_spawner")
+
+local pithpike_source = read("dst-mods/metals_and_reforged/scripts/prefabs/pithpike.lua")
+local leap_source = read("dst-mods/metals_and_reforged/scripts/prefabs/forginghammer.lua")
+local parry_source = read("dst-mods/metals_and_reforged/scripts/prefabs/blacksmith_edge.lua")
+assert(pithpike_source:find('AddTag("aoeweapon_lunge")', 1, true)
+    and leap_source:find('AddTag("aoeweapon_leap")', 1, true)
+    and parry_source:find('AddTag("parryweapon")', 1, true),
+    "vanilla-facing combat tags must remain unchanged after component namespacing")
 
 for _, contract in ipairs(forge_contracts) do
     local source = read(contract.path)
@@ -109,7 +160,7 @@ local reticule = {
         self.interrupts = self.interrupts + 1
     end,
 }
-local equipped = { components = { reticule_spawner = reticule } }
+local equipped = { components = { mam_reticule_spawner = reticule } }
 local callback_calls = {}
 local cast_state = {
     onenter = function(inst, data, token)
@@ -172,7 +223,7 @@ assert(no_equip_exit_called, "no-equip onexit must still call vanilla cleanup")
 
 -- Completed casts do not interrupt their reticule.
 local completed_reti = { interrupts = 0, Interrupt = function(self) self.interrupts = self.interrupts + 1 end }
-local completed_equip = { components = { reticule_spawner = completed_reti } }
+local completed_equip = { components = { mam_reticule_spawner = completed_reti } }
 local completed_state = { onexit = function() return "done" end }
 stategraph_wrappers.WrapCastState(completed_state, 1, function()
     return completed_equip
@@ -211,7 +262,7 @@ local interrupt_failure_state = {
 }
 local interrupt_failure_equip = {
     components = {
-        reticule_spawner = {
+        mam_reticule_spawner = {
             Interrupt = function()
                 error("simulated reticule interruption failure")
             end,
@@ -354,21 +405,21 @@ local function prefab_environment(enabled, mastersim, durability, foreign_api)
                 component.reticule = {}
                 component.SetEnabled, component.SetRange = setfield("enabled"), setfield("range")
                 component.SetAlwaysValid = setfield("alwaysvalid")
-            elseif name == "aoespell" then
+            elseif name == "mam_aoespell" then
                 component.SetAOESpell = setfield("spell")
                 component.OnSpellCast = setfield("caster")
-            elseif name == "aoeweapon_leap" or name == "aoeweapon_lunge" then
+            elseif name == "mam_aoeweapon_leap" or name == "mam_aoeweapon_lunge" then
                 component.SetStimuli, component.SetWidth = setfield("stimuli"), setfield("width")
                 component.SetOnLeapFn, component.SetOnLungeFn = setfield("onleap"), setfield("onlunge")
             elseif name == "rechargeable" then
                 component.SetChargeTime = setfield("chargetime")
                 component.Discharge = setfield("discharged")
                 component.SetOnDischargedFn, component.SetOnChargedFn = setfield("ondischarged"), setfield("oncharged")
-            elseif name == "reticule_spawner" then
+            elseif name == "mam_reticule_spawner" then
                 component.Setup = function(self, ...) self.setup = { ... } end
-            elseif name == "parryweapon" then
+            elseif name == "mam_parryweapon" then
                 component.SetOnParryStartFn = setfield("onparrystart")
-            elseif name == "helmsplitter" then
+            elseif name == "mam_helmsplitter" then
                 component.SetOnHelmSplitFn = setfield("onhelmsplit")
             elseif name == "finiteuses" then
                 component.consumption = {}
@@ -376,7 +427,7 @@ local function prefab_environment(enabled, mastersim, durability, foreign_api)
                 component.SetOnFinished = setfield("onfinished")
                 function component:SetConsumption(action, amount) self.consumption[action] = amount end
             else
-                assert(name == "inspectable" or name == "inventoryitem" or name == "multithruster",
+                assert(name == "inspectable" or name == "inventoryitem" or name == "mam_multithruster",
                     "unexpected component: " .. name)
             end
             self.components[name] = component
@@ -400,8 +451,8 @@ local prefab_cases = {
     { "blacksmith_edge", "lavaarena_heavyblade", "sword_buster", "swap_sword_buster", "sharp" },
 }
 local ability_components = {
-    "aoetargeting", "aoespell", "aoeweapon_leap", "aoeweapon_lunge", "rechargeable",
-    "reticule_spawner", "parryweapon", "helmsplitter", "multithruster",
+    "aoetargeting", "mam_aoespell", "mam_aoeweapon_leap", "mam_aoeweapon_lunge", "rechargeable",
+    "mam_reticule_spawner", "mam_parryweapon", "mam_helmsplitter", "mam_multithruster",
 }
 local prefab_passed, prefab_failures = 0, {}
 for _, mode in ipairs({ { enabled = false }, { enabled = true }, { enabled = false, foreign = true } }) do
@@ -471,24 +522,24 @@ for _, mode in ipairs({ { enabled = false }, { enabled = true }, { enabled = fal
                             assert(inst.components.aoetargeting.enabled == false)
                             charge.oncharged(inst)
                             assert(inst.components.aoetargeting.enabled == true)
-                            assert(type(inst.components.aoespell.spell) == "function", "opt-in spell lost")
+                            assert(type(inst.components.mam_aoespell.spell) == "function", "opt-in spell lost")
                             function owner:PushEvent(event, payload) self.event, self.payload = event, payload end
                             local position = {}
                             if data[6] then
-                                inst.components.aoespell.spell(inst, owner, position)
+                                inst.components.mam_aoespell.spell(inst, owner, position)
                                 assert(owner.event == data[6] and owner.payload.targetpos == position
                                     and owner.payload.weapon == inst, "opt-in cast event changed")
                                 assert(inst.components.weapon.altdamage == tuning.ALT_DAMAGE, "alternate damage changed")
                             else
-                                assert(inst.components.parryweapon.duration == tuning.PARRY_DURATION)
-                                assert(inst.components.helmsplitter.damage == tuning.HELMSPLIT_DAMAGE)
+                                assert(inst.components.mam_parryweapon.duration == tuning.PARRY_DURATION)
+                                assert(inst.components.mam_helmsplitter.damage == tuning.HELMSPLIT_DAMAGE)
                                 function inst:GetAngleToPoint(point) assert(point == position) return 90 end
-                                inst.components.aoespell.spell(inst, owner, position)
+                                inst.components.mam_aoespell.spell(inst, owner, position)
                                 assert(owner.event == "combat_parry" and owner.payload.direction == 90
                                     and owner.payload.duration == tuning.PARRY_DURATION
                                     and owner.payload.weapon == inst, "opt-in parry event changed")
                                 assert(charge.discharged == tuning.COOLDOWN
-                                    and inst.components.aoespell.caster == owner, "parry cooldown/cast notification lost")
+                                    and inst.components.mam_aoespell.caster == owner, "parry cooldown/cast notification lost")
                             end
                         end
                     else

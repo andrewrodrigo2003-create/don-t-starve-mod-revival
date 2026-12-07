@@ -41,8 +41,8 @@ AddPlayerPostInit(
         if l.components.health ~= nil then
             l.components.health.hasmaxhpbuff = false
         end
-        if not l.components.buffable then
-            l:AddComponent("buffable")
+        if not l.components.mam_buffable then
+            l:AddComponent("mam_buffable")
         end
     end
 )
@@ -555,13 +555,13 @@ AddComponentPostInit(
             end
         end
         function self:AddBuffsTo(ad)
-            if ad and ad.components.buffable then
-                ad.components.buffable:AddBuff(self.inst.prefab, self.uniquebuffs)
+            if ad and ad.components.mam_buffable then
+                ad.components.mam_buffable:AddBuff(self.inst.prefab, self.uniquebuffs)
             end
         end
         function self:RemoveBuffsFrom(ad)
-            if ad and ad.components.buffable then
-                ad.components.buffable:RemoveBuff(self.inst.prefab)
+            if ad and ad.components.mam_buffable then
+                ad.components.mam_buffable:RemoveBuff(self.inst.prefab)
             end
         end
         function self:AddUniqueBuff(ae)
@@ -631,7 +631,7 @@ AddComponentPostInit(
     function(self)
         self.owner = nil
         local function refresh_cooldown_buff()
-            local buffable = self.owner ~= nil and self.owner.components.buffable or nil
+            local buffable = self.owner ~= nil and self.owner.components.mam_buffable or nil
             if buffable ~= nil then
                 self:SetChargeTimeMod(self.inst, self.inst.prefab, buffable:GetBuffData("cooldown_mult"))
             else
@@ -803,8 +803,8 @@ for au, av in pairs(at) do
                 if not l.sg.statemem.equip then
                     return
                 end
-                if l.sg.statemem.tm < l.sg.statemem.trgt and l.sg.statemem.equip.components.reticule_spawner then
-                    l.sg.statemem.equip.components.reticule_spawner:Interrupt()
+                if l.sg.statemem.tm < l.sg.statemem.trgt and l.sg.statemem.equip.components.mam_reticule_spawner then
+                    l.sg.statemem.equip.components.mam_reticule_spawner:Interrupt()
                 end
                 ax(l)
             end

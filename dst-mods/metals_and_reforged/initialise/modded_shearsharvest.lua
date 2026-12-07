@@ -70,8 +70,8 @@ end
 
 local AREAPICK = AddAction("AREAPICK", STRINGS.ACTIONS.AREAPICK, function(act)
 	local equip = act.invobject or act.doer.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-	if act.doer ~= nil and act.target ~= nil and equip ~= nil and equip.components.areapicker ~= nil then
-		equip.components.areapicker:Pick(act.doer, act.target)
+	if act.doer ~= nil and act.target ~= nil and equip ~= nil and equip.components.mam_areapicker ~= nil then
+		equip.components.mam_areapicker:Pick(act.doer, act.target)
 		return true
 	end
 end)
@@ -82,13 +82,13 @@ AREAPICK.rangecheckfn = DefaultRangeCheck
 AREAPICK.extra_arrive_dist = ExtraPickupRange
 AREAPICK.mount_valid = true
 
-AddComponentAction("USEITEM", "areapicker", function(inst, doer, target, actions, right)
+AddComponentAction("USEITEM", "mam_areapicker", function(inst, doer, target, actions, right)
 	if inst:HasTag("areapicker") and (target:HasTag("plant") and target:HasTag("pickable") or TargetHasTag(target)) then
 		table.insert(actions, AREAPICK)
 	end
 end)
 
-AddComponentAction("EQUIPPED", "areapicker", function(inst, doer, target, actions)
+AddComponentAction("EQUIPPED", "mam_areapicker", function(inst, doer, target, actions)
 	if inst:HasTag("areapicker") and (target:HasTag("plant") and target:HasTag("pickable") or TargetHasTag(target)) then
 		table.insert(actions, AREAPICK)
 	end
@@ -102,7 +102,7 @@ AddStategraphActionHandler("wilson_client", ActionHandler(AREAPICK, "shearsharve
 for k, v in pairs({"shears"}) do
 	AddPrefabPostInit(v, function(inst)
 		if not GLOBAL.TheWorld.ismastersim then return end
-		inst.components.areapicker:SetPicker(PICKER_TAG)
+		inst.components.mam_areapicker:SetPicker(PICKER_TAG)
 	end)
 end
 

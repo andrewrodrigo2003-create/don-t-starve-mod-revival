@@ -87,12 +87,12 @@ local function F()
         e.AllowWorkable = function(self, G, H)
             return G == ACTIONS.MINE
         end
-        e:AddComponent("aoespell")
-        e.components.aoespell:SetAOESpell(z)
-        e:AddComponent("aoeweapon_lunge")
-        e.components.aoeweapon_lunge:SetWidth(TUNING.THE_FORGE_ITEM_PACK.PITHPIKE.ALT_WIDTH)
-        e.components.aoeweapon_lunge:SetStimuli("explosive")
-        e.components.aoeweapon_lunge:SetOnLungeFn(E)
+        e:AddComponent("mam_aoespell")
+        e.components.mam_aoespell:SetAOESpell(z)
+        e:AddComponent("mam_aoeweapon_lunge")
+        e.components.mam_aoeweapon_lunge:SetWidth(TUNING.THE_FORGE_ITEM_PACK.PITHPIKE.ALT_WIDTH)
+        e.components.mam_aoeweapon_lunge:SetStimuli("explosive")
+        e.components.mam_aoeweapon_lunge:SetOnLungeFn(E)
     end
     e:AddComponent("equippable")
     e.components.equippable:SetOnEquip(d)
