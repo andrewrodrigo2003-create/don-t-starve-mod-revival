@@ -129,14 +129,13 @@ local function check(name, condition)
     passed = passed + 1
 end
 
-check("server smelter installs snow-covered component", inst.snow_covered == true)
-
 -- Failed staging must preserve the full ready output and the machine.
 current_smelter = {
     issmelting = false, canharvest = true, product = "copper_ingot", batch = 45,
     ResetSmelter = function(s) s.issmelting = false; return true end,
 }
 local inst = captured.fn()
+check("server smelter installs snow-covered component", inst.snow_covered == true)
 fail_on_second_spawn = true
 inst.components.workable.finish(inst, {})
 check("failed staging keeps furnace alive", not inst.removed)
