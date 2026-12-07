@@ -88,6 +88,43 @@ local forge_contracts = {
     },
 }
 
+local namespace_components = {
+    "aoespell", "aoeweapon_leap", "aoeweapon_lunge", "areapicker",
+    "buffable", "helmsplitter", "multithruster", "parryweapon", "reticule_spawner",
+}
+for _, name in ipairs(namespace_components) do
+    local namespaced = assert(io.open("dst-mods/metals_and_reforged/scripts/components/mam_" .. name .. ".lua", "r"),
+        "missing namespaced MAM component: mam_" .. name)
+    namespaced:close()
+    local legacy = io.open("dst-mods/metals_and_reforged/scripts/components/" .. name .. ".lua", "r")
+    assert(legacy == nil, "legacy unnamespaced component remains: " .. name)
+end
+
+local shears_source = read("dst-mods/metals_and_reforged/scripts/prefabs/shears.lua")
+local harvest_source = read("dst-mods/metals_and_reforged/initialise/modded_shearsharvest.lua")
+local mam_main_source = read("dst-mods/metals_and_reforged/scripts/mod_main.lua")
+local stategraph_source = read("dst-mods/metals_and_reforged/scripts/mam/stategraph_wrappers.lua")
+assert(shears_source:find('AddComponent("mam_areapicker")', 1, true)
+    and shears_source:find('AddTag("areapicker")', 1, true),
+    "shears must use mam_areapicker while preserving the vanilla-facing areapicker tag")
+assert(harvest_source:find('"mam_areapicker"', 1, true)
+    and harvest_source:find("components.mam_areapicker", 1, true),
+    "area-pick actions must bind to the namespaced component")
+assert(mam_main_source:find('AddComponent("mam_buffable")', 1, true)
+    and mam_main_source:find("components.mam_buffable", 1, true)
+    and mam_main_source:find("components.mam_reticule_spawner", 1, true),
+    "MAM global wrappers must use namespaced components")
+assert(stategraph_source:find("components.mam_reticule_spawner", 1, true),
+    "cast-state wrapper must use mam_reticule_spawner")
+
+local pithpike_source = read("dst-mods/metals_and_reforged/scripts/prefabs/pithpike.lua")
+local leap_source = read("dst-mods/metals_and_reforged/scripts/prefabs/forginghammer.lua")
+local parry_source = read("dst-mods/metals_and_reforged/scripts/prefabs/blacksmith_edge.lua")
+assert(pithpike_source:find('AddTag("aoeweapon_lunge")', 1, true)
+    and leap_source:find('AddTag("aoeweapon_leap")', 1, true)
+    and parry_source:find('AddTag("parryweapon")', 1, true),
+    "vanilla-facing combat tags must remain unchanged after component namespacing")
+
 for _, contract in ipairs(forge_contracts) do
     local source = read(contract.path)
     for _, fragment in ipairs(contract.required) do
