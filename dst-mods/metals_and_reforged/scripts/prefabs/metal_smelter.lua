@@ -13,7 +13,6 @@ local prefabs =
 }
 
 local MAMContainerSettings = require("mam/container_settings")
-local MAMConfig = require("mam/config")
 
 local function onmamplandirty(inst)
     local container = inst.replica ~= nil and inst.replica.container or nil
@@ -186,7 +185,7 @@ local function onbuilt(inst)
     end
 end
 
-local function say_to_nearest_player(inst, ptbr, english)
+local function say_to_nearest_player(inst, message)
     if not TheWorld.ismastersim then
         return
     end
@@ -208,7 +207,7 @@ local function say_to_nearest_player(inst, ptbr, english)
 
     if nearest ~= nil then
         nearest.components.talker:Say(
-            MAMConfig.get("mam_language", "ptbr") == "en" and english or ptbr
+            message
         )
     end
 end
@@ -217,7 +216,7 @@ local function smeltdone(inst)
 	local product = inst.components.smelter.product
 
 	if not inst:HasTag("burnt") then
-        say_to_nearest_player(inst, "A fundição terminou!", "Smelting is complete!")
+        say_to_nearest_player(inst, GLOBAL.STRINGS.MAM.SMELTER.SMELTING_COMPLETE)
 		inst.AnimState:PlayAnimation("smelting_pst")
 		inst.AnimState:PushAnimation("idle_full")
 		inst.SoundEmitter:KillSound("snd")
@@ -364,6 +363,7 @@ local function fn()
 	inst.components.container.onclosefn = onclose
 	
     inst:AddComponent("inspectable")
+    MakeSnowCovered(inst)
 	
 	inst:AddComponent("playerprox")
     inst.components.playerprox:SetDist(3,5)
