@@ -517,15 +517,15 @@ AddPrefabPostInit("goldenshovel", function(inst)
 
 	local function FinishedWork(owner, data)
 		local x, y, z = owner.Transform:GetWorldPosition()
-		owner:ShakeCamera(CAMERASHAKE.SIDE, 1, 0.02, 0.25)
+		owner:ShakeCamera(GLOBAL.CAMERASHAKE.SIDE, 1, 0.02, 0.25)
 		owner.SoundEmitter:PlaySound("hookline_2/creatures/boss/crabking/ice_attack", nil, 0.5)
-		local ents = TheSim:FindEntities(x, y, z, 6, DIG_TAGS, DIG_NOT_TAGS)
+		local ents = GLOBAL.TheSim:FindEntities(x, y, z, 6, DIG_TAGS, DIG_NOT_TAGS)
 		for k, v in pairs(ents) do
 			if (v.prefab == data.target.prefab or v:HasTag("stump") and data.target:HasTag("stump")) and v.components.workable and
 				v.components.workable:CanBeWorked() and
 				v.components.workable:GetWorkAction() == ACTIONS.DIG then
 				v.components.workable:WorkedBy(owner, 1)
-				SpawnPrefab("shovel_dirt").Transform:SetPosition(v.Transform:GetWorldPosition())
+				GLOBAL.SpawnPrefab("shovel_dirt").Transform:SetPosition(v.Transform:GetWorldPosition())
 			end
 		end
 	end
