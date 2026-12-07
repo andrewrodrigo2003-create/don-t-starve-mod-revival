@@ -45,6 +45,15 @@ assert(pt.CHARACTERS.WENDY.DESCRIBE.FORKSTICK == "Quem o forjou já se foi há m
 assert(pt.RECIPE_DESC.FORGINGHAMMER == "Martelo de Forja do evento The Forge, temporada 1.")
 assert(pt.CURSED_PIGGY_TALK_FIGHT[1] == "VOU MATAR AGORA!")
 
+local smelter_source_file = assert(io.open("dst-mods/metals_and_reforged/scripts/prefabs/metal_smelter.lua", "r"))
+local smelter_source = smelter_source_file:read("*a")
+smelter_source_file:close()
+assert(smelter_source:find("GLOBAL.STRINGS.MAM.SMELTER.SMELTING_COMPLETE", 1, true),
+    "smelter completion speech must use centralized MAM localization")
+assert(smelter_source:find("A fundição terminou!", 1, true) == nil
+    and smelter_source:find("Smelting is complete!", 1, true) == nil,
+    "smelter completion speech must not hardcode locale text")
+
 local en = load_locale("en")
 assert(en.NAMES.COPPER_DUST == "Copper Dust")
 assert(en.NAMES.DST_WILLOWDOLL == "Willow Doll")
