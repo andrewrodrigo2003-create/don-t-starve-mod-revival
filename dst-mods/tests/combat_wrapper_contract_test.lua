@@ -245,7 +245,7 @@ end)
 local function new_equippable()
     local owner = { components = {} }
     local trace = {}
-    owner.components.buffable = {
+    owner.components.mam_buffable = {
         AddBuff = function(_, key, buffs)
             assert(key == "equipment" and buffs.cooldown_mult == -0.25)
             trace.buffed = true
@@ -423,7 +423,7 @@ scenario("rechargeable accepts an owner without the MAM buff component", functio
 end)
 scenario("rechargeable preserves player cooldown modifiers and cleanup", function()
     local component, item = new_rechargeable()
-    local owner = { components = { buffable = { GetBuffData = function(_, key)
+    local owner = { components = { mam_buffable = { GetBuffData = function(_, key)
         assert(key == "cooldown_mult")
         return -0.25
     end } } }
@@ -437,7 +437,7 @@ scenario("rechargeable preserves player cooldown modifiers and cleanup", functio
 end)
 scenario("equip does not take ownership of vanilla recharge scheduling", function()
     local component, item = new_rechargeable()
-    local owner = { components = { buffable = { GetBuffData = function() return 0 end } } }
+    local owner = { components = { mam_buffable = { GetBuffData = function() return 0 end } } }
     item:PushEvent("equipped", { owner = owner })
     assert(item.starts == 0 and component.updating == false)
     component.updating = true
@@ -449,7 +449,7 @@ scenario("owner equipment events refresh the aggregate cooldown modifier", funct
     local component, item = new_rechargeable()
     local owner = new_event_entity("player")
     local bonus = 0
-    owner.components.buffable = { GetBuffData = function() return bonus end }
+    owner.components.mam_buffable = { GetBuffData = function() return bonus end }
     item:PushEvent("equipped", { owner = owner })
     owner:PushEvent("equip", { item = item, eslot = "hands" })
     local hat = new_event_entity("cooldown_hat")
@@ -468,8 +468,8 @@ scenario("moving rechargeable equipment detaches the previous owner listeners", 
     local component, item = new_rechargeable()
     local first_owner = new_event_entity("first_player")
     local second_owner = new_event_entity("second_player")
-    first_owner.components.buffable = { GetBuffData = function() return -0.25 end }
-    second_owner.components.buffable = { GetBuffData = function() return -0.10 end }
+    first_owner.components.mam_buffable = { GetBuffData = function() return -0.25 end }
+    second_owner.components.mam_buffable = { GetBuffData = function() return -0.10 end }
     item:PushEvent("equipped", { owner = first_owner })
     assert(first_owner.listeners.equip ~= nil and first_owner.listeners.unequip ~= nil)
     item:PushEvent("unequipped", { owner = first_owner })
@@ -489,7 +489,7 @@ scenario("multiple rechargeable items keep independent owner subscriptions", fun
     local second, second_item = new_rechargeable()
     local owner = new_event_entity("player")
     local bonus = -0.25
-    owner.components.buffable = { GetBuffData = function() return bonus end }
+    owner.components.mam_buffable = { GetBuffData = function() return bonus end }
     first_item:PushEvent("equipped", { owner = owner })
     second_item:PushEvent("equipped", { owner = owner })
     bonus = -0.10
