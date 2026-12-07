@@ -73,8 +73,8 @@ local function fn()
     inst.components.equippable:SetOnEquip(onequip)
     inst.components.equippable:SetOnUnequip(onunequip)
 
-	inst:AddComponent("areapicker")
-	inst.components.areapicker:SetRadius(4)
+	inst:AddComponent("mam_areapicker")
+	inst.components.mam_areapicker:SetRadius(4)
 
     MakeHauntableLaunch(inst) 
 
