@@ -536,7 +536,7 @@ AddPrefabPostInit("goldenshovel", function(inst)
 				v.components.workable:CanBeWorked() and
 				v.components.workable:GetWorkAction() == ACTIONS.DIG then
 				v.components.workable:WorkedBy(owner, 1)
-				SpawnPrefab("shovel_dirt").Transform:SetPosition(v.Transform:GetWorldPosition())
+				GLOBAL.SpawnPrefab("shovel_dirt").Transform:SetPosition(v.Transform:GetWorldPosition())
 			end
 		end
 	end
