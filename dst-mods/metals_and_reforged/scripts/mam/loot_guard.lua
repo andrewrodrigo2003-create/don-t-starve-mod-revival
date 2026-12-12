@@ -55,7 +55,10 @@ end
 --- Consultado tarde, na construcao da entidade: todos os modmain ja rodaram, qualquer
 --- que seja a ordem de carga. Sem UM, devolve false e nada muda.
 function M.HasUncompromising()
-    return GLOBAL.UMCommonFns ~= nil
+    -- rawget: indexar GLOBAL.UMCommonFns sem UM dispara strict.lua
+    -- ("variable 'UMCommonFns' is not declared") e derruba o mod no
+    -- simpostinit; rawget devolve nil sem passar pelo __index estrito.
+    return rawget(GLOBAL, "UMCommonFns") ~= nil
 end
 
 --- Opcional: teto de 1.0 na probabilidade AGREGADA por item e por fonte.

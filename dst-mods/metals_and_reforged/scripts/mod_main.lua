@@ -166,12 +166,12 @@ AddComponentPostInit(
         end
         local old_calc_damage = self.CalcDamage
         function self:CalcDamage(A, z, B)
-            if A:HasTag("alwaysblock") then
+            if A ~= nil and A.HasTag ~= nil and A:HasTag("alwaysblock") then
                 return 0
             end
-            local D = z ~= nil and z.components.weapon.damage or self.defaultdamage
+            local D = (z ~= nil and z.components ~= nil and z.components.weapon ~= nil and z.components.weapon.damage) or self.defaultdamage
             local original_damage = D
-            local is_alt = z ~= nil and z.components.weapon:CanAltAttack()
+            local is_alt = z ~= nil and z.components ~= nil and z.components.weapon ~= nil and z.components.weapon:CanAltAttack()
             local C, spdamage
             if is_alt and type(D) == "function" then
                 C, spdamage, D = MAMCombatWrapperHelpers.CalcDamageWithBase(self, A, z, B, old_calc_damage)
@@ -434,8 +434,8 @@ AddComponentPostInit(
         function self:AddHealthBuff(s, v)
             if not self:HasHealthBuff(s) then
                 self.buffs[s] = v
-                self.maxhealth = self.maxhealth + self:GetHealthBuff()
-                self.currenthealth = self.currenthealth + self:GetHealthBuff()
+                self.maxhealth = self.maxhealth + v
+                self.currenthealth = self.currenthealth + v
             end
         end
         function self:RemoveHealthBuff(s)
@@ -461,8 +461,10 @@ AddComponentPostInit(
         end
         function self:AddHealthBuff(s, v)
             if not self:HasHealthBuff(s) then
-                local ad = self.inst.components.inventoryitem.owner
-                if ad.components.health then
+                self.healthbuffs[s] = v
+                local ad = self.inst.components.inventoryitem ~= nil
+                    and self.inst.components.inventoryitem.owner or nil
+                if ad ~= nil and ad.components ~= nil and ad.components.health ~= nil then
                     ad.components.health:AddHealthBuff(s, v)
                 end
             end
@@ -470,8 +472,9 @@ AddComponentPostInit(
         function self:RemoveHealthBuff(s)
             if self:HasHealthBuff(s) then
                 self.healthbuffs[s] = nil
-                local ad = self.inst.components.inventoryitem.owner
-                if ad.components.health then
+                local ad = self.inst.components.inventoryitem ~= nil
+                    and self.inst.components.inventoryitem.owner or nil
+                if ad ~= nil and ad.components ~= nil and ad.components.health ~= nil then
                     ad.components.health:RemoveHealthBuff(s)
                 end
             end
@@ -723,46 +726,6 @@ local function al(l, am)
         l.sg.statemem.projectilesound = "dontstarve/common/lava_arena/" .. an[am.prefab]
     end
 end
-AddStategraphPostInit(
-    "wilson",
-    function(self)
-        local ao = self.states.attack.onenter
-        self.states.attack.onenter = function(l)
-            local am = l.components.inventory:GetEquippedItem(c.HANDS)
-            if am then
-                al(l, am)
-            end
-            ao(l)
-        end
-        local ap = self.actionhandlers[g.CASTAOE].deststate
-        self.actionhandlers[g.CASTAOE].deststate = function(l, aq)
-            if aq.invobject:HasTag("parry") then
-                return "parry_pre"
-            end
-            return ap(l, aq)
-        end
-    end
-)
-AddStategraphPostInit(
-    "wilson_client",
-    function(self)
-        local ao = self.states.attack.onenter
-        self.states.attack.onenter = function(l)
-            local am = l.replica.inventory:GetEquippedItem(c.HANDS)
-            if am then
-                al(l, am)
-            end
-            ao(l)
-        end
-        local ap = self.actionhandlers[g.CASTAOE].deststate
-        self.actionhandlers[g.CASTAOE].deststate = function(l, aq)
-            if aq.invobject:HasTag("parry") then
-                return "parry_pre"
-            end
-            return ap(l, aq)
-        end
-    end
-)
 AddComponentPostInit(
     "debuffable",
     function(self)
@@ -782,39 +745,6 @@ AddComponentPostInit(
         end
     end
 )
-local at = {book = 25 * b, castspell = 53 * b}
-local ab = function(...)
-end
-for au, av in pairs(at) do
-    AddStategraphPostInit(
-        "wilson",
-        function(self)
-            local aw, ax, ay =
-                self.states[au].onenter or ab,
-                self.states[au].onexit or ab,
-                self.states[au].onupdate or ab
-            self.states[au].onenter = function(l)
-                l.sg.statemem.tm = 0
-                l.sg.statemem.trgt = av
-                l.sg.statemem.equip = l.components.inventory:GetEquippedItem(c.HANDS)
-                aw(l)
-            end
-            self.states[au].onexit = function(l)
-                if not l.sg.statemem.equip then
-                    return
-                end
-                if l.sg.statemem.tm < l.sg.statemem.trgt and l.sg.statemem.equip.components.reticule_spawner then
-                    l.sg.statemem.equip.components.reticule_spawner:Interrupt()
-                end
-                ax(l)
-            end
-            self.states[au].onupdate = function(l, az)
-                l.sg.statemem.tm = l.sg.statemem.tm + az
-                ay(l)
-            end
-        end
-    )
-end
 AddStategraphPostInit(
     "wilson",
     function(self)

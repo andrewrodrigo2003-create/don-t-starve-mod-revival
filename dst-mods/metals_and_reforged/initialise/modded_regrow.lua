@@ -40,10 +40,13 @@ simpleregrowth = {
 				if ent.simpleregrowth.add_prefabcountonground then
 					ent.simpleregrowth.add_prefabcountonground:Cancel()
 				end
-				ent.simpleregrowth.add_prefabcountonground = ent:DoTaskInTime(0, function()
-					prefabcountonground[prefab] = prefabcountonground[prefab] + 1
-					ent.simpleregrowth.add_prefabcountonground = nil
-				end)
+				-- C-17: drop repetido sem pickup nao pode inflar o contador.
+				if not ent.simpleregrowth.onground then
+					ent.simpleregrowth.add_prefabcountonground = ent:DoTaskInTime(0, function()
+						prefabcountonground[prefab] = prefabcountonground[prefab] + 1
+						ent.simpleregrowth.add_prefabcountonground = nil
+					end)
+				end
 				ent.simpleregrowth.onground = true
 				ent.simpleregrowth.playerowned = true
 			end)
@@ -177,10 +180,12 @@ end
 					-- comparison below, and there would be nothing to keep the density sane anyway.
 					return
 				end
-				if amount == 0 or count + amount >= cap or not tiles[tile] or #tiles[tile] <= 1 then
+				if amount == 0 or count >= cap or not tiles[tile] or #tiles[tile] <= 1 then
 					return
 				end
 
+				-- C-17: completar parcialmente ate o teto em vez de bloquear tudo.
+				amount = math.min(amount, cap - count)
 				local spawned = 0
 				while spawned < amount do
 					local idx = math.random(#tiles[tile])
@@ -220,12 +225,17 @@ end
 					-- `spawned_inst`, not `ent`: the outer `ent` is the world entity this closure lives on,
 					-- and shadowing it here made the function unreadable (and would break any later code
 					-- that needs the world).
-					local spawned_inst = _G.SpawnPrefab(prefab)
-					if spawned_inst ~= nil then
-						spawned_inst.Transform:SetPosition(point:Get())
-						spawned = spawned + 1
+					-- C-17: nao spawnar em ponto impassavel (agua/void).
+					if _G.TheWorld.Map:IsPassableAtPoint(point:Get()) then
+						local spawned_inst = _G.SpawnPrefab(prefab)
+						if spawned_inst ~= nil then
+							spawned_inst.Transform:SetPosition(point:Get())
+							spawned = spawned + 1
+						else
+							break
+						end
 					else
-						break
+						spawned = spawned + 1 -- consome a tentativa; proximo seg tenta de novo
 					end
 				end
 
