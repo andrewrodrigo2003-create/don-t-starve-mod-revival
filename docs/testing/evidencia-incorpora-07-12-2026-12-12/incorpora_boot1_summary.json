@@ -1,0 +1,9 @@
+{
+  "label": "incorpora_boot1",
+  "mam_dir": "/home/hatch/workspace/mam-branches/repo-incorpora/dst-mods/metals_and_reforged",
+  "ready": true,
+  "crashed_boot": false,
+  "rc": 0,
+  "done": true,
+  "lua_errors": 0
+}
