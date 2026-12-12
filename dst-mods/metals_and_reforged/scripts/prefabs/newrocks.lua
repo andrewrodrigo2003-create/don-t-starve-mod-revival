@@ -188,7 +188,7 @@ if MAMConfig.on("mam_extra_drops")
             {'flint',       0.30},
             {'copper_dust', 0.80},
         	{'copper_dust', 0.50},
-        	{'gold_ore', 	0.05},
+        	{'goldnugget', 	0.05},
         	{'copper_ore',  0.50},
         	{'copper_ore', 	0.25},
         }, "stalagmites")

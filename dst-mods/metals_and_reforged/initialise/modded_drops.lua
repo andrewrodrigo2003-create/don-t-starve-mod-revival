@@ -104,7 +104,7 @@ MAMLootGuard.Declare("stalagmite_tall_low", "stalagmites", {
     { "gold_dust",   1.00 },
     { "copper_dust", 0.80 },
     { "copper_dust", 0.50 },
-    { "gold_ore",    0.05 },
+    { "goldnugget",    0.05 },
     { "copper_ore",  0.50 },
     { "copper_ore",  0.25 },
 })

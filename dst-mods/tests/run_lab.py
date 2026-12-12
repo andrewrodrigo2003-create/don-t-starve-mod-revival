@@ -33,6 +33,7 @@ LUA_TESTS = tuple("dst-mods/tests/" + name + ".lua" for name in (
     "simulator_bootstrap_test", "simulator_container_test", "simulator_network_test",
     "simulator_event_contract_test",
     "modded_regrow_save_reference_test", "modded_regrow_counter_race_test",
+    "modded_regrow_wanted_tiles_test",
     "minimap_return_arity_test",
 )) + (MOD + "/tests/mam_config_test.lua",)
 PYTHON_TESTS = (
