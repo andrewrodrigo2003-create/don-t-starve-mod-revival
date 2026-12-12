@@ -1,0 +1,8 @@
+MAM297_LAND=true
+MAM297_SMELTER_SETUP=1
+MAM297_SMELTER_UPDATE ok=true err=nil canharvest=true
+[ModXpector] pronto 6.2.0-dev test_mode=true
+MAM297_SHOVEL_EQUIPPED=true
+MAM297_STUMP=true
+MAM297_SHOVEL_WORKING ok=false err=[string "../mods/metals_and_reforged/modmain.lua"]:520: attempt to index global 'CAMERASHAKE' (a nil value)
+MAM297_DONE=1

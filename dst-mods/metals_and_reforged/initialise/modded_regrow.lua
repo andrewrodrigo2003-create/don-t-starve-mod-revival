@@ -15,51 +15,93 @@ simpleregrowth = {
 }
 
 	local prefabcountonground, nonwinterspawners, winteronlyspawners = {}, {}, {}
+	-- Tentativas de spawn x spawns reais, separados: ponto impassavel consome
+	-- tentativa mas nao e spawn; misturar os dois inflava o resultado.
+	local regrowthstats = {}
+	simpleregrowth.spawn_stats = regrowthstats
+	-- Referencia somente-leitura para diagnostico/teste do contador.
+	simpleregrowth.prefab_count_on_ground = prefabcountonground
 
 	local function AddPrefabTracker(prefab, add_counter)
 		prefabcountonground[prefab] = 0
 		AddPrefabPostInit(prefab, function(ent)
 			ent.simpleregrowth = {}
 			if add_counter then
-				ent.simpleregrowth.add_prefabcountonground = ent:DoTaskInTime(0, function()
-				if not ent.components.inventoryitem or not ent.components.inventoryitem.owner then
-					prefabcountonground[prefab] = prefabcountonground[prefab] + 1
-					ent.simpleregrowth.onground = true
+			-- Contabilizacao: `onground` = estado logico, `counted` = incremento
+			-- ja aplicado, tarefa pendente = incremento agendado. Um segundo
+			-- ondropped NUNCA cancela a tarefa pendente: cancelar perdia o
+			-- incremento (onground ja true impedia reagendar). Pickup antes da
+			-- tarefa cancela o pendente sem decrementar o que nunca somou.
+			local function schedule_count()
+				local state = ent.simpleregrowth
+				if state == nil or state.counted or state.add_prefabcountonground ~= nil then
+					return
 				end
-				ent.simpleregrowth.add_prefabcountonground = nil
+				state.add_prefabcountonground = ent:DoTaskInTime(0, function()
+					state.add_prefabcountonground = nil
+					if ent.simpleregrowth == state and state.onground and not state.counted then
+						prefabcountonground[prefab] = prefabcountonground[prefab] + 1
+						state.counted = true
+					end
+				end)
+			end
+
+			ent.simpleregrowth.add_prefabcountonground = ent:DoTaskInTime(0, function()
+				local state = ent.simpleregrowth
+				if state ~= nil then
+					state.add_prefabcountonground = nil
+					if not ent.components.inventoryitem or not ent.components.inventoryitem.owner then
+						state.onground = true
+						if not state.counted then
+							prefabcountonground[prefab] = prefabcountonground[prefab] + 1
+							state.counted = true
+						end
+					end
+				end
 			end)
 
 			ent:ListenForEvent("onremove", function()
-				if ent.simpleregrowth.onground then
-					prefabcountonground[prefab] = prefabcountonground[prefab] - 1
+				local state = ent.simpleregrowth
+				if state ~= nil then
+					if state.add_prefabcountonground ~= nil then
+						state.add_prefabcountonground:Cancel()
+						state.add_prefabcountonground = nil
+					end
+					if state.counted then
+						prefabcountonground[prefab] = prefabcountonground[prefab] - 1
+						state.counted = nil
+					end
 				end
 				ent.simpleregrowth = nil
 			end)
 
 			ent:ListenForEvent("ondropped", function()
-				if ent.simpleregrowth.add_prefabcountonground then
-					ent.simpleregrowth.add_prefabcountonground:Cancel()
+				local state = ent.simpleregrowth
+				if state == nil then
+					return
 				end
-				-- C-17: drop repetido sem pickup nao pode inflar o contador.
-				if not ent.simpleregrowth.onground then
-					ent.simpleregrowth.add_prefabcountonground = ent:DoTaskInTime(0, function()
-						prefabcountonground[prefab] = prefabcountonground[prefab] + 1
-						ent.simpleregrowth.add_prefabcountonground = nil
-					end)
-				end
-				ent.simpleregrowth.onground = true
-				ent.simpleregrowth.playerowned = true
+				-- C-17: drop repetido sem pickup nao pode inflar o contador,
+				-- e tambem nao pode cancelar a contabilizacao pendente.
+				state.onground = true
+				state.playerowned = true
+				schedule_count()
 			end)
 
 			ent:ListenForEvent("onpickup", function()
-				if ent.simpleregrowth.onground then
+				local state = ent.simpleregrowth
+				if state == nil or not state.onground then
+					return
+				end
+				state.onground = nil
+				state.playerowned = nil
+				if state.counted then
 					prefabcountonground[prefab] = prefabcountonground[prefab] - 1
-					ent.simpleregrowth.onground = nil
-						if ent.simpleregrowth.playerowned then
-							ent.simpleregrowth.playerowned = nil
-						end
-					end
-				end)
+					state.counted = nil
+				elseif state.add_prefabcountonground ~= nil then
+					state.add_prefabcountonground:Cancel()
+					state.add_prefabcountonground = nil
+				end
+			end)
 			end
 
 			local onsave, onload = ent.OnSave, ent.OnLoad
@@ -186,8 +228,17 @@ end
 
 				-- C-17: completar parcialmente ate o teto em vez de bloquear tudo.
 				amount = math.min(amount, cap - count)
-				local spawned = 0
-				while spawned < amount do
+				-- Tentativas e spawns reais sao contadores separados: ponto
+				-- impassavel consome tentativa, mas nao conta como spawn.
+				local attempts, spawned = 0, 0
+				local stats = regrowthstats[prefab]
+				if stats == nil then
+					stats = { attempts = 0, spawns = 0 }
+					regrowthstats[prefab] = stats
+				end
+				while attempts < amount do
+					attempts = attempts + 1
+					stats.attempts = stats.attempts + 1
 					local idx = math.random(#tiles[tile])
 					local tilex, tiley = tiles[tile][idx].tilex, tiles[tile][idx].tiley
 					if _G.TheWorld.Map:GetTile(tilex, tiley) ~= tile then
@@ -231,16 +282,17 @@ end
 						if spawned_inst ~= nil then
 							spawned_inst.Transform:SetPosition(point:Get())
 							spawned = spawned + 1
+							stats.spawns = stats.spawns + 1
 						else
 							break
 						end
-					else
-						spawned = spawned + 1 -- consome a tentativa; proximo seg tenta de novo
 					end
+					-- ponto impassavel: tentativa ja consumida acima, spawn nao;
+					-- o proximo seg tenta de novo.
 				end
 
 				if spawned > 0 then
-					-- print("[Heap of Foods Regrowth] Spawned ".. spawned.."x of "..prefab.." at seg "..segtime.." (tick: "..ticktime..") of day "..math.floor(tickage / TUNING.TOTAL_DAY_TIME) + 1)
+					-- print("[Heap of Foods Regrowth] Spawned ".. spawned.."x of "..prefab.." ("..attempts.." attempts) at seg "..segtime.." (tick: "..ticktime..") of day "..math.floor(tickage / TUNING.TOTAL_DAY_TIME) + 1)
 				end
 			end
 

@@ -31,6 +31,20 @@ def addrecipe_calls(source):
     return found
 
 
+def override_calls(source):
+    """C-20: armor_sanity/nightsword nao sao mais AddRecipe2 (que apagava a
+    receita vanilla inteira); mam_override_vanilla_recipe muta ingredientes e
+    nivel no lugar. A matriz precisa reconhecer essa forma e validar os
+    ingredientes exatos, nao apenas ajustar a contagem."""
+    found = {}
+    pattern = re.compile(
+        r'mam_override_vanilla_recipe\(\s*"([^"]+)"\s*,\s*\{([^}]*)\}\s*\)', re.S
+    )
+    for match in pattern.finditer(source):
+        found[match.group(1)] = signature(match.group(2))
+    return found
+
+
 class CraftingBalanceCoverageTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -54,9 +68,39 @@ class CraftingBalanceCoverageTests(unittest.TestCase):
         recipes.update(addrecipe_calls(self.modded))
         recipes.update(addrecipe_calls(self.modmain))
         recipes.update(addrecipe_calls(self.craftbook))
+        overrides = override_calls(self.modmain)
+        # Os overrides mutam receitas vanilla existentes: nao podem duplicar
+        # um AddRecipe2 do mesmo nome, e os ingredientes sao validados abaixo
+        # contra a matriz como qualquer outra receita.
+        self.assertEqual(
+            set(overrides), {"armor_sanity", "nightsword"},
+            "mam_override_vanilla_recipe inventory changed; audit every override",
+        )
+        self.assertTrue(
+            set(overrides).isdisjoint(recipes),
+            "Override target also registered via AddRecipe2; C-20 mutation bypassed",
+        )
+        recipes.update(overrides)
         self.assertEqual(len(recipes), 25, "MAM-owned recipe inventory changed; update the matrix")
         for name, cost in recipes.items():
             self.assert_recipe_row(name, cost)
+
+    def test_vanilla_recipe_overrides_mutate_in_place_with_exact_ingredients(self):
+        overrides = override_calls(self.modmain)
+        self.assertEqual(overrides.get("armor_sanity"), "adamantium_ingot×2 + papyrus×3")
+        self.assertEqual(overrides.get("nightsword"), "adamantium_ingot×2 + livinglog×1")
+        # Mutacao no lugar (C-20): ingredientes e nivel no objeto existente,
+        # sem recriar a receita nem apagar ajustes de outros mods.
+        body = re.search(
+            r"local function mam_override_vanilla_recipe\(name, ingredients\)(.*?)\nend",
+            self.modmain,
+            re.S,
+        )
+        self.assertIsNotNone(body, "mam_override_vanilla_recipe definition missing")
+        self.assertIn("local recipe = AllRecipes[name]", body.group(1))
+        self.assertIn("recipe.ingredients = ingredients", body.group(1))
+        self.assertIn("recipe.level = TECH.ALCHEMY_ONE", body.group(1))
+        self.assertNotIn("AddRecipe2", body.group(1))
 
     def test_all_craftbook_migrations_have_exact_balance_rows(self):
         recipes = table_recipes(self.craftbook)
