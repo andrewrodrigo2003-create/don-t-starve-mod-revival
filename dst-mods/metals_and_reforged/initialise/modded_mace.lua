@@ -51,7 +51,7 @@ local heavyattack= State({
             if inst.components.rider ~= nil and inst.components.rider:IsRiding() then
                 inst.AnimState:PlayAnimation("atk_pre")
                 inst.AnimState:PushAnimation("atk", false)
-                DoMountSound(inst, inst.components.rider:GetMount(), "angry", true)
+                DoAMountSound(inst, inst.components.rider:GetMount(), "angry", true)
                 cooldown = math.max(cooldown, 20 * FRAMES)
             elseif equip ~= nil and equip:HasTag("heavyattack") then
                 inst.AnimState:PlayAnimation("pickaxe_loop")
@@ -80,7 +80,7 @@ local heavyattack= State({
             end),
             TimeEvent(0.75, function(inst)
 		if not inst.components.health:IsDead() then
-			inst.sg:GoToState("heavyparry")
+			inst.sg:GoToState("idle") -- heavyparry nao existe; volta ao idle
 		end
             end),
         },
@@ -127,7 +127,7 @@ local heavyattack_client = State({
             if rider ~= nil and rider:IsRiding() then
                 inst.AnimState:PlayAnimation("atk_pre")
                 inst.AnimState:PushAnimation("atk", false)
-                DoMountSoundClient(inst, rider:GetMount(), "angry")
+                DoAMountSoundForClient(inst, rider:GetMount(), "angry")
                 if cooldown > 0 then
                     cooldown = math.max(cooldown, 20 * FRAMES)
                 end
@@ -163,7 +163,7 @@ local heavyattack_client = State({
             TimeEvent(0.75, function(inst)
 		--if inst.components.health then
 			--if not inst.components.health:IsDead() then
-				inst.sg:GoToState("heavyparry")
+				inst.sg:GoToState("idle") -- heavyparry nao existe; volta ao idle
 			--end
 		--end
             end),
