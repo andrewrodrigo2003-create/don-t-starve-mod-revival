@@ -101,6 +101,9 @@ STRINGS.CHARACTERS.GENERIC.ACTIONFAIL.BUILD.MAM_NEEDS_CHISEL = L("Preciso carreg
 
 STRINGS.NAMES.IRONROCK = L("Depósito de ferro", "Iron Deposit")
 STRINGS.NAMES.SPIKYROCK = L("Depósito de cobre", "Copper Deposit")
+STRINGS.CHARACTERS.GENERIC.DESCRIBE.IRONROCK = L("Ferro esperando para ser minerado.", "Iron waiting to be mined.")
+STRINGS.CHARACTERS.GENERIC.DESCRIBE.SPIKYROCK = L("Cobre esperando para ser minerado.", "Copper waiting to be mined.")
+STRINGS.RECIPE_DESC.MARBLESEED = L("Uma semente para cultivar mármore.", "A seed for growing marble.")
 
 
 -- Legacy MAM-owned item and weapon strings. This module is imported after

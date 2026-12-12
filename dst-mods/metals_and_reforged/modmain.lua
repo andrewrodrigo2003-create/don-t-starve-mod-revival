@@ -231,9 +231,18 @@ AddRecipe2("metallurgy_reference_book", {
     Ingredient("iron_ingot", 1, "images/inventoryimages/iron_ingot.xml"),
 }, TECH.ALCHEMY_ONE, { image = "cookbook.tex" }, { "CRAFTING_STATION" })
 
-AddRecipe2("armor_sanity", {Ingredient("adamantium_ingot", 2, "images/inventoryimages/adamantium_ingot.xml"),Ingredient("papyrus", 3)}, TECH.ALCHEMY_ONE, {"CRAFTING_STATION"})
-
-AddRecipe2("nightsword", {Ingredient("adamantium_ingot", 2, "images/inventoryimages/adamantium_ingot.xml"),Ingredient("livinglog", 1)}, TECH.ALCHEMY_ONE, {"CRAFTING_STATION"})
+-- C-20: nao substituir as receitas vanilla inteiras (AddRecipe2 apagava
+-- ingredientes/ajustes de outros mods). Mutar ingredientes/nivel no lugar,
+-- preservando o resto do objeto de receita.
+local function mam_override_vanilla_recipe(name, ingredients)
+	local recipe = AllRecipes[name]
+	if recipe ~= nil then
+		recipe.ingredients = ingredients
+		recipe.level = TECH.ALCHEMY_ONE
+	end
+end
+mam_override_vanilla_recipe("armor_sanity", {Ingredient("adamantium_ingot", 2, "images/inventoryimages/adamantium_ingot.xml"), Ingredient("papyrus", 3)})
+mam_override_vanilla_recipe("nightsword", {Ingredient("adamantium_ingot", 2, "images/inventoryimages/adamantium_ingot.xml"), Ingredient("livinglog", 1)})
 
 AddRecipe2("marble_chest", {Ingredient("marble", 5), Ingredient("gold_ingot", 2, "images/inventoryimages/gold_ingot.xml"), Ingredient("cutstone", 3)}, TECH.ALCHEMY_ONE, {placer = "marble_chest_placer", min_spacing=0.5, image="treasurechest_sacred.tex"}, {"CRAFTING_STATION", "CONTAINERS"})
 
@@ -507,8 +516,10 @@ AddPrefabPostInit("goldenaxe", function(inst)
 	       	return inst
 	end
 	inst.components.tool:SetAction(ACTIONS.CHOP, 2)
-	inst.components.equippable:SetOnEquip(onequipgold)
-	inst.components.equippable:SetOnUnequip(onunequip)
+	-- C-18: encadear os hooks vanilla/outros mods em vez de substituir.
+	local prev_onequip, prev_onunequip = inst.components.equippable.onequipfn, inst.components.equippable.onunequipfn
+	inst.components.equippable:SetOnEquip(function(i, o) if prev_onequip ~= nil then prev_onequip(i, o) end onequipgold(i, o) end)
+	inst.components.equippable:SetOnUnequip(function(i, o) onunequip(i, o) if prev_onunequip ~= nil then prev_onunequip(i, o) end end)
 end)
 
 AddPrefabPostInit("goldenshovel", function(inst)
@@ -517,9 +528,9 @@ AddPrefabPostInit("goldenshovel", function(inst)
 
 	local function FinishedWork(owner, data)
 		local x, y, z = owner.Transform:GetWorldPosition()
-		owner:ShakeCamera(CAMERASHAKE.SIDE, 1, 0.02, 0.25)
+		owner:ShakeCamera(GLOBAL.CAMERASHAKE.SIDE, 1, 0.02, 0.25)
 		owner.SoundEmitter:PlaySound("hookline_2/creatures/boss/crabking/ice_attack", nil, 0.5)
-		local ents = TheSim:FindEntities(x, y, z, 6, DIG_TAGS, DIG_NOT_TAGS)
+		local ents = GLOBAL.TheSim:FindEntities(x, y, z, 6, DIG_TAGS, DIG_NOT_TAGS)
 		for k, v in pairs(ents) do
 			if (v.prefab == data.target.prefab or v:HasTag("stump") and data.target:HasTag("stump")) and v.components.workable and
 				v.components.workable:CanBeWorked() and
@@ -559,8 +570,9 @@ AddPrefabPostInit("goldenshovel", function(inst)
 	       	return inst
 	end
 	--inst:AddInherentAction(ACTIONS.DIG)
-	inst.components.equippable:SetOnEquip(onequipgold)
-	inst.components.equippable:SetOnUnequip(onunequip)
+	local prev_onequip, prev_onunequip = inst.components.equippable.onequipfn, inst.components.equippable.onunequipfn
+	inst.components.equippable:SetOnEquip(function(i, o) if prev_onequip ~= nil then prev_onequip(i, o) end onequipgold(i, o) end)
+	inst.components.equippable:SetOnUnequip(function(i, o) onunequip(i, o) if prev_onunequip ~= nil then prev_onunequip(i, o) end end)
 end)
 
 if GetModConfigData("cookbookcook") then

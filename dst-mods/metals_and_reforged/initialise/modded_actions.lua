@@ -69,9 +69,7 @@ local OldHarvestfn = ACTIONS.HARVEST.fn
 ACTIONS.HARVEST.fn = function(act, ...)
 	if act.target ~= nil and act.target.components.smelter ~= nil then
 		if act.target:HasTag(READY_TAG) then
-			act.target.components.smelter:Harvest(act.doer)
-
-			return true
+			return act.target.components.smelter:Harvest(act.doer) and true or false
 		end
 	--elseif act.target.components.newcrop ~= nil then
 		--if act.target ~= nil and not act.target:HasTag("notreadyforharvest") then
