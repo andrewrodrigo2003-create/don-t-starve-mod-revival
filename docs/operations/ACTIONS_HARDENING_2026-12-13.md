@@ -30,3 +30,5 @@
   - [DST Lua wrapper AST audit — 49062303473](https://github.com/andrewrodrigo2003-create/don-t-starve-mod-revival/actions/runs/49062303473): regressões AST, auditoria de wrappers e upload executados.
   - [Metals and More Lua checks — 49062303560](https://github.com/andrewrodrigo2003-create/don-t-starve-mod-revival/actions/runs/49062303560): parse de todos os Lua, harnesses, empacotamento e upload executados.
 - Resultado 4/4 workflows próprios aprovados no HEAD da PR. Isso não equivale a teste in-game de DST.
+
+- Os quatro runs foram associados ao HEAD original de9c2edb589e3c83ed8ad95a63d07a4567ff4630; o HEAD atual da PR é e25977d6fee6b157a7c219d96085701f32249348 após commits somente documentais. Não houve rerun no HEAD documental atual.
