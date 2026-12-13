@@ -20,3 +20,9 @@
 - O diff foi conferido na branch deste PR.
 - Nenhuma execução Gitleaks foi observada nesta rodada; não declarar scan limpo.
 - Nenhuma alteração em arquivos do mod, assets, configuração de jogo ou dados de usuário.
+
+## Resultado da execução desta PR
+
+- Run [49062209255](https://github.com/andrewrodrigo2003-create/don-t-starve-mod-revival/actions/runs/49062209255): job concluído com success; o checkout e o passo Gitleaks realmente executaram.
+- Log do scanner: Gitleaks 8.24.3, 2 commits e aproximadamente 2,20 KB examinados; resultado explícito: “no leaks found”.
+- Escopo: evento pull_request, somente o intervalo de commits da PR. O fetch-depth=0 disponibiliza o histórico para resolver a base, mas esta execução não é uma varredura retroativa completa de todo o histórico.
