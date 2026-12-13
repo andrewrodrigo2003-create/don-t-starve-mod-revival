@@ -18,7 +18,7 @@
 ## Evidência e limites
 
 - O diff foi conferido na branch deste PR.
-- Nenhuma execução Gitleaks foi observada nesta rodada; não declarar scan limpo.
+- A execução Gitleaks foi observada no run 49062209255 e concluiu com success; o resultado e o escopo limitado ao intervalo da PR estão detalhados abaixo.
 - Nenhuma alteração em arquivos do mod, assets, configuração de jogo ou dados de usuário.
 
 ## Resultado da execução desta PR
