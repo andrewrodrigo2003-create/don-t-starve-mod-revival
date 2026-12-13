@@ -21,3 +21,12 @@
 - Nenhum workflow foi executado nesta rodada; não declarar CI verde.
 - Nenhum código Lua, arquivo do mod, asset, secret, configuração de jogo ou dado de usuário foi alterado.
 - Nenhuma instalação local, serviço pago, billing ou deployment foi usado.
+
+## Resultado dos checks desta PR
+
+- Quatro workflows no HEAD de9c2edb589e3c83ed8ad95a63d07a4567ff4630 concluíram com success:
+  - [Metallurgy configuration checks — 49062303480](https://github.com/andrewrodrigo2003-create/don-t-starve-mod-revival/actions/runs/49062303480): validação de configuração, parse de Lua e harness executados.
+  - [DST forensic toolkit checks — 49062303515](https://github.com/andrewrodrigo2003-create/don-t-starve-mod-revival/actions/runs/49062303515): teste da ferramenta read-only, inventário e upload executados.
+  - [DST Lua wrapper AST audit — 49062303473](https://github.com/andrewrodrigo2003-create/don-t-starve-mod-revival/actions/runs/49062303473): regressões AST, auditoria de wrappers e upload executados.
+  - [Metals and More Lua checks — 49062303560](https://github.com/andrewrodrigo2003-create/don-t-starve-mod-revival/actions/runs/49062303560): parse de todos os Lua, harnesses, empacotamento e upload executados.
+- Resultado 4/4 workflows próprios aprovados no HEAD da PR. Isso não equivale a teste in-game de DST.
