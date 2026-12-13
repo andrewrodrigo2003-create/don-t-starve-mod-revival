@@ -18,7 +18,7 @@
 ## Validação
 
 - Diff e SHAs de origem conferidos.
-- Nenhum workflow foi executado nesta rodada; não declarar CI verde.
+- Os quatro workflows próprios foram executados no HEAD desta PR e concluíram com success; os nomes, runs e steps estão detalhados abaixo. Isso não representa teste in-game.
 - Nenhum código Lua, arquivo do mod, asset, secret, configuração de jogo ou dado de usuário foi alterado.
 - Nenhuma instalação local, serviço pago, billing ou deployment foi usado.
 
