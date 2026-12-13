@@ -1,0 +1,22 @@
+# Gitleaks — secret scanning no repositório DST — 2026-12-13
+
+## Contexto verificado
+
+- Repositório: `andrewrodrigo2003-create/don-t-starve-mod-revival` (público).
+- Repositórios públicos têm secret scanning nativo do GitHub disponível gratuitamente. O workflow Gitleaks foi adicionado para manter um scanner explícito e o mesmo padrão operacional usado no repositório privado.
+- Referências: [GitHub Docs — enabling secret scanning](https://docs.github.com/en/code-security/how-tos/secure-your-secrets/detect-secret-leaks/enable-secret-scanning) e [Gitleaks Action](https://github.com/gitleaks/gitleaks-action).
+
+## Workflow adicionado
+
+- `.github/workflows/gitleaks.yml`: PR para `main`, push em `main` e execução manual.
+- Checkout de histórico completo (`fetch-depth: 0`).
+- Gitleaks Action v3.0.0, Node 24, SHA `e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e`.
+- Checkout v7.0.1, SHA `3d3c42e5aac5ba805825da76410c181273ba90b1`.
+- Permissão mínima `contents: read`; comentários e upload de artifacts desabilitados.
+- Sem licença paga, token adicional, allowlist ou supressão de achados.
+
+## Evidência e limites
+
+- O diff foi conferido na branch deste PR.
+- Nenhuma execução Gitleaks foi observada nesta rodada; não declarar scan limpo.
+- Nenhuma alteração em arquivos do mod, assets, configuração de jogo ou dados de usuário.
