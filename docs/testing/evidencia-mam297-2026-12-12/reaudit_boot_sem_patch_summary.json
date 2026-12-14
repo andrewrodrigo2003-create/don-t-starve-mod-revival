@@ -1,0 +1,8 @@
+{
+  "label": "reaudit_boot_sem_patch",
+  "ready": true,
+  "crashed_boot": false,
+  "rc": 0,
+  "done": false,
+  "lua_errors": 4
+}

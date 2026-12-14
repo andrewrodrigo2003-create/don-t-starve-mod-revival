@@ -98,7 +98,7 @@ local PICK_MUSTNOT_TAG = {"notreadyforharvest", "stump", "withered", "barren", "
 function AreaPicker:Pick(doer, target)
 	local x, y, z = doer.Transform:GetWorldPosition()
 
-	local base_radius = self.radius * (doer.components.debuffable:HasDebuff("buff_workeffectiveness") and self.radius_multiplyer or 1)		--double the radius if doer has honey seasoning buff
+	local base_radius = self.radius * ((doer.components.debuffable ~= nil and doer.components.debuffable:HasDebuff("buff_workeffectiveness")) and self.radius_multiplyer or 1)		--double the radius if doer has honey seasoning buff
 	local radius, ignore_buff = self.radius_fn ~= nil and self.radius_fn(base_radius, doer, target, self.inst) or base_radius
 	if doer.components.workmultiplier ~= nil then
 		radius = radius * doer.components.workmultiplier:GetMultiplier(ACTIONS.AREAPICK)
@@ -128,6 +128,17 @@ function AreaPicker:Pick(doer, target)
 	if self.radius == 0 then
 		ents = {target}
 	end
+
+	-- Dedupe: a mesma planta pode entrar pela busca de tags e pela lista
+	-- picker/pickerbyprefab; sem isso ela era colhida 2x (C-14).
+	local seen, unique = {}, {}
+	for i, ent in ipairs(ents) do
+		if ent ~= nil and not seen[ent] then
+			seen[ent] = true
+			table.insert(unique, ent)
+		end
+	end
+	ents = unique
 
 	local collected = 0
 	local finiteuses = self.inst.components.finiteuses
@@ -177,10 +188,14 @@ function AreaPicker:Pick(doer, target)
         self.inst:PushEvent("onareapickfinished", {doer = doer, collected = collected})
 
 		--clear the collision between the player and the oversized crops for 3 seconds
-		doer.Physics:ClearCollidesWith(COLLISION.SMALLOBSTACLES)
-		doer:DoTaskInTime(3, function(doer)
-			doer.Physics:CollidesWith(COLLISION.SMALLOBSTACLES)
-		end)
+		if doer.Physics ~= nil then
+			doer.Physics:ClearCollidesWith(COLLISION.SMALLOBSTACLES)
+			doer:DoTaskInTime(3, function(doer)
+				if doer.Physics ~= nil then
+					doer.Physics:CollidesWith(COLLISION.SMALLOBSTACLES)
+				end
+			end)
+		end
 
 		return true
 	end

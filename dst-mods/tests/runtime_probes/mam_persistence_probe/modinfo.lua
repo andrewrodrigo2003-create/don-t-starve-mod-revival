@@ -1,0 +1,12 @@
+name = "MAM Persistence Probe (temporary test)"
+description = "Temporary diagnostic mod for TheSim persistent-string callbacks. No gameplay changes."
+author = "MAM test lab"
+version = "1.0.0"
+api_version = 10
+dst_compatible = true
+dont_starve_compatible = false
+reign_of_giants_compatible = false
+all_clients_require_mod = false
+client_only_mod = false
+server_filter_tags = {}
+configuration_options = {}

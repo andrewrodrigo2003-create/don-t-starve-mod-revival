@@ -1,0 +1,9 @@
+{
+  "label": "magia96-boot1",
+  "mam_dir": "/tmp/mam-test",
+  "ready": true,
+  "crashed_boot": false,
+  "rc": 0,
+  "done": true,
+  "lua_errors": 0
+}

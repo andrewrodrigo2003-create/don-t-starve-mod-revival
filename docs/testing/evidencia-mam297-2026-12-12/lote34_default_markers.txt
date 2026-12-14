@@ -1,0 +1,29 @@
+MAM297_STRINGS marbleseed=true ironrock=true spikyrock=true
+MAM297_C20 armor_sanity_ing=adamantium_ingot nightsword_ing=adamantium_ingot level_ok=true
+[ModXpector] pronto 6.2.0-dev test_mode=true
+MAM297_N03_SHOVEL ok=true err=nil
+MAM297_C18 goldenaxe_equipado=true woodcutter=true
+MAM297_SMELTER canharvest=true
+MAM297_C15_HARVEST_NIL ret=false canharvest_preservado=true
+[ModXpector] MXVP_STEP 1 SPAWN PASS setup_spawn
+[ModXpector] MXVP_ISSUE PICKUP tentativa=1 direto=false sg=idle dist=6 work=nil
+MAM297_VP_START=true
+[ModXpector] MXVP_STEP 2 PICKUP PASS oraculo_ok tentativas=1
+[ModXpector] MXVP_STEP 3 EQUIP PASS ja_equipado
+[ModXpector] MXVP_STEP 4 GIVE PASS setup_give
+[ModXpector] MXVP_STEP 5 GIVE PASS setup_give
+[ModXpector] MXVP_STEP 6 GIVE PASS setup_give
+[ModXpector] MXVP_STEP 7 CRAFT PASS craft_ok
+[ModXpector] MXVP_STEP 8 EQUIP PASS equipado
+[ModXpector] MXVP_STEP 9 SPAWN PASS setup_spawn
+[ModXpector] MXVP_ISSUE PICKUP tentativa=1 direto=true sg=doshortaction dist=1.0365905761719 work=nil
+[ModXpector] MXVP_STEP 10 PICKUP PASS oraculo_ok tentativas=1
+[ModXpector] MXVP_STEP 11 EQUIP PASS equipado
+[ModXpector] MXVP_STEP 12 SPAWN PASS setup_spawn
+[ModXpector] MXVP_ISSUE ATTACK tentativa=1 direto=false sg=doshortaction dist=3.0365905761719 work=nil
+[ModXpector] MXVP_ISSUE ATTACK tentativa=2 direto=false sg=attack dist=5.5148582458496 work=nil
+[ModXpector] MXVP_STEP 13 ATTACK PASS oraculo_ok tentativas=2
+[ModXpector] MXVP_VERDICT PASS cenario=vp_mam passos=13
+[ModXpector] MXVP_JSON_BEGIN chunks=5
+[ModXpector] MXVP_DONE=1 veredito=PASS
+[ModXpector] MXVP_JSON_END

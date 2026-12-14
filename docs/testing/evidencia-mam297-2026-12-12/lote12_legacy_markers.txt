@@ -1,0 +1,13 @@
+MAM297_LAND=true
+[ModXpector] pronto 6.2.0-dev test_mode=true
+MAM297_WILSON buffable=true
+MAM297_C11_REMOVEBUFF ok=true err=nil
+MAM297_C10 max_apos_2buffs=180 esperado=180
+MAM297_C10 max_apos_remover=150 esperado=150
+MAM297_C09 equippable_buff_api=true
+MAM297_C09_ADD_SEM_OWNER ok=true err=nil has=true
+MAM297_C09_REMOVE ok=true has=false
+MAM297_C03_CALCDAMAGE dmg=10 sp=nil
+MAM297_C03_ALVO_NIL ok=false err=[string "scripts/components/combat.lua"]:872: attempt to index local 'target' (a nil value)
+MAM297_EDGE=true heavy=true
+MAM297_DONE=1

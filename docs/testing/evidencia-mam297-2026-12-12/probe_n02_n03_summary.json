@@ -1,0 +1,8 @@
+{
+  "label": "probe_n02_n03",
+  "ready": true,
+  "crashed_boot": false,
+  "rc": 0,
+  "done": true,
+  "lua_errors": 0
+}

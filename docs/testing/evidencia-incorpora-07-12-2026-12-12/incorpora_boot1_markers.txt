@@ -1,0 +1,33 @@
+PersistRootStorage is now /home/hatch/workspace/dst-server/persist//./MAM297/Master/
+Command Line Arguments: -cluster MAM297 -shard Master -offline -console -skip_update_server_mods -persistent_storage_root /home/hatch/workspace/dst-server/persist -conf_dir . -ugc_directory /home/hatch/workspace/dst-server/ugc
+OnLoadPermissionList: /home/hatch/workspace/dst-server/persist//./MAM297/blocklist.txt (Failure)
+OnLoadPermissionList: /home/hatch/workspace/dst-server/persist//./MAM297/adminlist.txt (Failure)
+OnLoadUserIdList: /home/hatch/workspace/dst-server/persist//./MAM297/whitelist.txt (Failure)
+Token file not found: /home/hatch/workspace/dst-server/persist//./MAM297/cluster_token.txt, success: F, len: 0
+[ModXpector] pronto 6.2.0-dev test_mode=true
+[ModXpector] MXVP_STEP 1 SPAWN PASS setup_spawn
+[ModXpector] MXVP_ISSUE PICKUP tentativa=1 direto=false sg=idle dist=6 work=nil
+[ModXpector] MXVP_STEP 2 PICKUP PASS oraculo_ok tentativas=1
+[ModXpector] MXVP_STEP 3 EQUIP PASS ja_equipado
+[ModXpector] MXVP_STEP 4 GIVE PASS setup_give
+[ModXpector] MXVP_STEP 5 GIVE PASS setup_give
+[ModXpector] MXVP_STEP 6 GIVE PASS setup_give
+[ModXpector] MXVP_STEP 7 CRAFT PASS craft_ok
+[ModXpector] MXVP_STEP 8 EQUIP PASS equipado
+[ModXpector] MXVP_STEP 9 SPAWN PASS setup_spawn
+[ModXpector] MXVP_ISSUE PICKUP tentativa=1 direto=true sg=doshortaction dist=1.0750999450684 work=nil
+[ModXpector] MXVP_STEP 10 PICKUP PASS oraculo_ok tentativas=1
+[ModXpector] MXVP_STEP 11 EQUIP PASS equipado
+[ModXpector] MXVP_STEP 12 SPAWN PASS setup_spawn
+[ModXpector] MXVP_ISSUE ATTACK tentativa=1 direto=false sg=doshortaction dist=3.0750999450684 work=nil
+[ModXpector] MXVP_ISSUE ATTACK tentativa=2 direto=false sg=attack dist=5.2557039409917 work=nil
+[ModXpector] MXVP_STEP 13 ATTACK PASS oraculo_ok tentativas=2
+[ModXpector] MXVP_VERDICT PASS cenario=vp_mam passos=13
+[ModXpector] MXVP_JSON_BEGIN chunks=5
+[ModXpector] MXVP_CHUNK 1 {"agente":"wilson","cenario":"vp_mam","detalhe":"cenario_concluido","duracao_s":4.0000002086163,"notas":["Agente server-side sem cliente: nao prova input, HUD, replicacao nem latencia.","SPAWN/GIVE sao setup declarado, nao acoes de jogador.","Agente invencivel e sem fome durante o teste (declarado).","CRAFT usa builder:DoBuild: ingredientes reais consumidos; gate de tecnologia/prototyper da UI nao e provado."],"origem":{"x":38.756496868426,"z":9.8961583701809},"passos":[{"acao":"SPAWN","detalhe"
+[ModXpector] MXVP_DONE=1 veredito=PASS
+[ModXpector] MXVP_CHUNK 2 :"setup_spawn","evidencia":{"x":44.756496868426,"z":9.8961583701809},"n":1,"ok":true,"prefab":"donharpoon","setup":true},{"acao":"PICKUP","detalhe":"oraculo_ok tentativas=1","evidencia":{"alvo_prefab":"donharpoon","alvo_valido":true,"inventario_antes":0,"inventario_depois":1},"n":2,"ok":true,"prefab":"donharpoon"},{"acao":"EQUIP","detalhe":"ja_equipado","evidencia":{"equipado":"donharpoon"},"n":3,"ok":true,"prefab":"donharpoon"},{"acao":"GIVE","detalhe":"setup_give","evidencia":{"antes":0,"depoi
+[ModXpector] MXVP_CHUNK 3 s":1},"n":4,"ok":true,"prefab":"log","setup":true},{"acao":"GIVE","detalhe":"setup_give","evidencia":{"antes":0,"depois":2},"n":5,"ok":true,"prefab":"flint","setup":true},{"acao":"GIVE","detalhe":"setup_give","evidencia":{"antes":0,"depois":2},"n":6,"ok":true,"prefab":"iron_ingot","setup":true},{"acao":"CRAFT","detalhe":"craft_ok","evidencia":{"antes":0,"depois":1,"ingredientes_antes":{"flint":2,"iron_ingot":2,"log":1},"ingredientes_depois":{"flint":0,"iron_ingot":0,"log":0},"produto":"shears"},
+[ModXpector] MXVP_CHUNK 4 "n":7,"ok":true,"receita":"shears"},{"acao":"EQUIP","detalhe":"equipado","evidencia":{"equipado":"shears"},"n":8,"ok":true,"prefab":"shears"},{"acao":"SPAWN","detalhe":"setup_spawn","evidencia":{"x":44.756496868426,"z":9.8961583701809},"n":9,"ok":true,"prefab":"halberd","setup":true},{"acao":"PICKUP","detalhe":"oraculo_ok tentativas=1","evidencia":{"alvo_prefab":"halberd","alvo_valido":true,"inventario_antes":0,"inventario_depois":1},"n":10,"ok":true,"prefab":"halberd"},{"acao":"EQUIP","detalhe"
+[ModXpector] MXVP_CHUNK 5 :"equipado","evidencia":{"equipado":"halberd"},"n":11,"ok":true,"prefab":"halberd"},{"acao":"SPAWN","detalhe":"setup_spawn","evidencia":{"x":46.756496868426,"z":9.8961583701809},"n":12,"ok":true,"prefab":"pigman","setup":true},{"acao":"ATTACK","detalhe":"oraculo_ok tentativas=2","evidencia":{"alvo_prefab":"pigman","alvo_valido":true,"inventario_antes":0,"inventario_depois":0,"vida_antes":1,"vida_depois":0.796},"n":13,"ok":true,"prefab":"pigman"}],"schema":"modxpector.vp/1","veredito":"PASS"}
+[ModXpector] MXVP_JSON_END

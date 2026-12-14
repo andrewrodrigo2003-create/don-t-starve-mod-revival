@@ -2,6 +2,7 @@ local _G 				= GLOBAL
 local STRINGS 			= _G.STRINGS
 local TILE_SCALE 		= _G.TILE_SCALE
 local HALF_TILE_SCALE 	= TILE_SCALE / 2.0
+local WORLD_TILES = _G.WORLD_TILES or WORLD_TILES
 
 if not _G.TheNet:GetIsServer() then
     return
@@ -15,48 +16,93 @@ simpleregrowth = {
 }
 
 	local prefabcountonground, nonwinterspawners, winteronlyspawners = {}, {}, {}
+	-- Tentativas de spawn x spawns reais, separados: ponto impassavel consome
+	-- tentativa mas nao e spawn; misturar os dois inflava o resultado.
+	local regrowthstats = {}
+	simpleregrowth.spawn_stats = regrowthstats
+	-- Referencia somente-leitura para diagnostico/teste do contador.
+	simpleregrowth.prefab_count_on_ground = prefabcountonground
 
 	local function AddPrefabTracker(prefab, add_counter)
 		prefabcountonground[prefab] = 0
 		AddPrefabPostInit(prefab, function(ent)
 			ent.simpleregrowth = {}
 			if add_counter then
-				ent.simpleregrowth.add_prefabcountonground = ent:DoTaskInTime(0, function()
-				if not ent.components.inventoryitem or not ent.components.inventoryitem.owner then
-					prefabcountonground[prefab] = prefabcountonground[prefab] + 1
-					ent.simpleregrowth.onground = true
+			-- Contabilizacao: `onground` = estado logico, `counted` = incremento
+			-- ja aplicado, tarefa pendente = incremento agendado. Um segundo
+			-- ondropped NUNCA cancela a tarefa pendente: cancelar perdia o
+			-- incremento (onground ja true impedia reagendar). Pickup antes da
+			-- tarefa cancela o pendente sem decrementar o que nunca somou.
+			local function schedule_count()
+				local state = ent.simpleregrowth
+				if state == nil or state.counted or state.add_prefabcountonground ~= nil then
+					return
 				end
-				ent.simpleregrowth.add_prefabcountonground = nil
+				state.add_prefabcountonground = ent:DoTaskInTime(0, function()
+					state.add_prefabcountonground = nil
+					if ent.simpleregrowth == state and state.onground and not state.counted then
+						prefabcountonground[prefab] = prefabcountonground[prefab] + 1
+						state.counted = true
+					end
+				end)
+			end
+
+			ent.simpleregrowth.add_prefabcountonground = ent:DoTaskInTime(0, function()
+				local state = ent.simpleregrowth
+				if state ~= nil then
+					state.add_prefabcountonground = nil
+					if not ent.components.inventoryitem or not ent.components.inventoryitem.owner then
+						state.onground = true
+						if not state.counted then
+							prefabcountonground[prefab] = prefabcountonground[prefab] + 1
+							state.counted = true
+						end
+					end
+				end
 			end)
 
 			ent:ListenForEvent("onremove", function()
-				if ent.simpleregrowth.onground then
-					prefabcountonground[prefab] = prefabcountonground[prefab] - 1
+				local state = ent.simpleregrowth
+				if state ~= nil then
+					if state.add_prefabcountonground ~= nil then
+						state.add_prefabcountonground:Cancel()
+						state.add_prefabcountonground = nil
+					end
+					if state.counted then
+						prefabcountonground[prefab] = prefabcountonground[prefab] - 1
+						state.counted = nil
+					end
 				end
 				ent.simpleregrowth = nil
 			end)
 
 			ent:ListenForEvent("ondropped", function()
-				if ent.simpleregrowth.add_prefabcountonground then
-					ent.simpleregrowth.add_prefabcountonground:Cancel()
+				local state = ent.simpleregrowth
+				if state == nil then
+					return
 				end
-				ent.simpleregrowth.add_prefabcountonground = ent:DoTaskInTime(0, function()
-					prefabcountonground[prefab] = prefabcountonground[prefab] + 1
-					ent.simpleregrowth.add_prefabcountonground = nil
-				end)
-				ent.simpleregrowth.onground = true
-				ent.simpleregrowth.playerowned = true
+				-- C-17: drop repetido sem pickup nao pode inflar o contador,
+				-- e tambem nao pode cancelar a contabilizacao pendente.
+				state.onground = true
+				state.playerowned = true
+				schedule_count()
 			end)
 
 			ent:ListenForEvent("onpickup", function()
-				if ent.simpleregrowth.onground then
+				local state = ent.simpleregrowth
+				if state == nil or not state.onground then
+					return
+				end
+				state.onground = nil
+				state.playerowned = nil
+				if state.counted then
 					prefabcountonground[prefab] = prefabcountonground[prefab] - 1
-					ent.simpleregrowth.onground = nil
-						if ent.simpleregrowth.playerowned then
-							ent.simpleregrowth.playerowned = nil
-						end
-					end
-				end)
+					state.counted = nil
+				elseif state.add_prefabcountonground ~= nil then
+					state.add_prefabcountonground:Cancel()
+					state.add_prefabcountonground = nil
+				end
+			end)
 			end
 
 			local onsave, onload = ent.OnSave, ent.OnLoad
@@ -69,7 +115,7 @@ simpleregrowth = {
 					data.simpleregrowth.ismodded = ent.simpleregrowth.ismodded
 				end
 				if onsave then
-					onsave(inst, data)
+					return onsave(inst, data)
 				end
 			end
 
@@ -158,6 +204,11 @@ if simpleregrowth.spawner_rock2_frequency > 0 then
 	}
 end
 
+	local wanted_tiles = {}
+	for _, spawners in ipairs({ nonwinterspawners, winteronlyspawners }) do
+		for _, spawner in pairs(spawners) do wanted_tiles[spawner.tile] = true end
+	end
+
 	AddPrefabPostInit(STRINGS.NAMES.MIGRATION_PORTAL and "world" or "forest", function(ent)
 		if ent.ismastersim then
 			local worldwidth, worldheight, halfworldwidth, halfworldheight, worldsquarelength, tiles, tickage, segage, ticktime, segtime, lastsegused, maxprefabcount = 0, 0, 0, 0, 0, {}, 0, 0, 0, 0, 0, {}
@@ -177,12 +228,23 @@ end
 					-- comparison below, and there would be nothing to keep the density sane anyway.
 					return
 				end
-				if amount == 0 or count + amount >= cap or not tiles[tile] or #tiles[tile] <= 1 then
+				if amount == 0 or count >= cap or not tiles[tile] or #tiles[tile] <= 1 then
 					return
 				end
 
-				local spawned = 0
-				while spawned < amount do
+				-- C-17: completar parcialmente ate o teto em vez de bloquear tudo.
+				amount = math.min(amount, cap - count)
+				-- Tentativas e spawns reais sao contadores separados: ponto
+				-- impassavel consome tentativa, mas nao conta como spawn.
+				local attempts, spawned = 0, 0
+				local stats = regrowthstats[prefab]
+				if stats == nil then
+					stats = { attempts = 0, spawns = 0 }
+					regrowthstats[prefab] = stats
+				end
+				while attempts < amount do
+					attempts = attempts + 1
+					stats.attempts = stats.attempts + 1
 					local idx = math.random(#tiles[tile])
 					local tilex, tiley = tiles[tile][idx].tilex, tiles[tile][idx].tiley
 					if _G.TheWorld.Map:GetTile(tilex, tiley) ~= tile then
@@ -195,10 +257,12 @@ end
 						-- `.tilex` was nil -- GetTile(nil, nil) crashed the spawner for the rest of the
 						-- session.
 						local realtile = _G.TheWorld.Map:GetTile(tilex, tiley)
-						if tiles[realtile] == nil then
-							tiles[realtile] = {}
+						if wanted_tiles[realtile] then
+							if tiles[realtile] == nil then
+								tiles[realtile] = {}
+							end
+							table.insert(tiles[realtile], { tilex = tilex, tiley = tiley })
 						end
-						table.insert(tiles[realtile], { tilex = tilex, tiley = tiley })
 						repeat
 
 						table.remove(tiles[tile], idx)
@@ -220,17 +284,23 @@ end
 					-- `spawned_inst`, not `ent`: the outer `ent` is the world entity this closure lives on,
 					-- and shadowing it here made the function unreadable (and would break any later code
 					-- that needs the world).
-					local spawned_inst = _G.SpawnPrefab(prefab)
-					if spawned_inst ~= nil then
-						spawned_inst.Transform:SetPosition(point:Get())
-						spawned = spawned + 1
-					else
-						break
+					-- C-17: nao spawnar em ponto impassavel (agua/void).
+					if _G.TheWorld.Map:IsPassableAtPoint(point:Get()) then
+						local spawned_inst = _G.SpawnPrefab(prefab)
+						if spawned_inst ~= nil then
+							spawned_inst.Transform:SetPosition(point:Get())
+							spawned = spawned + 1
+							stats.spawns = stats.spawns + 1
+						else
+							break
+						end
 					end
+					-- ponto impassavel: tentativa ja consumida acima, spawn nao;
+					-- o proximo seg tenta de novo.
 				end
 
 				if spawned > 0 then
-					-- print("[Heap of Foods Regrowth] Spawned ".. spawned.."x of "..prefab.." at seg "..segtime.." (tick: "..ticktime..") of day "..math.floor(tickage / TUNING.TOTAL_DAY_TIME) + 1)
+					-- print("[Heap of Foods Regrowth] Spawned ".. spawned.."x of "..prefab.." ("..attempts.." attempts) at seg "..segtime.." (tick: "..ticktime..") of day "..math.floor(tickage / TUNING.TOTAL_DAY_TIME) + 1)
 				end
 			end
 
@@ -260,7 +330,7 @@ end
 					data.lastsegused = lastsegused
 				end
 				if onsave then
-					onsave(inst, data)
+					return onsave(inst, data)
 				end
 			end
 
@@ -283,13 +353,13 @@ end
 				for x = 0, worldwidth do
 					for y = 0, worldheight do
 						local tile = _G.TheWorld.Map:GetTile(x, y)
-							if not tiles[tile] then
-								tiles[tile] = {}
-							end
+						if wanted_tiles[tile] then
+							if not tiles[tile] then tiles[tile] = {} end
 							table.insert(tiles[tile], { tilex = x, tiley = y })
 						end
 					end
-					-- print("[Heap of Foods Regrowth]")
+				end
+				-- print("[Heap of Foods Regrowth]")
 					-- print("   ...World: w: "..worldwidth..", h: "..worldheight..", square length: "..worldsquarelength)
 
 					local function load_prefabs(spawners)
