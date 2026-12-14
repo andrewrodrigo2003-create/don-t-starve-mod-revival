@@ -16,3 +16,6 @@ Dois boots no servidor dedicado offline com ModXpector: boot limpo, zero erro Lu
 ## Sugestões
 - Mesmo padrão nos outros componentes que sombreiam vanilla: `aoeweapon_leap`, `aoeweapon_lunge`, `parryweapon` (conferir API vanilla × MAM).
 - Confirmar nome/ID do mod de woodwork com Andrew para teste de compatibilidade direto.
+
+## Revisão cruzada (ChatGPT) — bloqueadores corrigidos
+CanCast divergia do contrato vanilla e CastSpell executava os dois callbacks se ambos definidos. Correção conferida contra o `scripts.zip` do servidor: spellfn definido = caminho vanilla exato (spellbook/GetGrandOwner/fueled:IsEmpty/isplayer/rider/CanCastAtPoint); caminho MAM só com spellfn nil; ambos definidos = só spellfn executa. Revalidação: dois boots limpos (2º com save), zero erro Lua, probe `MAGIA2_BOTH spellfn=true aoe=false ok=true`, `MAGIA2_CANCAST=true`.
