@@ -1,0 +1,790 @@
+setrlimit: Operation not permitted
+Warning: core dumps may be truncated or non-existent
+[00:00:00]: PersistRootStorage is now /home/hatch/workspace/mam-magia/persist//./MAGIA96/Master/ 
+[00:00:00]: Starting Up
+[00:00:00]: Version: 765779
+[00:00:00]: Current time: Mon Dec 14 12:45:27 2026
+
+[00:00:00]: System Name: Linux
+[00:00:00]: Host Name: htch-runtime
+[00:00:00]: Release(Kernel) Version: 7.0.0-56-generic
+[00:00:00]: Kernel Build Timestamp: #1 SMP PREEMPT_DYNAMIC Mon Dec  7 13:13:59 UTC 2026
+[00:00:00]: Machine Arch: x86_64
+[00:00:00]: Don't Starve Together: 765779 LINUX
+[00:00:00]: Build Date: 674
+[00:00:00]: Mode: 64-bit
+[00:00:00]: Parsing command line
+[00:00:00]: Command Line Arguments: -cluster MAGIA96 -shard Master -offline -console -skip_update_server_mods -persistent_storage_root /home/hatch/workspace/mam-magia/persist -conf_dir . -ugc_directory /home/hatch/workspace/dst-server/ugc 
+[00:00:00]: [WARNING] -console has been deprecated: Use the [MISC] / console_enabled setting instead.
+[00:00:00]: Initializing distribution platform
+[00:00:00]: Native crash handler installed (/home/hatch/workspace/dst-server/server/bin64/dst_crashreporter)
+[00:00:00]: ....Done
+[00:00:00]: THREAD - started 'GAClient' (138961095702208)
+[00:00:00]: CurlRequestManager::ClientThread::Main()
+[00:00:00]: ProfileIndex:1.19
+[00:00:00]: Mounting file system databundles/klump.zip successful.
+[00:00:00]: Mounting file system databundles/shaders.zip successful.
+[00:00:00]: Mounting file system databundles/fonts.zip successful.
+[00:00:00]: Mounting file system databundles/anim_dynamic.zip successful.
+[00:00:00]: Mounting file system databundles/bigportraits.zip successful.
+[00:00:00]: Mounting file system databundles/images.zip successful.
+[00:00:00]: Mounting file system databundles/scripts.zip successful.
+[00:00:00]: Crash reports: DISABLED
+[00:00:00]: [Steam] SteamGameServer_Init(11014, 27016)
+[S_API] SteamAPI_Init(): Loaded local 'steamclient.so' OK.
+Setting breakpad minidump AppID = 322330
+[00:00:01]: [Steam] SteamGameServer_Init success
+[00:00:01]: [Connect] PendingConnection::Reset(true)
+[00:00:01]: Platform: 1
+[00:00:01]: Network tick rate: U=15(2), D=0
+[00:00:01]: Network tick rate: U=15(2), D=0
+[00:00:01]: OnLoadPermissionList: /home/hatch/workspace/mam-magia/persist//./MAGIA96/blocklist.txt (Failure)
+[00:00:01]: OnLoadPermissionList: /home/hatch/workspace/mam-magia/persist//./MAGIA96/adminlist.txt (Failure)
+[00:00:01]: OnLoadUserIdList: /home/hatch/workspace/mam-magia/persist//./MAGIA96/whitelist.txt (Failure)
+[00:00:01]: Token file not found: /home/hatch/workspace/mam-magia/persist//./MAGIA96/cluster_token.txt, success: F, len: 0
+[00:00:01]: Token file not found: /home/hatch/workspace/mam-magia/persist//./MAGIA96/cluster_token.txt, success: F, len: 0
+[00:00:01]: cGame::InitializeOnMainThread
+[00:00:01]: THREAD - started 'StreamInput' (138961068426944)
+[00:00:01]: Renderer initialize: Okay
+[00:00:01]: AnimManager initialize: Okay
+[00:00:01]: Buffers initialize: Okay
+[00:00:01]: cDontStarveGame::DoGameSpecificInitialize()
+[00:00:01]: GameSpecific initialize: Okay
+[00:00:01]: cGame::StartPlaying
+[00:00:01]: AppVersion::GetArchitecture() x64
+[00:00:01]: LOADING LUA
+[00:00:01]: DoLuaFile scripts/main.lua
+[00:00:01]: DoLuaFile loading buffer scripts/main.lua
+[00:00:02]:   taskgrouplist:	default	Together	
+[00:00:02]:   taskgrouplist:	classic	Classic	
+[00:00:02]:   taskgrouplist:	cave_default	Underground	
+[00:00:02]:   taskgrouplist:	lavaarena_taskset	The Forge	
+[00:00:02]:   taskgrouplist:	quagmire_taskset	The Gorge	
+[00:00:02]: Running main.lua
+	
+[00:00:02]: Could not load modindex	
+[00:00:02]: ModIndex: Beginning normal load sequence for dedicated server.
+	
+[00:00:02]: SUCCESS: Loaded modoverrides.lua	
+[00:00:02]: modoverrides.lua enabling metals_and_reforged	
+[00:00:02]: modoverrides.lua enabling modxpector	
+[00:00:02]: ModIndex:GetModsToLoad inserting moddir, 	metals_and_reforged	
+[00:00:02]: ModIndex:GetModsToLoad inserting moddir, 	modxpector	
+[00:00:02]: Could not load mod_config_data/modconfiguration_metals_and_reforged_CLIENT	
+[00:00:02]: Loading mod: metals_and_reforged (Metals and More Reforged) Version:2.9.7	
+[00:00:02]: Could not load mod_config_data/modconfiguration_modxpector_CLIENT	
+[00:00:02]: Loading mod: modxpector (ModXpector) Version:6.2.0-dev	
+[00:00:02]: applying configuration_options from modoverrides.lua to mod modxpector	
+[00:00:02]: Overriding mod modxpector's option test_mode with value true	
+[00:00:02]: Overriding mod modxpector's option open_key with value KEY_F6	
+[00:00:02]: Registering Mods:
+[00:00:02]:    Registering Mod metals_and_reforged
+[00:00:02]:    Registering Mod modxpector
+[00:00:02]: Mods registered.
+[00:00:02]: Mod: metals_and_reforged (Metals and More Reforged)	Loading modworldgenmain.lua	
+[00:00:02]: Mod: metals_and_reforged (Metals and More Reforged)	Loading modmain.lua	
+[00:00:02]: modimport: ../mods/metals_and_reforged/initialise/modded_actions.lua	
+[00:00:02]: modimport: ../mods/metals_and_reforged/initialise/modded_cookers.lua	
+[00:00:02]: modimport: ../mods/metals_and_reforged/initialise/modded_ui_forecast.lua	
+[00:00:03]: modimport: ../mods/metals_and_reforged/initialise/modded_recipes.lua	
+[00:00:03]: modimport: ../mods/metals_and_reforged/initialise/modded_regrow.lua	
+[00:00:03]: modimport: ../mods/metals_and_reforged/initialise/modded_marbletrees.lua	
+[00:00:03]: modimport: ../mods/metals_and_reforged/initialise/modded_drops.lua	
+[00:00:03]: modimport: ../mods/metals_and_reforged/initialise/modded_shearsharvest.lua	
+[00:00:03]: modimport: ../mods/metals_and_reforged/initialise/modded_playerpost.lua	
+[00:00:03]: modimport: ../mods/metals_and_reforged/post_initialise/post_inits.lua	
+[00:00:03]: modimport: ../mods/metals_and_reforged/initialise/modded_forgepack.lua	
+[00:00:03]: Warning: function AddRecipeTab in modmain is deprecated.	
+[00:00:03]: modimport: ../mods/metals_and_reforged/initialise/modded_strings.lua	
+[00:00:03]: modimport: ../mods/metals_and_reforged/scripts/tot_ui.lua	
+[00:00:03]: Mod: modxpector (ModXpector)	Loading modworldgenmain.lua	
+[00:00:03]: Mod: modxpector (ModXpector)	  Mod had no modworldgenmain.lua. Skipping.	
+[00:00:03]: Mod: modxpector (ModXpector)	Loading modmain.lua	
+[00:00:03]: Event data unavailable: lavaarena_event_server/lavaarena_achievement_quest_defs
+[00:00:06]: LOADING LUA SUCCESS
+[00:00:06]: PlayerDeaths could not load morgue	
+[00:00:06]: PlayerHistory could not load player_history	
+[00:00:06]: ServerPreferences could not load server_preferences	
+[00:00:06]: ConsoleScreenSettings could not load consolescreen	
+[00:00:06]: bloom_enabled	true	
+[00:00:06]: OnFilesLoaded()	
+[00:00:06]: OnUpdatePurchaseStateComplete	
+[00:00:06]: Klump load on boot started.	
+[00:00:06]: Klump files loaded: 	0	
+[00:00:06]: MarkAndSweepPrefabs: 0.000001
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	Registering prefabs	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/warworkbench	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    warworkbench	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    warworkbench_placer	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/forginghammerold	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    forginghammerold	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/pithpikeold	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    pithpikeold	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    jaggedslashfx	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/blacksmith_edgeold	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    blacksmith_edgeold	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/metal_dusts	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    copper_dust	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    iron_dust	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    gold_dust	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/metals	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    greengem_dummy	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    bluegem_dummy	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    copper_ingot	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    moonglass_ingot	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    goldnugget_dummy	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    iron_ore	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    adamantium_ingot	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    nitre_dummy	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    opalgem_dummy	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    orangegem_dummy	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    yellowgem_dummy	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    copper_ore	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    redgem_dummy	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    purplegem_dummy	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    junk_dust	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    gold_ingot	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    bronze_ingot	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    iron_ingot	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/metal_smelter	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    metal_smelter	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    metal_smelter_placer	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/gem_shards	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    redgem_shard	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    yellowgem_shard	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    bluegem_shard	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    purplegem_shard	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    greengem_shard	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    orangegem_shard	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/newrocks	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    spikyrock	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    ironrock	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/goldore	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    gold_ore	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/halberd	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    halberd	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/jagged_armor	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    jagged_armor	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/tfwp_hats	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    tfwp_luxury_nox_helm_hat	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/marble_chest	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    marble_chest	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    marble_chest_placer	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/cold_safe	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    cold_safe	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    cold_safe_placer	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/metal_storage_chest	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    metal_storage_chest	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    metal_storage_chest_placer	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/marbleseed	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    marbleseed	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    marbleseed_placer	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/scepter	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    scepter	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/sharkscale	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    sharkscale	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/forkstick	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    forkstick	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/shears	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    shears	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/craftbook	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    craftbook	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/metallurgy_reference_book	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    metallurgy_reference_book	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/mam_stone_chisel	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    mam_stone_chisel	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/cursed_piggy	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    cursed_piggy	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/cursed_piggy_mask	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    cursed_piggy_mask	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/cursed_piggy_weapon	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    cursed_piggy_weapon	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/donharpoon	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    donharpoon	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/dst_willowdoll	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    dst_willowdoll	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/forginghammer	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    forginghammer	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    forginghammer_crackle_fx	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    forginghammer_cracklebase_fx	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    forgeelectricute_fx	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/pithpike	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    pithpike	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/spiralspear	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    spiralspear	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/blacksmith_edge	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    blacksmith_edge	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/weaponsparks_fx	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    weaponsparks_fx	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/forgespear_fx	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	    forgespear_fx	
+[00:00:09]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering default mod prefab	
+[00:00:09]: Mod: modxpector (ModXpector)	Registering prefabs	
+[00:00:09]: Mod: modxpector (ModXpector)	  Registering default mod prefab	
+[00:00:10]: 	Load FE	
+[00:00:12]: THREAD - started 'FilesExistAsyncThread' (138961065273024)
+[00:00:12]: FilesExistAsyncThread started (0 files)...
+[00:00:12]: 	Load FE: done	
+[00:00:12]: ... FilesExistAsyncThread complete
+[00:00:12]: Starting Dedicated Server Game	
+[00:00:12]: Network tick rate: U=15(2), D=0
+[00:00:12]: About to start a server with the following settings:
+[00:00:12]:   Dedicated: true
+[00:00:12]:   Online: false
+[00:00:12]:   Passworded: false
+[00:00:12]:   ServerPort: 11014
+[00:00:12]:   SteamAuthPort: 8766
+[00:00:12]:   SteamMasterServerPort: 27016
+[00:00:12]:   ClanID: false
+[00:00:12]:   ClanOnly: false
+[00:00:12]:   ClanAdmin: false
+[00:00:12]:   LanOnly: true
+[00:00:12]:   FriendsOnly: false
+[00:00:12]:   EnableAutosaver: true
+[00:00:12]:   EncodeUserPath: true
+[00:00:12]:   PVP: false
+[00:00:12]:   MaxPlayers: 1
+[00:00:12]:   GameMode: survival
+[00:00:12]:   OverridenDNS: 
+[00:00:12]:   PauseWhenEmpty: false
+[00:00:12]:   IdleTimeout: 1800s
+[00:00:12]:   VoteEnabled: true
+[00:00:12]:   InternetBroadcasting: true
+[00:00:12]: [Shard] Shard server mode disabled by configuration file
+[00:00:12]: Could not load mod_config_data/modconfiguration_modxpector	
+[00:00:12]: Could not load mod_config_data/modconfiguration_metals_and_reforged	
+[00:00:12]: Lan Server Started on port: 11014
+[00:00:12]: [ClientObject] Added (pre-auth) on server: guid=18352917036004458598
+[00:00:12]: [ClientObject] Initialized (self/server object, locally trusted) on server: guid=18352917036004458598 userid= netid= admin=1
+[00:00:12]: SUCCESS: Loaded modoverrides.lua	
+[00:00:12]: Not applying level data overrides.	
+[00:00:12]: Found a worldgen override file with these contents:	
+[00:00:12]: 	K: 	override_enabled	 V: 	true	
+[00:00:12]: 	K: 	preset	 V: 	SURVIVAL_TOGETHER	
+[00:00:12]:   sanity-checking worldgenoverride.lua...	
+[00:00:12]: Loaded and applied world gen overrides from ../worldgenoverride.lua	
+[00:00:12]:   contained worldgen preset SURVIVAL_TOGETHER, loading...	
+[00:00:12]:   contained settings preset SURVIVAL_TOGETHER, loading...	
+[00:00:12]: Overwriting savedata with override file.	
+[00:00:12]: Check for write access: TRUE
+[00:00:12]: Check for read access: TRUE
+[00:00:12]: Available disk space for save files: 148006 MB
+[00:00:12]: ModIndex: Load sequence finished successfully.	
+[00:00:12]: Reset() returning
+[00:00:12]: Collecting garbage...
+[00:00:12]: lua_gc took 0.19 seconds
+[00:00:12]: ~ShardLuaProxy()
+[00:00:12]: ~cEventLeaderboardProxy()
+[00:00:12]: ~ItemServerLuaProxy()
+[00:00:12]: ~InventoryLuaProxy()
+[00:00:12]: ~NetworkLuaProxy()
+[00:00:12]: ~SimLuaProxy()
+[00:00:12]: Cancelling LuaQueryCallback handle [1]
+[00:00:12]: lua_close took 0.20 seconds
+[00:00:12]: ReleaseAll
+[00:00:12]: ReleaseAll Finished
+[00:00:12]: cGame::StartPlaying
+[00:00:12]: AppVersion::GetArchitecture() x64
+[00:00:12]: LOADING LUA
+[00:00:12]: DoLuaFile scripts/main.lua
+[00:00:12]: DoLuaFile loading buffer scripts/main.lua
+[00:00:13]:   taskgrouplist:	default	Together	
+[00:00:13]:   taskgrouplist:	classic	Classic	
+[00:00:13]:   taskgrouplist:	cave_default	Underground	
+[00:00:13]:   taskgrouplist:	lavaarena_taskset	The Forge	
+[00:00:13]:   taskgrouplist:	quagmire_taskset	The Gorge	
+[00:00:13]: Running main.lua
+	
+[00:00:13]: loaded modindex	
+[00:00:13]: ModIndex: Beginning normal load sequence for dedicated server.
+	
+[00:00:13]: SUCCESS: Loaded modoverrides.lua	
+[00:00:13]: modoverrides.lua enabling metals_and_reforged	
+[00:00:13]: modoverrides.lua enabling modxpector	
+[00:00:13]: ModIndex:GetModsToLoad inserting moddir, 	metals_and_reforged	
+[00:00:13]: ModIndex:GetModsToLoad inserting moddir, 	modxpector	
+[00:00:13]: Could not load mod_config_data/modconfiguration_metals_and_reforged	
+[00:00:13]: Loading mod: metals_and_reforged (Metals and More Reforged) Version:2.9.7	
+[00:00:13]: Could not load mod_config_data/modconfiguration_modxpector	
+[00:00:13]: Loading mod: modxpector (ModXpector) Version:6.2.0-dev	
+[00:00:13]: applying configuration_options from modoverrides.lua to mod modxpector	
+[00:00:13]: Overriding mod modxpector's option test_mode with value true	
+[00:00:13]: Overriding mod modxpector's option open_key with value KEY_F6	
+[00:00:13]: Registering Mods:
+[00:00:13]:    Registering Mod metals_and_reforged
+[00:00:13]:    Registering Mod modxpector
+[00:00:13]: Mods registered.
+[00:00:13]: Mod: metals_and_reforged (Metals and More Reforged)	Loading modworldgenmain.lua	
+[00:00:13]: Mod: metals_and_reforged (Metals and More Reforged)	Loading modmain.lua	
+[00:00:13]: modimport: ../mods/metals_and_reforged/initialise/modded_actions.lua	
+[00:00:13]: modimport: ../mods/metals_and_reforged/initialise/modded_cookers.lua	
+[00:00:13]: modimport: ../mods/metals_and_reforged/initialise/modded_ui_forecast.lua	
+[00:00:13]: modimport: ../mods/metals_and_reforged/initialise/modded_recipes.lua	
+[00:00:13]: modimport: ../mods/metals_and_reforged/initialise/modded_regrow.lua	
+[00:00:13]: modimport: ../mods/metals_and_reforged/initialise/modded_marbletrees.lua	
+[00:00:13]: modimport: ../mods/metals_and_reforged/initialise/modded_drops.lua	
+[00:00:13]: modimport: ../mods/metals_and_reforged/initialise/modded_shearsharvest.lua	
+[00:00:13]: modimport: ../mods/metals_and_reforged/initialise/modded_playerpost.lua	
+[00:00:13]: modimport: ../mods/metals_and_reforged/post_initialise/post_inits.lua	
+[00:00:13]: modimport: ../mods/metals_and_reforged/initialise/modded_forgepack.lua	
+[00:00:13]: Warning: function AddRecipeTab in modmain is deprecated.	
+[00:00:13]: modimport: ../mods/metals_and_reforged/initialise/modded_strings.lua	
+[00:00:13]: modimport: ../mods/metals_and_reforged/scripts/tot_ui.lua	
+[00:00:13]: Mod: modxpector (ModXpector)	Loading modworldgenmain.lua	
+[00:00:13]: Mod: modxpector (ModXpector)	  Mod had no modworldgenmain.lua. Skipping.	
+[00:00:13]: Mod: modxpector (ModXpector)	Loading modmain.lua	
+[00:00:17]: Event data unavailable: lavaarena_event_server/lavaarena_achievement_quest_defs
+[00:00:17]: LOADING LUA SUCCESS
+[00:00:17]: PlayerDeaths could not load morgue	
+[00:00:17]: PlayerHistory could not load player_history	
+[00:00:17]: ServerPreferences could not load server_preferences	
+[00:00:17]: ConsoleScreenSettings could not load consolescreen	
+[00:00:17]: bloom_enabled	true	
+[00:00:17]: OnFilesLoaded()	
+[00:00:17]: OnUpdatePurchaseStateComplete	
+[00:00:17]: SUCCESS: Loaded modoverrides.lua	
+[00:00:17]: Not applying level data overrides.	
+[00:00:17]: Found a worldgen override file with these contents:	
+[00:00:17]: 	K: 	override_enabled	 V: 	true	
+[00:00:17]: 	K: 	preset	 V: 	SURVIVAL_TOGETHER	
+[00:00:17]:   sanity-checking worldgenoverride.lua...	
+[00:00:17]: Loaded and applied world gen overrides from ../worldgenoverride.lua	
+[00:00:17]:   contained worldgen preset SURVIVAL_TOGETHER, loading...	
+[00:00:17]:   contained settings preset SURVIVAL_TOGETHER, loading...	
+[00:00:17]: Overwriting savedata with override file.	
+[00:00:17]: WorldSim::SimThread::SimThread()
+[00:00:17]: ABOUT TO INSTALL STACKTRACE
+[00:00:17]: DoLuaFile scripts/stacktrace.lua
+[00:00:17]: DoLuaFile loading buffer scripts/stacktrace.lua
+[00:00:17]: INSTALLED STACKTRACE
+[00:00:17]: Engine Seed: (1797252344 + 1804441606) & 0x7FFFFFFF = 1454210302
+[00:00:17]: WorldSim::SimThread::SimThread() complete
+[00:00:17]: THREAD - started 'WorldSim' (138960936367808)
+[00:00:17]: WorldSim::SimThread::Main()
+[00:00:17]: DoLuaFile scripts/worldgen_main.lua
+[00:00:17]: DoLuaFile loading buffer scripts/worldgen_main.lua
+[00:00:17]: Check for write access: TRUE
+[00:00:17]: Check for read access: TRUE
+[00:00:17]: Available disk space for save files: 148006 MB
+[00:00:17]: ModIndex: Load sequence finished successfully.	
+[00:00:17]: Reset() returning
+[00:00:17]: DLC enabled : 	false	
+[00:00:17]:   taskgrouplist:	default	Together	
+[00:00:17]:   taskgrouplist:	classic	Classic	
+[00:00:17]:   taskgrouplist:	cave_default	Underground	
+[00:00:17]:   taskgrouplist:	lavaarena_taskset	The Forge	
+[00:00:17]:   taskgrouplist:	quagmire_taskset	The Gorge	
+[00:00:17]: ModIndex:GetModsToLoad inserting modname, 	modxpector	
+[00:00:17]: ModIndex:GetModsToLoad inserting modname, 	metals_and_reforged	
+[00:00:17]: Loading mod: modxpector (ModXpector) Version:6.2.0-dev	
+[00:00:17]: Loading mod: metals_and_reforged (Metals and More Reforged) Version:2.9.7	
+[00:00:17]: Mod: metals_and_reforged (Metals and More Reforged)	Loading modworldgenmain.lua	
+[00:00:17]: Mod: modxpector (ModXpector)	Loading modworldgenmain.lua	
+[00:00:17]: Mod: modxpector (ModXpector)	  Mod had no modworldgenmain.lua. Skipping.	
+[00:00:17]: running worldgen_main.lua
+	
+[00:00:17]: SEED = 	1454210302	
+[00:00:17]: Generating world with these parameters:	
+[00:00:17]: level_type	SURVIVAL	
+[00:00:17]: level_data:	
+[00:00:17]: 	K: 	desc	 V: 	The standard Don't Starve experience.	
+[00:00:17]: 	K: 	hideminimap	 V: 	false	
+[00:00:17]: 	K: 	id	 V: 	SURVIVAL_TOGETHER	
+[00:00:17]: 	K: 	location	 V: 	forest	
+[00:00:17]: 	K: 	max_playlist_position	 V: 	999	
+[00:00:17]: 	K: 	min_playlist_position	 V: 	0	
+[00:00:17]: 	K: 	name	 V: 	Survival	
+[00:00:17]: 	K: 	numrandom_set_pieces	 V: 	4	
+[00:00:17]: 	K: 	override_level_string	 V: 	false	
+[00:00:17]: 	K: 	overrides	 V: 	table: 0x7e622aafa3e0	
+[00:00:17]: 		K: 	has_ocean	 V: 	true	
+[00:00:17]: 		K: 	keep_disconnected_tiles	 V: 	true	
+[00:00:17]: 		K: 	layout_mode	 V: 	LinkNodesByKeys	
+[00:00:17]: 		K: 	no_joining_islands	 V: 	true	
+[00:00:17]: 		K: 	no_wormholes_to_disconnected_tiles	 V: 	true	
+[00:00:17]: 		K: 	roads	 V: 	default	
+[00:00:17]: 		K: 	season_start	 V: 	default	
+[00:00:17]: 		K: 	start_location	 V: 	default	
+[00:00:17]: 		K: 	task_set	 V: 	default	
+[00:00:17]: 		K: 	world_size	 V: 	default	
+[00:00:17]: 		K: 	wormhole_prefab	 V: 	wormhole	
+[00:00:17]: 	K: 	playstyle	 V: 	survival	
+[00:00:17]: 	K: 	random_set_pieces	 V: 	table: 0x7e622aaf6c30	
+[00:00:17]: 		K: 	1	 V: 	Sculptures_2	
+[00:00:17]: 		K: 	2	 V: 	Sculptures_3	
+[00:00:17]: 		K: 	3	 V: 	Sculptures_4	
+[00:00:17]: 		K: 	4	 V: 	Sculptures_5	
+[00:00:17]: 		K: 	5	 V: 	Chessy_1	
+[00:00:17]: 		K: 	6	 V: 	Chessy_2	
+[00:00:17]: 		K: 	7	 V: 	Chessy_3	
+[00:00:17]: 		K: 	8	 V: 	Chessy_4	
+[00:00:17]: 		K: 	9	 V: 	Chessy_5	
+[00:00:17]: 		K: 	10	 V: 	Chessy_6	
+[00:00:17]: 		K: 	11	 V: 	Maxwell1	
+[00:00:17]: 		K: 	12	 V: 	Maxwell2	
+[00:00:17]: 		K: 	13	 V: 	Maxwell3	
+[00:00:17]: 		K: 	14	 V: 	Maxwell4	
+[00:00:17]: 		K: 	15	 V: 	Maxwell6	
+[00:00:17]: 		K: 	16	 V: 	Maxwell7	
+[00:00:17]: 		K: 	17	 V: 	Warzone_1	
+[00:00:17]: 		K: 	18	 V: 	Warzone_2	
+[00:00:17]: 		K: 	19	 V: 	Warzone_3	
+[00:00:17]: 	K: 	required_prefabs	 V: 	table: 0x7e622aaf59e0	
+[00:00:17]: 		K: 	1	 V: 	multiplayer_portal	
+[00:00:17]: 	K: 	required_setpieces	 V: 	table: 0x7e622aaf3c90	
+[00:00:17]: 		K: 	1	 V: 	Sculptures_1	
+[00:00:17]: 		K: 	2	 V: 	Maxwell5	
+[00:00:17]: 	K: 	settings_desc	 V: 	The standard Don't Starve experience.	
+[00:00:17]: 	K: 	settings_id	 V: 	SURVIVAL_TOGETHER	
+[00:00:17]: 	K: 	settings_name	 V: 	Survival	
+[00:00:17]: 	K: 	substitutes	 V: 	table: 0x7e622aaf3a70	
+[00:00:17]: 	K: 	version	 V: 	4	
+[00:00:17]: 	K: 	worldgen_desc	 V: 	The standard Don't Starve experience.	
+[00:00:17]: 	K: 	worldgen_id	 V: 	SURVIVAL_TOGETHER	
+[00:00:17]: 	K: 	worldgen_name	 V: 	Survival	
+[00:00:17]: 
+#######
+#
+# Generating SURVIVAL Mode Level
+#
+#######
+	
+[00:00:17]: Prefab Swap Selection: regular grass	
+[00:00:17]: Prefab Swap Selection: regular twigs	
+[00:00:17]: Prefab Swap Selection: regular berries	
+[00:00:17]: Sculptures_1 added to task Speak to the king	
+[00:00:17]: Maxwell5 added to task Speak to the king	
+[00:00:17]: Chessy_5 added to task Make a Beehat	
+[00:00:17]: Chessy_2 added to task Badlands	
+[00:00:17]: Chessy_2 added to task Great Plains	
+[00:00:17]: Sculptures_5 added to task Killer bees!	
+[00:00:17]: New size:	425	default	
+[00:00:17]: Creating story...	
+[00:00:17]: Applying mod to room 'Rocky'	
+[00:00:17]: Applying mod to room 'Rocky'	
+[00:00:17]: Applying mod to room 'Rocky'	
+[00:00:17]: Applying mod to room 'Rocky'	
+[00:00:17]: Applying mod to room 'Rocky'	
+[00:00:17]: Applying mod to room 'Rocky'	
+[00:00:17]: Applying mod to room 'Rocky'	
+[00:00:17]: Applying mod to room 'Rocky'	
+[00:00:17]: Applying mod to room 'Rocky'	
+[00:00:17]: Applying mod to room 'Rocky'	
+[00:00:17]: Applying mod to room 'Rocky'	
+[00:00:17]: Applying mod to room 'Rocky'	
+[00:00:17]: Applying mod to room 'Rocky'	
+[00:00:17]: Applying mod to room 'Rocky'	
+[00:00:17]: Applying mod to room 'CritterDen'	
+[00:00:17]: Applying mod to room 'Graveyard'	
+[00:00:17]: [Story Gen] Generate nodes. Starting at: 'Make a pick'	
+[00:00:17]: [Story Gen] LinkNodesByKeys	
+[00:00:17]: Finding valid start task...	
+[00:00:17]:    ...picked 	Make a pick	
+[00:00:17]: Has start node	Clearing	
+[00:00:17]: Adding Background Nodes	
+[00:00:17]: [Story Gen] Adding Cove Nodes	
+[00:00:17]: [Ocean] Processing ocean fake room content.	
+[00:00:17]: [WorldSimActual::WorldGen_InitializeNodePoints]
+[00:00:17]: [WorldSimActual::WorldGen_VoronoiPass]
+[00:00:17]: GenerateVoronoiMap [100]:
+.....10....20....30....40....50....60....70....80....90....100
+[00:00:19]: ...Done.
+[00:00:19]: [Story Gen] Finding nodes on mainland to connect a region to.	
+[00:00:19]: [Story Gen] Generate nodes. Starting at: 'MoonIsland_IslandShards'	
+[00:00:19]: [Story Gen] RestrictNodesByKey	
+[00:00:19]: [Story Gen] Adding Cove Nodes	
+[00:00:19]: [WorldSimActual::WorldGen_AddNewPositions]
+[00:00:19]: [WorldSimActual::WorldGen_VoronoiPass]
+[00:00:19]: GenerateVoronoiMap [50]:
+.....10....20....30....40....50
+[00:00:20]: ...Done.
+[00:00:20]: ... story created	
+[00:00:20]: Baking map...	425	
+[00:00:20]: [WorldSimActual::WorldGen_Commit] worldgen success.
+[00:00:20]: [WorldSimActual::ConvertToTileMap]
+[00:00:20]: [ConvertToTileMap]
+[00:00:20]: [WorldSimActual::ConvertToTileMap] complete
+[00:00:20]: [WorldSimActual::SeparateIslands]
+[00:00:20]: [SeparateIslands]
+[00:00:20]: [WorldSimActual::SeparateIslands] complete
+[00:00:20]: Map Baked!	
+[00:00:20]: [WorldSimActual::ForceConnectivity]
+[00:00:20]: [GenerateLandmasses]
+[00:00:20]: [GenerateLandmasses] islands: 12
+[00:00:20]: [MergeConnectedLandmasses] false
+[00:00:20]: [WorldSimActual::ForceConnectivity] complete
+[00:00:20]: [WorldSimActual::DrawRoads]
+[00:00:20]: [DrawRoads]
+[00:00:20]: [WorldSimActual::DrawRoads] complete
+[00:00:20]: Encoding...	
+[00:00:20]: [WorldSimActual::CreateNodeIdTileMap]
+[00:00:20]: Encoding... DONE	
+[00:00:20]: Checking Tags	
+[00:00:20]: Tag: Labyrinth	
+[00:00:20]: Tag: Maze	
+[00:00:20]: Populating voronoi...	
+[00:00:20]: [ReplaceSingleNonLandTiles] Validating...
+[00:00:20]: [ReplaceSingleNonLandTiles] Replaced 10 tiles.
+[00:00:20]: Not checking for disconnected tiles.	
+[00:00:21]: [Ocean] Placing ocean set pieces.	
+[00:00:21]: [Ocean] Placed 11 of 11 ocean set pieces.	
+[00:00:21]: [Ocean] Convert impassible to water...	
+[00:00:21]: [Ocean]  Square fill...	
+[00:00:23]: [Ocean]  Ground fill...	
+[00:00:23]: [Ocean]  Noise...	
+[00:00:24]: [Ocean]  Blend...	
+[WorldSimActual::GenerateBlendedMap]
+[WorldSimActual::GenerateBlendedMap]
+[WorldSimActual::GenerateBlendedMap]
+[00:00:24]: [Ocean]  Adding shoreline...	
+[00:00:24]: [Ocean] Void Outline...	
+[00:00:24]: [Ocean] Populating the ocean with lots of fun things to do...	
+[00:00:24]: [Ocean] Placing ocean set pieces.	
+[00:00:24]: [Ocean] Placed 9 of 9 ocean set pieces.	
+[00:00:24]: [Ocean] Placing ocean set pieces.	
+[00:00:24]: [Ocean] Placed 2 of 2 ocean set pieces.	
+[00:00:24]: [Ocean] Placing ocean set pieces.	
+[00:00:24]: [Ocean] Placed 3 of 3 ocean set pieces.	
+[00:00:24]: Checking Required Prefab moon_altar_rock_glass has at least 1 instances (1 found).	
+[00:00:24]: Checking Required Prefab sculpture_bishop has at least 1 instances (3 found).	
+[00:00:24]: Checking Required Prefab pigking has at least 1 instances (1 found).	
+[00:00:24]: Checking Required Prefab moon_fissure has at least 2 instances (99 found).	
+[00:00:24]: Checking Required Prefab monkeyqueen has at least 1 instances (1 found).	
+[00:00:24]: Checking Required Prefab terrariumchest has at least 1 instances (1 found).	
+[00:00:24]: Checking Required Prefab gravestone has at least 1 instances (20 found).	
+[00:00:24]: Checking Required Prefab statueglommer has at least 1 instances (1 found).	
+[00:00:24]: Checking Required Prefab waterplant has at least 1 instances (90 found).	
+[00:00:24]: Checking Required Prefab balatro_machine has at least 1 instances (1 found).	
+[00:00:24]: Checking Required Prefab sculpture_rook has at least 1 instances (2 found).	
+[00:00:24]: Checking Required Prefab hermithouse_construction1 has at least 1 instances (1 found).	
+[00:00:24]: Checking Required Prefab moon_altar_rock_seed has at least 1 instances (1 found).	
+[00:00:24]: Checking Required Prefab charlie_stage_post has at least 1 instances (1 found).	
+[00:00:24]: Checking Required Prefab statueharp_hedgespawner has at least 1 instances (1 found).	
+[00:00:24]: Checking Required Prefab crabking_spawner has at least 1 instances (1 found).	
+[00:00:24]: Checking Required Prefab moon_altar_rock_idol has at least 1 instances (1 found).	
+[00:00:24]: Checking Required Prefab junk_pile_big has at least 1 instances (1 found).	
+[00:00:24]: Checking Required Prefab sculpture_knight has at least 1 instances (2 found).	
+[00:00:24]: Checking Required Prefab oceanwhirlbigportal has at least 1 instances (1 found).	
+[00:00:24]: [ReplaceSingleNonLandTiles] Validating...
+[00:00:24]: [ReplaceSingleNonLandTiles] Replaced 0 tiles.
+[00:00:24]: Done forest map gen!	
+[00:00:24]: Checking map...	
+[00:00:24]: Generation complete, injecting world entities.	
+[00:00:24]: Injected world entities.	
+[00:00:25]: WorldSim::SimThread::Main() complete
+[00:00:25]: Serializing world: session/8AF8E7786C016829/0000000002
+[00:00:25]: Klump load on boot started.	
+[00:00:25]: Klump files loaded: 	0	
+[00:00:25]: 	Unload FE	
+[00:00:25]: MarkAndSweepPrefabs: 0.001821
+[00:00:25]: MarkAndSweepPrefabs: 0.000124
+[00:00:25]: MarkAndSweepPrefabs: 0.000063
+[00:00:25]: 	Unload FE done	
+[00:00:25]: MarkAndSweepPrefabs: 0.001185
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	Registering prefabs	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/warworkbench	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    warworkbench	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    warworkbench_placer	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/forginghammerold	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    forginghammerold	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/pithpikeold	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    pithpikeold	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    jaggedslashfx	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/blacksmith_edgeold	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    blacksmith_edgeold	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/metal_dusts	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    copper_dust	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    iron_dust	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    gold_dust	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/metals	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    greengem_dummy	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    bluegem_dummy	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    copper_ingot	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    moonglass_ingot	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    goldnugget_dummy	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    iron_ore	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    adamantium_ingot	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    nitre_dummy	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    opalgem_dummy	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    orangegem_dummy	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    yellowgem_dummy	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    copper_ore	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    redgem_dummy	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    purplegem_dummy	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    junk_dust	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    gold_ingot	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    bronze_ingot	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    iron_ingot	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/metal_smelter	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    metal_smelter	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    metal_smelter_placer	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/gem_shards	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    redgem_shard	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    yellowgem_shard	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    bluegem_shard	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    purplegem_shard	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    greengem_shard	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    orangegem_shard	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/newrocks	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    spikyrock	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    ironrock	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/goldore	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    gold_ore	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/halberd	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    halberd	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/jagged_armor	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    jagged_armor	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/tfwp_hats	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    tfwp_luxury_nox_helm_hat	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/marble_chest	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    marble_chest	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    marble_chest_placer	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/cold_safe	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    cold_safe	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    cold_safe_placer	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/metal_storage_chest	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    metal_storage_chest	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    metal_storage_chest_placer	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/marbleseed	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    marbleseed	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    marbleseed_placer	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/scepter	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    scepter	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/sharkscale	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    sharkscale	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/forkstick	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    forkstick	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/shears	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    shears	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/craftbook	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    craftbook	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/metallurgy_reference_book	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    metallurgy_reference_book	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/mam_stone_chisel	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    mam_stone_chisel	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/cursed_piggy	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    cursed_piggy	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/cursed_piggy_mask	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    cursed_piggy_mask	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/cursed_piggy_weapon	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    cursed_piggy_weapon	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/donharpoon	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    donharpoon	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/dst_willowdoll	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    dst_willowdoll	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/forginghammer	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    forginghammer	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    forginghammer_crackle_fx	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    forginghammer_cracklebase_fx	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    forgeelectricute_fx	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/pithpike	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    pithpike	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/spiralspear	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    spiralspear	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/blacksmith_edge	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    blacksmith_edge	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/weaponsparks_fx	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    weaponsparks_fx	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering prefab file: prefabs/forgespear_fx	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	    forgespear_fx	
+[00:00:34]: Mod: metals_and_reforged (Metals and More Reforged)	  Registering default mod prefab	
+[00:00:34]: Mod: modxpector (ModXpector)	Registering prefabs	
+[00:00:34]: Mod: modxpector (ModXpector)	  Registering default mod prefab	
+[00:00:34]: 	LOAD BE	
+[00:01:03]: 	LOAD BE: done	
+[00:01:03]: Begin Session: 8AF8E7786C016829
+[00:01:03]: saving to server_temp/server_save	
+[00:01:03]: MiniMapComponent::AddAtlas( minimap/minimap_data1.xml )
+[00:01:03]: MiniMapComponent::AddAtlas( minimap/minimap_data2.xml )
+[00:01:03]: MiniMapComponent::AddAtlas( minimap/minimap_data3.xml )
+[00:01:03]: MiniMapComponent::AddAtlas( ../mods/metals_and_reforged/images/inventoryimages/metal_smelter.xml )
+[00:01:03]: MiniMapComponent::AddAtlas( ../mods/metals_and_reforged/images/mapicons/spikyrock.xml )
+[00:01:03]: MiniMapComponent::AddAtlas( ../mods/metals_and_reforged/images/mapicons/ironrock.xml )
+[00:01:03]: MiniMapComponent::AddAtlas( ../mods/metals_and_reforged/images/inventoryimages/willowdoll.xml )
+[00:01:03]: Loading 19 new character(s)	
+[00:01:07]: Total 19 character(s) loaded	
+[00:01:07]: Loading Nav Grid	
+[00:01:07]: World generated on build 765779 with save version: 5.27, using seed: 1454210302	
+[00:01:14]: Reconstructing topology	
+ue pre=true lunged=true siderange=1.5	
+[00:01:26]: RemoteCommandInput: "P96LUNGE_ALT=false P96LUNGE_ON=false local e=SpawnPrefab("grass") e.Transform:SetPosition(P96LAND.x,0,P96LAND.z) e:AddComponent("weapon") e:AddComponent("aoeweapon_lunge") local c=e.components.aoeweapon_lunge c:SetWidth(6) c:SetOnLungeFn(function() P96LUNGE_ON=true end) e.components.weapon.HasAltAttack=function() return true end e.components.weapon.DoAltAttack=function(self,doer,targets) P96LUNGE_ALT=true end local ok,ret=pcall(function() return c:DoLunge(P96DOER,P96DOER:GetPosition(),Vector3(P96LAND.x+4,0,P96LAND.z)) end) print("PROBE96_LUNGE_FORGE_START ok="..tostring(ok).." ret="..tostring(ret).." onlunge="..tostring(P96LUNGE_ON).." width="..tostring(c.width).." siderange="..tostring(c.siderange)) P96LUNGE_E=e"
+[00:01:26]: PROBE96_LUNGE_FORGE_START ok=true ret=true onlunge=true width=6 siderange=3	
+[00:01:53]: RemoteCommandInput: "print("PROBE96_LUNGE_FORGE alt="..tostring(P96LUNGE_ALT).." onlunge="..tostring(P96LUNGE_ON)) if P96LUNGE_E then P96LUNGE_E:Remove() end"
+[00:01:53]: PROBE96_LUNGE_FORGE alt=true onlunge=true	
+[00:01:55]: RemoteCommandInput: "P96DOER.Transform:SetPosition(P96LAND.x,0,P96LAND.z) P96ATK.Transform:SetPosition(P96LAND.x+2,0,P96LAND.z) P96DOER.Transform:SetRotation(P96DOER:GetAngleToPoint(P96ATK.Transform:GetWorldPosition())) local e=SpawnPrefab("grass") e:AddComponent("parryweapon") local c=e.components.parryweapon local pre,parried=false,false c:SetParryArc(178) c:SetOnPreParryFn(function() pre=true end) c:SetOnParryFn(function() parried=true end) c:OnPreParry(P96DOER) local ok,ret=pcall(function() return c:TryParry(P96DOER,P96ATK,10,nil,nil) end) print("PROBE96_PARRY_VANILLA ok="..tostring(ok).." ret="..tostring(ret).." pre="..tostring(pre).." onparry="..tostring(parried).." arc="..tostring(c.arc)) e:Remove()"
+[00:01:55]: PROBE96_PARRY_VANILLA ok=true ret=true pre=true onparry=true arc=178	
+[00:01:57]: RemoteCommandInput: "P96DOER.Transform:SetPosition(P96LAND.x,0,P96LAND.z) P96ATK.Transform:SetPosition(P96LAND.x+2,0,P96LAND.z) P96DOER.Transform:SetRotation(P96DOER:GetAngleToPoint(P96ATK.Transform:GetWorldPosition())) P96ATK.components.combat.damagetype=1 local e=SpawnPrefab("grass") e:AddComponent("parryweapon") local c=e.components.parryweapon local started=false c:SetOnParryStartFn(function() started=true end) print("PROBE96_DT console="..tostring(rawget(_G,"DAMAGETYPES") and rawget(_G,"DAMAGETYPES").PHYSICAL).." global="..tostring(rawget(_G,"GLOBAL") and rawget(rawget(_G,"GLOBAL"),"DAMAGETYPES"))) print("PROBE96_PARRY_DEBUG rot="..tostring(P96DOER.Transform:GetRotation()).." angleto="..tostring(P96DOER:GetAngleToPoint(P96ATK.Transform:GetWorldPosition())).." dtype="..tostring(P96ATK.components.combat.damagetype)) local okpre,errpre=pcall(function() c:OnPreParry(P96DOER) end) local ok,ret=pcall(function() return c:TryParry(P96DOER,P96ATK,10,nil,nil) end) print("PROBE96_PARRY_FORGE okpre="..tostring(okpre).." errpre="..tostring(errpre).." ok="..tostring(ok).." ret="..tostring(ret).." onparrystart="..tostring(started).." duration="..tostring(c.duration).." max_angle="..tostring(c.max_angle)) e:Remove()"
+[00:01:57]: PROBE96_DT console=nil global=nil	
+[00:01:57]: PROBE96_PARRY_DEBUG rot=0 angleto=0 dtype=1	
+[00:01:57]: PROBE96_PARRY_FORGE okpre=true errpre=nil ok=true ret=true onparrystart=true duration=2 max_angle=70	
+[00:01:59]: RemoteCommandInput: "P96EV={} P96SG=P96DOER.sg P96OLD=P96SG.PushEvent P96SG.PushEvent=function(self,ev,...) P96EV[ev]=true return P96OLD(self,ev,...) end local e=SpawnPrefab("grass") e:AddComponent("parryweapon") local c=e.components.parryweapon local tried=false c.ontryparry=function() tried=true return true end c:OnPreParry(P96DOER) local ok,ret=pcall(function() return c:TryParry(P96DOER,P96ATK,10,nil,nil) end) print("PROBE96_PARRY_TRYONLY ok="..tostring(ok).." ret="..tostring(ret).." ontryparry="..tostring(tried).." start_parry="..tostring(P96EV.start_parry==true).." try_parry="..tostring(P96EV.try_parry==true)) e:Remove()"
+[00:01:59]: PROBE96_PARRY_TRYONLY ok=true ret=true ontryparry=true start_parry=true try_parry=true	
+[00:02:01]: RemoteCommandInput: "P96EV={} local e=SpawnPrefab("grass") e:AddComponent("parryweapon") local c=e.components.parryweapon local started=false c:SetOnParryStartFn(function() started=true end) c:OnPreParry(P96DOER) local ok,ret=pcall(function() return c:TryParry(P96DOER,P96ATK,10,nil,nil) end) print("PROBE96_PARRY_STARTONLY ok="..tostring(ok).." ret="..tostring(ret).." onparrystart="..tostring(started).." start_parry="..tostring(P96EV.start_parry==true).." try_parry="..tostring(P96EV.try_parry==true)) e:Remove() P96SG.PushEvent=P96OLD"
+[00:02:01]: PROBE96_PARRY_STARTONLY ok=true ret=true onparrystart=true start_parry=true try_parry=true	
+[00:02:03]: RemoteCommandInput: "if P96DOER then P96DOER:Remove() end if P96ATK then P96ATK:Remove() end print("PROBE96_DONE=1")"
+[00:02:03]: PROBE96_DONE=1	
+[00:02:05]: RemoteCommandInput: "print("MAM297_DONE=1")"
+[00:02:05]: MAM297_DONE=1	
+[00:02:07]: RemoteCommandInput: "c_shutdown(true)"
+[00:02:07]: c_shutdown	true	
+[00:02:07]: Available disk space for save files: 148004 MB
+[00:02:08]: Serializing world: session/8AF8E7786C016829/0000000003
+[00:02:08]: Truncating to snapshot #3...
+[00:02:08]:  - session/8AF8E7786C016829/0000000002
+[00:02:08]:    1 file(s) removed
+Updates 0Seconds elapsed: 127.508 fps:0
+Saving Dedicated server data...
+[00:02:08]: Available disk space for save files: 148004 MB
+[00:02:08]: Serializing world: session/8AF8E7786C016829/0000000004
+[00:02:08]: Truncating to snapshot #4...
+[00:02:08]:  - session/8AF8E7786C016829/0000000003
+[00:02:08]:    1 file(s) removed
+[00:02:08]: [Steam] SendUserDisconnect for ''
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+sendto failed with code -1 for char 0 and length 4.
+[00:02:10]: Collecting garbage...
+[00:02:11]: lua_gc took 1.11 seconds
+[00:02:11]: ~ShardLuaProxy()
+[00:02:11]: ~cEventLeaderboardProxy()
+[00:02:11]: ~ItemServerLuaProxy()
+[00:02:11]: ~InventoryLuaProxy()
+[00:02:11]: ~NetworkLuaProxy()
+[00:02:11]: ~SimLuaProxy()
+[00:02:12]: lua_close took 1.10 seconds
+[00:02:12]: MarkAndSweepPrefabs: 0.048496
+[00:02:12]: CurlRequestManager::ClientThread::Main() complete
+[00:02:12]: HttpClient2 discarded 0 callbacks.
+[00:02:13]: Shutting down

@@ -37,3 +37,10 @@ Marcadores idênticos nos dois boots, `lua_errors=0`, rc=0:
 - `PROBE96_LUNGE_FORGE alt=true onlunge=true` (SetWidth/SetOnLungeFn/alt-attack agendado)
 - `PROBE96_PARRY_VANILLA ok=true ret=true pre=true onparry=true arc=178` (SetParryArc/SetOnPreParryFn/SetOnParryFn/TryParry)
 - `PROBE96_PARRY_FORGE okpre=true ok=true ret=true onparrystart=true duration=2 max_angle=70` (SetOnParryStartFn/TryParry Forge)
+
+## Correção despacho parry Forge (revisão, 2026-12-14)
+Revisão apontou: despacho Forge condicionado só a `onparrystart` — arma só com `ontryparry` caía no caminho vanilla e `start_parry`/`try_parry` não eram emitidos sem o callback de start. Correção: modo Forge = `onparrystart` OU `ontryparry`; `OnPreParry` emite `start_parry` nos dois casos; `TryParry` emite `try_parry` e honra `ontryparry`; novo setter `SetOnTryParryFn`. parryweapon sha256 `c32b44f6f612a434bef26da5648a2f384b9de530cc34c828cfee75f031e4d188`.
+Revalidado dois boots (save novo + reaproveitado), `lua_errors=0`, rc=0, marcadores idênticos, evidência em `evidencia-probe96b-2026-12-14/`:
+- `PROBE96_PARRY_TRYONLY ok=true ret=true ontryparry=true start_parry=true try_parry=true`
+- `PROBE96_PARRY_STARTONLY ok=true ret=true onparrystart=true start_parry=true try_parry=true`
+- vanilla e Forge anteriores inalterados.

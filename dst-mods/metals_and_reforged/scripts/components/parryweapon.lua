@@ -30,9 +30,11 @@ end
 
 --This is purely for stategraph animation sfx, can actually be bypassed!
 function ParryWeapon:OnPreParry(doer)
-    if self.onparrystart ~= nil then
+    if self.onparrystart ~= nil or self.ontryparry ~= nil then
         if doer.sg then doer.sg:PushEvent("start_parry") end
-        self.onparrystart(self.inst, doer)
+        if self.onparrystart ~= nil then
+            self.onparrystart(self.inst, doer)
+        end
     end
     if self.onpreparryfn ~= nil then
         self.onpreparryfn(self.inst, doer)
@@ -76,8 +78,9 @@ end
 
 -- MAM compat: API Forge (SetOnParryStartFn/duration/max_angle) sobre a vanilla.
 function ParryWeapon:SetOnParryStartFn(fn) self.onparrystart = fn end
+function ParryWeapon:SetOnTryParryFn(fn) self.ontryparry = fn end
 function ParryWeapon:TryParry(doer, attacker, damage, weapon, stimuli)
-    if self.onparrystart ~= nil then
+    if self.onparrystart ~= nil or self.ontryparry ~= nil then
         if doer.sg then doer.sg:PushEvent("try_parry") end
         if self.ontryparry then return self.ontryparry(doer, attacker, damage, weapon, stimuli) end
         local src = attacker or weapon
