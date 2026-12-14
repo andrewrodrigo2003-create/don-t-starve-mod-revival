@@ -21,3 +21,19 @@ Os três viraram superconjuntos compatíveis (mesmo padrão do aoespell): implem
 - APIs vanilla e MAM presentes nos três componentes (probe `type(...)==function`).
 
 Limite: headless não prova animação/HUD/cliente gráfico; skill tree do Woodie em si não foi exercitada com jogador real.
+
+## Probes reproduzíveis leap/lunge/parry no SHA final (2026-12-14)
+Revisão pediu exercitar APIs vanilla e Forge (não só presença). Executado no servidor dedicado offline build 765779, ModXpector 6.2.0-dev, MAM 2.9.7 da candidata + arquivos exatos do HEAD `b8e917b006bbe879d1625a3262952e4e6f3e190c` (sha256: aoespell `b7e450bc…`, aoeweapon_leap `92ea348e…`, aoeweapon_lunge `5d76a5d4…`, parryweapon corrigido abaixo `f7e675f2…`).
+
+Bug achado pelo probe: `parryweapon.lua` TryParry Forge referenciava `DAMAGETYPES` nu — variável não declarada no env do componente (DAMAGETYPES vive no env do mod, mod_main.lua), crash ao exercitar. Correção neste commit: `rawget` com fallback `{PHYSICAL=1, MAGIC=2}` espelhando mod_main.
+
+Procedimento: `run_magia96.py --mam-dir /tmp/mam-test96 --label probe96-boot1 --cmds-file cmds_probe96.txt`; boot2 igual com `--keep-save`. Probe e runner em `evidencia-probe96-2026-12-14/` com logs brutos integrais (boot1 sha256 `4f643821ac10bacc152050aafb48c947f50733aeee90ce8cb3c16e327d52afca`, boot2 `235b158382f8b4c1484a8e0214ca5cd78ad5df65bd4b55182c89877e7566f79e`).
+
+Marcadores idênticos nos dois boots, `lua_errors=0`, rc=0:
+- `PROBE96_AOESPELL spellfn=true aoe=false ok=true cancast=true`
+- `PROBE96_LEAP_VANILLA ok=true ret=true pre=true leapt=true radius=4` (SetAOERadius/SetOnPreLeapFn/SetOnLeaptFn/DoLeap)
+- `PROBE96_LEAP_FORGE ok=true ret=true alt=true onleap=true range=5 radius=5` (SetRange/SetOnLeapFn/alt-attack)
+- `PROBE96_LUNGE_VANILLA ok=true ret=true pre=true lunged=true siderange=1.5` (SetSideRange/SetTrailFX/SetSound/SetOnPreLungeFn/SetOnLungedFn/DoLunge)
+- `PROBE96_LUNGE_FORGE alt=true onlunge=true` (SetWidth/SetOnLungeFn/alt-attack agendado)
+- `PROBE96_PARRY_VANILLA ok=true ret=true pre=true onparry=true arc=178` (SetParryArc/SetOnPreParryFn/SetOnParryFn/TryParry)
+- `PROBE96_PARRY_FORGE okpre=true ok=true ret=true onparrystart=true duration=2 max_angle=70` (SetOnParryStartFn/TryParry Forge)

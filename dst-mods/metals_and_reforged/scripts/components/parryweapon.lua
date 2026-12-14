@@ -85,7 +85,10 @@ function ParryWeapon:TryParry(doer, attacker, damage, weapon, stimuli)
         local angle = math.abs(drot + (drot > 180 and -360 or drot < -180 and 360 or 0))
         local dtype = src.components.weapon and src.components.weapon.damagetype
             or src.components.combat and src.components.combat.damagetype
-        return angle <= self.max_angle and dtype == DAMAGETYPES.PHYSICAL
+        local g = rawget(_G, "GLOBAL") or _G
+        -- DAMAGETYPES vive no env do mod (mod_main.lua); componente roda no env do jogo.
+        local dt = rawget(g, "DAMAGETYPES") or rawget(_G, "DAMAGETYPES") or { PHYSICAL = 1, MAGIC = 2 }
+        return angle <= self.max_angle and dt ~= nil and dtype == dt.PHYSICAL
     end
     return self:TryParryVanilla(doer, attacker, damage, weapon, stimuli)
 end
