@@ -19,8 +19,14 @@ local prefabs =
 ---------------------------------------------------------------------------
 
 local function DoEarthShift(inst)
+    if inst == nil or not inst:IsValid() or inst.Transform == nil then
+        return
+    end
     local x, y, z = inst.Transform:GetWorldPosition()
     local efx = SpawnPrefab("groundpoundring_fx")
+    if efx == nil then
+        return
+    end
     efx.Transform:SetPosition(x, y, z)
     --efx.Transform:SetScale(.75, .75, .75)
     efx.Transform:SetScale(2, 2, 2)
