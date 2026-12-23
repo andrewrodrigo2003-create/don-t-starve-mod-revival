@@ -8,27 +8,35 @@ local assets =
 
 local function doanim(inst, worker)
     inst:DoTaskInTime(1 * FRAMES, function(inst)
+        if not inst:IsValid() then return end
         inst.Transform:SetScale(1.05, .95, 1.05)
     end)
     inst:DoTaskInTime(2 * FRAMES, function(inst)
+        if not inst:IsValid() then return end
         inst.Transform:SetScale(1.1, .90, 1.1)
     end)
     inst:DoTaskInTime(3 * FRAMES, function(inst)
+        if not inst:IsValid() then return end
         inst.Transform:SetScale(1.15, .85, 1.15)
     end)
     inst:DoTaskInTime(4 * FRAMES, function(inst)
+        if not inst:IsValid() then return end
         inst.Transform:SetScale(1.20, .80, 1.20)
     end)
     inst:DoTaskInTime(5 * FRAMES, function(inst)
+        if not inst:IsValid() then return end
         inst.Transform:SetScale(1.15, .85, 1.15)
     end)
     inst:DoTaskInTime(6 * FRAMES, function(inst)
+        if not inst:IsValid() then return end
         inst.Transform:SetScale(1.1, .90, 1.1)
     end)
     inst:DoTaskInTime(7 * FRAMES, function(inst)
+        if not inst:IsValid() then return end
         inst.Transform:SetScale(1.05, .95, 1.05)
     end)
     inst:DoTaskInTime(8 * FRAMES, function(inst)
+        if not inst:IsValid() then return end
         inst.Transform:SetScale(1, 1, 1)
     end)
 end
