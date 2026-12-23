@@ -1,0 +1,38 @@
+MAM297_BOOT_OK=1 mx=6.2.0-dev
+MAM297_RECIPES iron_ingot=false shears=true armor_sanity=true
+MAM297_STRINGS marbleseed_desc=nil ironrock=nil
+MAM297_MAXITEMSLOTS=25
+MAM297_LAND=true
+MAM297_SPAWN iron_ingot=true
+MAM297_SPAWN donharpoon=true
+MAM297_SPAWN halberd=true
+MAM297_SPAWN shears=true
+MAM297_SPAWN metal_smelter=true
+MAM297_SPAWN warworkbench=true
+MAM297_SPAWN marble_chest=true
+MAM297_SPAWN blacksmith_edgeold=true
+MAM297_SPAWN goldenaxe=true
+MAM297_SPAWN goldenshovel=true
+[ModXpector] pronto 6.2.0-dev test_mode=true
+[ModXpector] MXVP_STEP 1 SPAWN PASS setup_spawn
+[ModXpector] MXVP_ISSUE PICKUP tentativa=1 direto=false sg=idle dist=5.9999980926514 work=nil
+MAM297_VP_START=true
+[ModXpector] MXVP_STEP 2 PICKUP PASS oraculo_ok tentativas=1
+[ModXpector] MXVP_STEP 3 EQUIP PASS ja_equipado
+[ModXpector] MXVP_STEP 4 GIVE PASS setup_give
+[ModXpector] MXVP_STEP 5 GIVE PASS setup_give
+[ModXpector] MXVP_STEP 6 GIVE PASS setup_give
+[ModXpector] MXVP_STEP 7 CRAFT PASS craft_ok
+[ModXpector] MXVP_STEP 8 EQUIP PASS equipado
+[ModXpector] MXVP_STEP 9 SPAWN PASS setup_spawn
+[ModXpector] MXVP_ISSUE PICKUP tentativa=1 direto=true sg=doshortaction dist=1.0786170959473 work=nil
+[ModXpector] MXVP_STEP 10 PICKUP PASS oraculo_ok tentativas=1
+[ModXpector] MXVP_STEP 11 EQUIP PASS equipado
+[ModXpector] MXVP_STEP 12 SPAWN PASS setup_spawn
+[ModXpector] MXVP_ISSUE ATTACK tentativa=1 direto=false sg=doshortaction dist=3.0786170959473 work=nil
+[ModXpector] MXVP_ISSUE ATTACK tentativa=2 direto=false sg=attack dist=5.010555267334 work=nil
+[ModXpector] MXVP_STEP 13 ATTACK PASS oraculo_ok tentativas=2
+[ModXpector] MXVP_VERDICT PASS cenario=vp_mam passos=13
+[ModXpector] MXVP_JSON_BEGIN chunks=6
+[ModXpector] MXVP_JSON_END
+[ModXpector] MXVP_DONE=1 veredito=PASS

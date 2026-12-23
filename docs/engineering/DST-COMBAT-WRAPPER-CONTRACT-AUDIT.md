@@ -92,3 +92,32 @@ The Workshop page currently shows version 0.5, 336.599 KB, updated 18 Apr 2026, 
 This is evidence that the mod has had at least one reported startup compatibility conflict with another mod. It does **not** establish that MAM is the cause, nor that the same conflict exists in the user's installed copy. It strengthens the reason to inspect the exact local `modmain.lua`, dependencies, Action/StateGraph registrations, and first startup error rather than focusing only on in-world combat APIs.
 
 Source: https://steamcommunity.com/sharedfiles/filedetails/?id=3516850707 (page metadata, compatibility status, and dated comments).
+
+
+## Validade da referência e auditoria atual — 2026-12-03
+
+**Aviso de validade:** as referências de contrato deste documento são históricas. O perfil usado na auditoria anterior apontava para API reference build `722832` (21/04/2026). O build DST observado no mapa de pesquisa em 03/12/2026 é `27075228`; o espelho público consultado em `4aece413` não foi confirmado como equivalente ao build instalado. As afirmações específicas de assinatura/retorno deste documento não devem ser tratadas como contrato atual nem usadas isoladamente para alterar wrappers.
+
+### Evidência estática atual do MAM
+
+- Código auditado: branch da PR #51, HEAD de código `e9e4510fbe19296a978e316176c4ead248234ff9` (0 commits atrás da main; PR draft).
+- `MAM wrapper AST audit`: run `47127870484`; 30 testes aprovados; 100 arquivos Lua analisados, 0 erros de parsing e 0 arquivos ignorados. Foram encontrados 38 candidatos: 24 chamadas anteriores na última expressão de retorno, 12 chamadas anteriores não retornadas diretamente, 1 captura de múltiplos resultados seguida de retorno e 1 resultado capturado não localizado no retorno. Não há candidato de truncamento de tupla. Os achados lexicais restantes não provam defeito de runtime.
+- Correção defensiva em `initialise/modded_map.lua`: `MapScreen.OnControl` usa `pack_returns`/`unpack_returns`, preservando todos os valores da função base, inclusive nils intermediários/finais. O harness `minimap_return_arity_test.lua` carrega o arquivo real e confirma `true, nil, "trailing-sentinel"` e o retorno único `false`; passou em Lua 5.1 no run `47126497242`.
+- O candidato `scripts/mod_main.lua:355`, callback `self.altdamagecalc`, é um falso positivo de multi-retorno: o contrato interno do MAM consome o callback como valor escalar `E` dentro de `CalcDamage` e o encaminha para `ApplyAltDamage`. O wrapper captura um único valor e usa fallback escalar; não há perda de tupla nesse caminho.
+- A revisão manual das 12 chamadas não retornadas diretamente identificou callbacks de efeito colateral (`OnUpdate`, `ToggleMap`, `OnZoomIn/Out`, `OnLoad`, `widgetsetup`, `state.onenter`) e wrappers que selecionam/empacotam resultados (`GetActionButtonAction`, `AttackRange`, `OnControl`, `ContainerWidget.Open`). Nenhuma perda de retorno foi confirmada nesses casos.
+
+### Debuffable — duplicação eliminada
+
+A branch MAM tinha duas inscrições idênticas de `AddComponentPostInit("debuffable")`, enquanto a main continha apenas uma. A segunda inscrição envolvia novamente os mesmos métodos e duplicava as atualizações de `player_classified.net_buffs` em cada AddDebuff/RemoveDebuff. A inscrição duplicada foi removida; os wrappers restantes agora retornam os resultados de `ar(self, m, ...)` e `as(self, m, ...)`. O teste `tests/test_debuffable_wrapper_contract.py` verifica inscrição única e forwarding de retorno; passou na CI.
+
+### Inventário estático e CI atual
+
+- `DST forensic toolkit checks`: run `47127870159`; 13 testes aprovados.
+- `DST minimap performance contract`: run `47127870332`; 8 testes aprovados.
+- Inventário estático: 246 arquivos, 100 arquivos Lua, 173 sinais lexicais e 56 candidatos de registro; 0 conflitos cross-mod potenciais e 0 erros de leitura. Os sinais são pistas, não defeitos. O verificador de sintaxe interno do inventário estava indisponível; a sintaxe foi coberta separadamente pela CI do MAM.
+- `Metals and More Lua checks`: run `47127869884`; parsing Lua 5.1 de todos os arquivos MAM e do simulador aprovado; 35 suites Lua do runner DST Lab, 10 testes Python do runner, configuração com 335 verificações, contratos de habilidade 19/19, integração Forge 15/15, StateGraph 10/10, container widget 7/7, listener simulator EVT-01–EVT-14 (14/14), regrowth save references 11/11, assets, teste de debuffable e empacotamento passaram.
+- Pacote CI `metals-and-more-reforged-2.9.7.zip`, artifact `15734106331`, SHA-256 `a69eb74759cea437729408a2e081e0685b47a462a59ae18a17788bf0041aa31c`. É artefato de validação da PR, não publicação/release.
+
+### Decisão técnica
+
+O truncamento potencial de retorno em `MapScreen.OnControl` foi eliminado com preservação genérica da tupla e teste de integração. A duplicação de wrappers de debuff foi removida e os retornos originais agora são encaminhados. O alerta de `altdamagecalc` foi classificado como contrato escalar interno do MAM. Nenhuma alteração foi baseada na referência DST antiga. A compatibilidade com o build instalado ainda exige fonte/runtime atual; esta auditoria é L2 de CI/harness, não demonstra L4 in-game nem L5 multiplayer.
