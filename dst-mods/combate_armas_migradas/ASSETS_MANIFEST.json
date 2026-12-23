@@ -161,6 +161,12 @@
       "path": "sound/dontstarve_DLC003.fev",
       "bytes": 789504,
       "sha256_hash_de_copia": "af996936574daa0bd8a931ff37c07888d45c533f3d99374ccdc66d7bc6ce76f2"
+    },
+    {
+      "path": "fonts/talkingfont_scaredcrow.zip",
+      "bytes": 185705,
+      "sha256_hash_de_copia": "7e12674daf71cb0fd88083c821fa942de34d3fb056774eec91b3d42e1269f9a6",
+      "nota": "migracao completada 2026-12-23 etapa3: tot_ui+fonte do cursed_piggy faltavam na etapa1"
     }
   ]
 }

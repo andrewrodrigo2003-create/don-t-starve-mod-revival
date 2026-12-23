@@ -61,6 +61,9 @@ if GetModConfigData("legacy_forge_weapon_abilities") then
 end
 modimport("initialise/modded_playerpost.lua")
 modimport("initialise/modded_forgepack.lua")
+-- Fonte do cursed_piggy (tot_ui do MAM): sem ela TALKINGFONT_SCAREDCROW
+-- nao existe e o spawn do cursed_piggy quebra (provado no lab 768999).
+modimport("scripts/tot_ui.lua")
 
 -- Nomes/descricoes herdados do MAM (modmain.lua @ 5aeef2c).
 STRINGS.NAMES.HALBERD = "Halberd"
@@ -81,3 +84,19 @@ STRINGS.CHARACTERS.GENERIC.DESCRIBE.PITHPIKEOLD = "Which end goes where?"
 STRINGS.RECIPE_DESC.BLACKSMITH_EDGEOLD = "A super large sword for epic sized fun."
 STRINGS.NAMES.BLACKSMITH_EDGEOLD = "Blacksmith's Edge"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.BLACKSMITH_EDGEOLD = "Now that's a work of art!"
+
+-- Strings do conjunto cursed_piggy herdadas do MAM (modmain.lua @ 5aeef2c);
+-- faltavam na etapa 1 (auditoria 768999: 3 string_ausente).
+STRINGS.NAMES.CURSED_PIGGY_WEAPON = "Killer's Spike"
+STRINGS.NAMES.CURSED_PIGGY_MASK = "Killer's Mask"
+STRINGS.CHARACTERS.GENERIC.DESCRIBE.CURSED_PIGGY_WEAPON = "It's pointy!"
+STRINGS.CHARACTERS.GENERIC.DESCRIBE.CURSED_PIGGY_MASK = "What a scary mask!"
+STRINGS.NAMES.CURSED_PIGGY = "Killer"
+STRINGS.CHARACTERS.GENERIC.DESCRIBE.CURSED_PIGGY = "I didn't think pigs could grow THAT much."
+STRINGS.CURSED_PIGGY_TALK_FIGHT = {
+    "I'LL KILL NOW!",
+    "GET HERE!",
+    "DON'T TRY TO RUN AWAY!",
+    "NOWHERE TO HIDE!",
+    "CHOP CHOP! I'M GONNA GET YA",
+}
