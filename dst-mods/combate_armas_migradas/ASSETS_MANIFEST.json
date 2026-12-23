@@ -1,0 +1,172 @@
+{
+  "origem": "dst-mods/metals_and_reforged @ 5aeef2c001f4dc4fc6b251bbf8b2b0312af87b40",
+  "nota": "hash de copia: prova que o arquivo guardado fora e identico ao original. Binarios ficam no staging local; o conector GitHub so sobe UTF-8, entao a PR leva este manifesto, nao os binarios.",
+  "assets": [
+    {
+      "path": "anim/halberd.zip",
+      "bytes": 93103,
+      "sha256_hash_de_copia": "ef1a8644f13afadb1a8080a66470e1146244255831a4be6078b630ec702719ff"
+    },
+    {
+      "path": "anim/swap_halberd.zip",
+      "bytes": 213700,
+      "sha256_hash_de_copia": "9ccece75f6a53e61f991b23481546afe65934b0dee08c0b13ad784a21c818d8b"
+    },
+    {
+      "path": "anim/harpoon.zip",
+      "bytes": 8298,
+      "sha256_hash_de_copia": "656128e2f370c8275b355676c606f04600e9c90f698652823ae7e883ef7e475a"
+    },
+    {
+      "path": "anim/swap_harpoon.zip",
+      "bytes": 3698,
+      "sha256_hash_de_copia": "19d72ee10a19d7b784ff27f2dc9c7f920db30fd9934d02a4ff60c4f2bb233531"
+    },
+    {
+      "path": "anim/cursed_piggy_mask.zip",
+      "bytes": 78148,
+      "sha256_hash_de_copia": "597f642b0dfbefda74165ceeb6d0e7b7eec74bc8618852490a644f9836ec2a76"
+    },
+    {
+      "path": "anim/cursed_piggy_weapon.zip",
+      "bytes": 25532,
+      "sha256_hash_de_copia": "edd98992f1a3a05c0d903a5cd276d47dc4178a1494422564ace2fdf965d1c46c"
+    },
+    {
+      "path": "anim/swap_cursed_piggy_weapon.zip",
+      "bytes": 34581,
+      "sha256_hash_de_copia": "c763ef83420e8497db451ed9bc1f3f0ddaae92795a610aa3e56f320d88481f4f"
+    },
+    {
+      "path": "anim/jiaolian.zip",
+      "bytes": 1213785,
+      "sha256_hash_de_copia": "d43b540cbcc65fb7ab19e51b81056a96d1b5cb8d006400514d28513b8d7784ce"
+    },
+    {
+      "path": "anim/jiaolian_idles.zip",
+      "bytes": 57301,
+      "sha256_hash_de_copia": "9ab625b51253affdca414999c5cce2a561eb4c2850df0c3f3114c22fd888f898"
+    },
+    {
+      "path": "images/inventoryimages/halberd.tex",
+      "bytes": 5566,
+      "sha256_hash_de_copia": "4cd08defd5e6cfe9c462f28f5ccad57140858f2199c4259322a34ee9766da430"
+    },
+    {
+      "path": "images/inventoryimages/halberd.xml",
+      "bytes": 128,
+      "sha256_hash_de_copia": "7b9bd2f0be979bdaba99a9ed9da987cedc1eb5ab120a84a9502cb03c28cff14f"
+    },
+    {
+      "path": "images/inventoryimages/donharpoon.tex",
+      "bytes": 5566,
+      "sha256_hash_de_copia": "8c0664910619f49822d13af31b5ba7350a5ee23d3a47c5eb836e9d4ad9abee02"
+    },
+    {
+      "path": "images/inventoryimages/donharpoon.xml",
+      "bytes": 146,
+      "sha256_hash_de_copia": "a13192c1bd79182c604bd823afe7733a6c6c93b579355f21bffacf5976a387a2"
+    },
+    {
+      "path": "images/inventoryimages/forginghammer.tex",
+      "bytes": 5566,
+      "sha256_hash_de_copia": "d772b1ff241e53e02dccfe0f8fe12b8251f7fd4d8a066fcd17b5ec056efdb701"
+    },
+    {
+      "path": "images/inventoryimages/forginghammer.xml",
+      "bytes": 165,
+      "sha256_hash_de_copia": "eeaa9a0fe45db01798f03ad4df241d03ff490495a26097ed4d71d596abb7875c"
+    },
+    {
+      "path": "images/inventoryimages/pithpike.tex",
+      "bytes": 5566,
+      "sha256_hash_de_copia": "861f1a78c647ef24140f0798c684362dc6c5f5183d92c4907d6fd1a81d9de3d7"
+    },
+    {
+      "path": "images/inventoryimages/pithpike.xml",
+      "bytes": 155,
+      "sha256_hash_de_copia": "7a767582797e8fcd97d3e930a665833d540466ccf09efa24c2fb8389be57d342"
+    },
+    {
+      "path": "images/inventoryimages/spiralspear.tex",
+      "bytes": 5566,
+      "sha256_hash_de_copia": "25c9cf8fa4ccc8b2719a2ff2a8ccd4d5cce2d9cefa3659787f3cbc7292a6e815"
+    },
+    {
+      "path": "images/inventoryimages/spiralspear.xml",
+      "bytes": 161,
+      "sha256_hash_de_copia": "1c79cb5b24b8f982c22049624eb753f138cb19ae3fe434681d097639fabd98c0"
+    },
+    {
+      "path": "images/inventoryimages/cursed_piggy_mask.tex",
+      "bytes": 4114,
+      "sha256_hash_de_copia": "20bbca6158f493bfcdfa4afe102461e54b01d6ccba29ac6f7f43a4f83862ddf9"
+    },
+    {
+      "path": "images/inventoryimages/cursed_piggy_mask.xml",
+      "bytes": 180,
+      "sha256_hash_de_copia": "3cf8be224c26d03968d7cf876d27439beba3414702c73247b57b046eaff42b74"
+    },
+    {
+      "path": "images/inventoryimages/cursed_piggy_weapon.tex",
+      "bytes": 4114,
+      "sha256_hash_de_copia": "428f3ecd189637d0e096c1a401683b59394dad690ccaa16058522dd901180db7"
+    },
+    {
+      "path": "images/inventoryimages/cursed_piggy_weapon.xml",
+      "bytes": 184,
+      "sha256_hash_de_copia": "1ce06a70ec796824df8b01c834629483b3ffd85b25855d3c49b5be10cb4ff6cf"
+    },
+    {
+      "path": "images/inventoryimages/cursed_piggy_soul.tex",
+      "bytes": 4114,
+      "sha256_hash_de_copia": "4a04259e258c1894fde74c810f3002844fa1b65770ee61f47fbe391dc2944a99"
+    },
+    {
+      "path": "images/inventoryimages/cursed_piggy_soul.xml",
+      "bytes": 180,
+      "sha256_hash_de_copia": "7de19331a9eb0d8b63d4e7b4887fda69690a92ca5a770910aac038a1fb52a72e"
+    },
+    {
+      "path": "images/tfwp_inventoryimgs.tex",
+      "bytes": 174908,
+      "sha256_hash_de_copia": "45e0f30f1d23c2ea5fc93f10b3c5a5a6571b0b15b3479806c62b55b535a6180f"
+    },
+    {
+      "path": "images/tfwp_inventoryimgs.xml",
+      "bytes": 2482,
+      "sha256_hash_de_copia": "150a305d17a497bcff6593bcca266ef8fef5354139747b301485a900ebe4c2b7"
+    },
+    {
+      "path": "images/tabimages/theforge_tab.tex",
+      "bytes": 21960,
+      "sha256_hash_de_copia": "57f9ffd3212a25399c435fee1a98604fc3ca830085177cba39ca5470fc0c40f7"
+    },
+    {
+      "path": "images/tabimages/theforge_tab.xml",
+      "bytes": 189,
+      "sha256_hash_de_copia": "26bb3350fe911ed0d16dd1ed2ed95af0ca4798b5549da02dc73e93519e6d1093"
+    },
+    {
+      "path": "sound/halberdsound.fev",
+      "bytes": 1538,
+      "sha256_hash_de_copia": "afc8855ecd861472d558bb062b887baf1c0b75719bac56685f527fc46838bcc2"
+    },
+    {
+      "path": "sound/halberdsound.fsb",
+      "bytes": 1451456,
+      "sha256_hash_de_copia": "c48490f2dd7e6c35ac79aa5410b4182a3c235006d7d4a1a3ff53e82c65dece6d"
+    },
+    {
+      "path": "sound/dontstarve_DLC003.fev",
+      "bytes": 789504,
+      "sha256_hash_de_copia": "af996936574daa0bd8a931ff37c07888d45c533f3d99374ccdc66d7bc6ce76f2"
+    },
+    {
+      "path": "fonts/talkingfont_scaredcrow.zip",
+      "bytes": 185705,
+      "sha256_hash_de_copia": "7e12674daf71cb0fd88083c821fa942de34d3fb056774eec91b3d42e1269f9a6",
+      "nota": "migracao completada 2026-12-23 etapa3: tot_ui+fonte do cursed_piggy faltavam na etapa1"
+    }
+  ]
+}
